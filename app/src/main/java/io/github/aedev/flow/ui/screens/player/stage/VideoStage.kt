@@ -376,7 +376,7 @@ internal fun VideoStage(
         // The controls carry their own spinner in the play slot; the touch lock hides it with them.
         if (expandedSurfacesMounted && !isMinimized && !localIsInPipMode) {
             MediaBufferingIndicator(
-                visible = playerState.isBuffering && (!screenState.showControls || screenState.isTouchLocked),
+                visible = (playerState.isBuffering || playerUiState.isLoading) && (!screenState.showControls || screenState.isTouchLocked),
                 modifier = Modifier.align(Alignment.Center),
             )
         }

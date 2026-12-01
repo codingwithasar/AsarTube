@@ -94,7 +94,7 @@ internal fun VideoStageControls(
             isVisible = screenState.showControls || screenState.isTouchLocked,
             isPlaying = playerState.playWhenReady,
             hasEnded = playerState.hasEnded,
-            isBuffering = playerState.isBuffering,
+            isBuffering = playerState.isBuffering || playerUiState.isLoading,
             duration = screenState.duration,
             qualityLabel =
                 resolvePlayerQualityLabel(
