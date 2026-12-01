@@ -235,6 +235,7 @@ class FlowApplication :
         }
 
         YouTube.onVisitorDataChanged = visitorIdentityStore::save
+        io.github.aedev.flow.data.auth.GoogleAccountManager.initialize(this)
         WebPoTokenSession.bindIdentityStore(visitorIdentityStore)
         CoroutineScope(SupervisorJob() + Dispatchers.IO).launch {
             try {

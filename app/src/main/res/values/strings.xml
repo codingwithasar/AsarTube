@@ -3696,8 +3696,8 @@
     <string name="diagnostics_profile_delete_title">Delete %1$s?</string>
     <string name="diagnostics_profile_delete_body">Everything this profile keeps on this device is removed.</string>
     <string name="profile_default_name">Default</string>
-    <string name="profiles_title">Profiles</string>
-    <string name="profiles_summary">Separate feeds, history and settings for each person</string>
+    <string name="profiles_title">Google Account</string>
+    <string name="profiles_summary">Sign in with Google, sync subscriptions &amp; history</string>
     <string name="profiles_keywords">profile, user, person, family, account, switch user</string>
     <string name="profiles_edit_title">Edit profile</string>
     <string name="profiles_new_title">New profile</string>
