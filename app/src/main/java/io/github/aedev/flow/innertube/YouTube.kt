@@ -358,7 +358,7 @@ object YouTube {
             innerTube.webClients = value
         }
 
-    private suspend fun currentWebClient(): YouTubeClient = webClients.live(WEB)
+    private fun currentWebClient(): YouTubeClient = webClients.current(WEB)
 
     private fun currentMusicClient(): YouTubeClient = webClients.current(WEB_REMIX)
 

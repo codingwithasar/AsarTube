@@ -34,7 +34,7 @@ import kotlinx.coroutines.withTimeoutOrNull
 
 object InnerTubeVideoStreamExtractor {
     private const val TAG = "InnerTubeVideoExtractor"
-    private const val PER_CLIENT_TIMEOUT_MS = 6000L
+    private const val PER_CLIENT_TIMEOUT_MS = 3500L
     private const val WEB_PLAYER_TIMEOUT_MS = 10000L
 
     // A cold player script is a 3 MB download. Past this the web request goes without a signature
@@ -71,6 +71,10 @@ object InnerTubeVideoStreamExtractor {
     private val FAST_CLIENTS: List<YouTubeClient> =
         listOf(
             YouTubeClient.VISIONOS,
+            YouTubeClient.ANDROID_VR_1_65_10,
+            YouTubeClient.ANDROID_VR_1_61_48,
+            YouTubeClient.IPADOS,
+            YouTubeClient.IOS,
         )
 
     /**
@@ -252,7 +256,7 @@ object InnerTubeVideoStreamExtractor {
                 liveDetected = liveDetected,
                 retryTimeoutOnce = true,
             )?.let { direct ->
-                val result = if (audioOnly) direct else maybeUpgradeToSabr(videoId, direct, failureReasons)
+                val result = direct
                 Log.w(TAG, "Extraction OK for $videoId via ${result.usedClient.clientName} (mode=${resultMode(result)})")
                 PlayerDiagnostics.logWarning(TAG, "extract OK $videoId via ${result.usedClient.clientName} mode=${resultMode(result)}")
                 return result
@@ -267,12 +271,18 @@ object InnerTubeVideoStreamExtractor {
             }
         }
 
-        // 2) Durable path: web client + BotGuard PoToken + SABR. Ranked above every remaining
-        // direct client because it is the only other path whose token Flow can actually mint —
-        // the clients below it are all served unattested and can be cut off mid-playback.
+        // 2a) Label and kids videos are UNPLAYABLE on app clients; run TV_TIZEN before SABR
+        // so cartoon/kids videos start immediately without waiting on BotGuard WebView minting.
+        if (fastClients.isNotEmpty() && !liveDetected[0]) {
+            TizenStreamResolver.resolve(videoId, failureReasons)?.let {
+                Log.w(TAG, "Extraction OK for $videoId via TV_TIZEN (mode=DIRECT/kids-label-fast)")
+                PlayerDiagnostics.logWarning(TAG, "extract OK $videoId via TV_TIZEN mode=DIRECT/kids-label-fast")
+                return it
+            }
+        }
+
+        // 2b) Durable path: web client + BotGuard PoToken + SABR.
         trySabrClients(videoId, failureReasons)?.let {
-            // Flow's SABR session plays a broadcast as a fixed-length video, so the live clients
-            // get the first go even when this answer is the first to say the video is live.
             if (!liveDetected[0] && it.playerResponse.videoDetails?.isLive == true) {
                 liveDetected[0] = true
                 tryLiveClients(videoId, failureReasons)?.let { live ->
@@ -283,17 +293,6 @@ object InnerTubeVideoStreamExtractor {
             Log.w(TAG, "Extraction OK for $videoId via ${it.usedClient.clientName} (mode=SABR)")
             PlayerDiagnostics.logWarning(TAG, "extract OK $videoId mode=SABR (durable) via ${it.usedClient.clientName}")
             return if (liveDetected[0] && !it.isLive) it.copy(isLive = true) else it
-        }
-
-        // 2b) Label and kids videos are UNPLAYABLE on the app clients, so once the web clients
-        // fail this is their only source (#1292). The gated clients below stop at a minute and
-        // swap to it mid-playback anyway. Skipped when step 1 already asked it.
-        if (fastClients.isNotEmpty() && !liveDetected[0]) {
-            TizenStreamResolver.resolve(videoId, failureReasons)?.let {
-                Log.w(TAG, "Extraction OK for $videoId via TV_TIZEN (mode=DIRECT/web-fallback)")
-                PlayerDiagnostics.logWarning(TAG, "extract OK $videoId via TV_TIZEN mode=DIRECT/web-fallback")
-                return it
-            }
         }
 
         // 3) Gated direct clients. Playable, but GVS stops serving them ~60s in, so they rank

@@ -726,7 +726,7 @@ class InnerTube {
         continuation: String? = null,
         playlistId: String? = null,
     ) = withRetry {
-        val client = webClients.live(YouTubeClient.WEB)
+        val client = webClients.current(YouTubeClient.WEB)
         httpClient.post("https://www.youtube.com/youtubei/v1/next") {
             webYouTubeHeaders(client)
             setBody(
@@ -749,7 +749,7 @@ class InnerTube {
      */
     suspend fun watchOwner(videoId: String) =
         withRetry {
-            val client = webClients.live(YouTubeClient.WEB)
+            val client = webClients.current(YouTubeClient.WEB)
             httpClient.post("https://www.youtube.com/youtubei/v1/next") {
                 webYouTubeHeaders(client)
                 header("X-Goog-FieldMask", WATCH_OWNER_FIELDS)
@@ -772,7 +772,7 @@ class InnerTube {
         videoId: String? = null,
         continuation: String? = null,
     ) = withRetry {
-        val client = webClients.live(YouTubeClient.WEB)
+        val client = webClients.current(YouTubeClient.WEB)
         httpClient.post("https://www.youtube.com/youtubei/v1/updated_metadata") {
             webYouTubeHeaders(client)
             setBody(
@@ -821,7 +821,7 @@ class InnerTube {
         videoId: String?,
         playlistId: String,
     ) = withRetry {
-        val client = webClients.live(YouTubeClient.WEB)
+        val client = webClients.current(YouTubeClient.WEB)
         httpClient.post("https://www.youtube.com/youtubei/v1/next") {
             webYouTubeHeaders(client, visitor = null)
             setBody(
@@ -843,7 +843,7 @@ class InnerTube {
         offsetMs: Long? = null,
         replay: Boolean = false,
     ) = withRetry {
-        val client = webClients.live(YouTubeClient.WEB)
+        val client = webClients.current(YouTubeClient.WEB)
         val endpoint = if (replay) "get_live_chat_replay" else "get_live_chat"
         httpClient.post("https://www.youtube.com/youtubei/v1/live_chat/$endpoint") {
             webYouTubeHeaders(client)
@@ -1214,7 +1214,7 @@ class InnerTube {
 
     suspend fun getMediaInfo(videoId: String): Result<MediaInfo> =
         runCatching {
-            val response = next(client = webClients.live(YouTubeClient.WEB), videoId, null, null, null, null, null).body<NextResponse>()
+            val response = next(client = webClients.current(YouTubeClient.WEB), videoId, null, null, null, null, null).body<NextResponse>()
             val playerResponse =
                 player(
                     client = YouTubeClient.ANDROID,
