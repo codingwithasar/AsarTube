@@ -131,13 +131,15 @@ object GoogleAccountManager {
             }
         }
 
+        val cookie = p.getString(K_COOKIE, null)
         var syncMsg = "Account synced"
-        if (!access.isNullOrBlank()) {
-            val (subs, hist) = TvAccountSync.syncAll(app, access!!)
+        if (!cookie.isNullOrBlank()) {
+            val (subs, hist) = TvAccountSync.syncAllWithCookie(app, cookie)
             syncMsg = "Synced: $subs channels, $hist history"
         }
-        val profile = if (!access.isNullOrBlank()) {
-            TvOAuthClient.fetchAccountProfile(access!!)
+        val profile = if (!cookie.isNullOrBlank()) {
+            TvAccountSync.fetchAccountProfileWithCookie(cookie)
+                ?: YouTube.accountInfo().getOrNull()?.let { TvAccountProfile(it.name, it.email, it.channelHandle, it.thumbnailUrl) }
         } else {
             YouTube.accountInfo().getOrNull()?.let { TvAccountProfile(it.name, it.email, it.channelHandle, it.thumbnailUrl) }
         }
