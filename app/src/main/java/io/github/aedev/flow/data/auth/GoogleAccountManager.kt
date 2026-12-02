@@ -110,10 +110,10 @@ object GoogleAccountManager {
             true
         }
 
-    suspend fun refreshAccountInfo(context: Context) = withContext(Dispatchers.IO) {
+    suspend fun refreshAccountInfo(context: Context): String = withContext(Dispatchers.IO) {
         val app = context.applicationContext
         val p = app.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-        if (!_state.value.isLoggedIn) return@withContext
+        if (!_state.value.isLoggedIn) return@withContext "Not signed in"
         _state.value = _state.value.copy(isRefreshing = true)
 
         var access = p.getString(K_ACCESS, null)
@@ -131,8 +131,10 @@ object GoogleAccountManager {
             }
         }
 
+        var syncMsg = "Account synced"
         if (!access.isNullOrBlank()) {
-            scope.launch { TvAccountSync.syncAll(app, access!!) }
+            val (subs, hist) = TvAccountSync.syncAll(app, access!!)
+            syncMsg = "Synced: $subs channels, $hist history"
         }
         val profile = if (!access.isNullOrBlank()) {
             TvOAuthClient.fetchAccountProfile(access!!)
@@ -146,6 +148,7 @@ object GoogleAccountManager {
         } else {
             _state.value = _state.value.copy(name = p.getString(K_NAME, null).orEmpty().ifBlank { "YouTube Account" }, isRefreshing = false)
         }
+        syncMsg
     }
 
     fun signOut(context: Context) {

@@ -79,7 +79,7 @@ object TvAccountSync {
                 .put("gl", "IN"),
         )
         val body = JSONObject().put("context", ctx).put("browseId", browseId).toString()
-        val c = (URL("https://www.youtube.com/youtubei/v1/browse?prettyPrint=false").openConnection() as HttpURLConnection).apply {
+        val c = (URL("https://youtubei.googleapis.com/youtubei/v1/browse?prettyPrint=false").openConnection() as HttpURLConnection).apply {
             requestMethod = "POST"
             doOutput = true
             connectTimeout = 15_000
@@ -87,6 +87,7 @@ object TvAccountSync {
             setRequestProperty("Content-Type", "application/json")
             setRequestProperty("User-Agent", TV_UA)
             setRequestProperty("Authorization", "Bearer $accessToken")
+            setRequestProperty("X-Goog-Api-Format-Version", "1")
             setRequestProperty("X-YouTube-Client-Name", "7")
             setRequestProperty("X-YouTube-Client-Version", "7.20260213.00.00")
         }

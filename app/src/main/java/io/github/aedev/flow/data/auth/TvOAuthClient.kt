@@ -109,7 +109,7 @@ object TvOAuthClient {
             val ctx = JSONObject().put("client", JSONObject().put("clientName", "TVHTML5").put("clientVersion", "7.20260213.00.00").put("hl", "en").put("gl", "IN"))
             val body = JSONObject().put("context", ctx).toString()
             val (_, text) = postJson(
-                "https://www.youtube.com/youtubei/v1/account/account_menu?prettyPrint=false",
+                "https://youtubei.googleapis.com/youtubei/v1/account/account_menu?prettyPrint=false",
                 body,
                 mapOf("Authorization" to "Bearer $accessToken", "X-YouTube-Client-Name" to "7", "X-YouTube-Client-Version" to "7.20260213.00.00"),
             )

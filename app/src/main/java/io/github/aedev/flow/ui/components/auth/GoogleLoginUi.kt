@@ -90,7 +90,7 @@ fun GoogleAccountTopBarAction(withSettings: Boolean, onOpenSettings: () -> Unit,
                 Spacer(Modifier.height(12.dp))
                 QuickActionsGroup(title = null, rows = listOf(
                     QuickActionRow("account.manage") { s -> FlowNavRow(title = "Manage Google Account", onClick = { sheet.close(); onOpenAccountPage() }, leadingIcon = Icons.Outlined.ManageAccounts, shape = s) },
-                    QuickActionRow("account.refresh") { s -> FlowNavRow(title = if (account.isRefreshing) "Syncing..." else "Refresh Account", onClick = { scope.launch { GoogleAccountManager.refreshAccountInfo(context); Toast.makeText(context, "Account synced", Toast.LENGTH_SHORT).show() } }, showChevron = false, leadingIcon = Icons.Outlined.Refresh, shape = s) },
+                    QuickActionRow("account.refresh") { s -> FlowNavRow(title = if (account.isRefreshing) "Syncing..." else "Refresh Account", onClick = { scope.launch { val msg = GoogleAccountManager.refreshAccountInfo(context); Toast.makeText(context, msg, Toast.LENGTH_LONG).show() } }, showChevron = false, leadingIcon = Icons.Outlined.Refresh, shape = s) },
                     QuickActionRow("account.signout") { s -> FlowNavRow(title = "Sign out", onClick = { sheet.close(); GoogleAccountManager.signOut(context); Toast.makeText(context, "Signed out", Toast.LENGTH_SHORT).show() }, showChevron = false, leadingIcon = Icons.Outlined.Person, shape = s) },
                 ))
             } else {
@@ -126,7 +126,7 @@ fun GoogleAccountScreen(onBack: (() -> Unit)?) {
                         Text(account.name, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
                         val detail = listOfNotNull(account.channelHandle, account.email).joinToString(" • ")
                         if (detail.isNotEmpty()) Text(detail, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        FilledTonalButton(onClick = { scope.launch { GoogleAccountManager.refreshAccountInfo(context); Toast.makeText(context, "Account refreshed", Toast.LENGTH_SHORT).show() } }, modifier = Modifier.fillMaxWidth()) {
+                        FilledTonalButton(onClick = { scope.launch { val msg = GoogleAccountManager.refreshAccountInfo(context); Toast.makeText(context, msg, Toast.LENGTH_LONG).show() } }, modifier = Modifier.fillMaxWidth()) {
                             Text(if (account.isRefreshing) "Refreshing..." else "Refresh Account")
                         }
                         OutlinedButton(onClick = { GoogleAccountManager.signOut(context); Toast.makeText(context, "Signed out", Toast.LENGTH_SHORT).show() }, modifier = Modifier.fillMaxWidth(), colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.error)) {
