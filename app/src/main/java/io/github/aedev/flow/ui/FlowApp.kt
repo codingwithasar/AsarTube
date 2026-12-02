@@ -1,5 +1,6 @@
 package io.github.aedev.flow.ui
 
+import androidx.compose.material.icons.outlined.Settings
 import android.app.Activity
 import android.app.ActivityManager
 import androidx.compose.animation.*
