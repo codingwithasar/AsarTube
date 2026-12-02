@@ -318,6 +318,7 @@ composeCompiler {
 }
 
 dependencies {
+    implementation("androidx.browser:browser:1.8.0")
     // --- Core Android ---
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.core.splashscreen)

@@ -4,6 +4,7 @@ import android.annotation.SuppressLint
 import android.webkit.*
 import android.content.Intent
 import android.net.Uri
+import androidx.browser.customtabs.CustomTabsIntent
 import android.widget.Toast
 import kotlinx.coroutines.delay
 import androidx.compose.foundation.layout.*
@@ -144,7 +145,7 @@ fun GoogleDeviceLoginDialog(onDismiss: () -> Unit) {
             session?.let { s ->
                 Button(onClick = {
                     val u = "${s.verificationUrl}?user_code=${Uri.encode(s.userCode)}"
-                    ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(u)))
+                    CustomTabsIntent.Builder().setShowTitle(true).build().launchUrl(ctx, Uri.parse(u))
                 }) { Text("Continue with Google") }
             }
         },

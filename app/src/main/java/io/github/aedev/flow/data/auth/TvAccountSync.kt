@@ -181,9 +181,12 @@ object TvAccountSync {
         when (node) {
             is JSONObject -> {
                 val vid = node.optString("videoId").takeIf { it.length == 11 }
+                    ?: node.optJSONObject("onSelectCommand")?.optJSONObject("watchEndpoint")?.optString("videoId")?.takeIf { it.length == 11 }
+                    ?: node.optJSONObject("navigationEndpoint")?.optJSONObject("watchEndpoint")?.optString("videoId")?.takeIf { it.length == 11 }
                     ?: node.optJSONObject("contentId")?.optString("videoId")?.takeIf { it.length == 11 }
                 if (vid != null && vid !in out) {
-                    val title = readText(node.optJSONObject("title")).ifBlank { readText(node.optJSONObject("headline")) }
+                    val meta = node.optJSONObject("metadata")?.optJSONObject("tileMetadataRenderer")
+                    val title = readText(node.optJSONObject("title")).ifBlank { readText(meta?.optJSONObject("title")) }.ifBlank { readText(node.optJSONObject("headline")) }
                     if (title.isNotBlank()) {
                         val channel = readText(node.optJSONObject("shortBylineText")).ifBlank { readText(node.optJSONObject("longBylineText")) }
                         val thumb = readThumb(node.optJSONObject("thumbnail")).ifBlank { "https://i.ytimg.com/vi/$vid/hqdefault.jpg" }
