@@ -108,7 +108,7 @@ fun GoogleDeviceLoginDialog(onDismiss: () -> Unit) {
             Column(Modifier.fillMaxSize()) {
                 TopAppBar(title = { Text(if (syncing) "Syncing YouTube..." else "Sign in to YouTube") }, navigationIcon = { IconButton(onDismiss) { Icon(Icons.Filled.Close, "Close") } })
                 Box(Modifier.fillMaxSize()) {
-                    AndroidView(Modifier.fillMaxSize(), factory = { c ->
+                    AndroidView(modifier = Modifier.fillMaxSize(), factory = { c ->
                         val cm = CookieManager.getInstance(); cm.setAcceptCookie(true)
                         WebView(c).apply {
                             settings.javaScriptEnabled = true; settings.domStorageEnabled = true

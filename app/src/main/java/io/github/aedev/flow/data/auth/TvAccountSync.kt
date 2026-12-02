@@ -121,7 +121,7 @@ object TvAccountSync {
                 if (id != null && id !in out) {
                     val name = readText(node.optJSONObject("title")).ifBlank { readText(node.optJSONObject("displayName")) }.ifBlank { readText(node.optJSONObject("shortBylineText")) }
                     val thumb = readThumb(node.optJSONObject("thumbnail")).ifBlank { readThumb(node.optJSONObject("avatar")) }
-                    if (name.isNotBlank()) out[id] = ChannelSubscription(id, name, thumb)
+                    if (name.isNotBlank()) out[id] = ChannelSubscription(channelId = id, channelName = name, channelThumbnail = thumb)
                 }
                 node.keys().forEach { collectChannels(node.opt(it), out) }
             }
@@ -141,7 +141,7 @@ object TvAccountSync {
                         val channel = readText(node.optJSONObject("shortBylineText")).ifBlank { readText(node.optJSONObject("longBylineText")) }
                         val thumb = readThumb(node.optJSONObject("thumbnail")).ifBlank { "https://i.ytimg.com/vi/$vid/hqdefault.jpg" }
                         val dur = parseDur(readText(node.optJSONObject("lengthText")))
-                        out[vid] = VideoHistoryEntry(vid, if (dur > 0) dur / 2 else 0L, dur, baseTime - (out.size * 60000L), title, thumb, channel, node.has("reelWatchEndpoint") || dur in 1L..61000L)
+                        out[vid] = VideoHistoryEntry(videoId = vid, position = if (dur > 0) dur / 2 else 0L, duration = dur, timestamp = baseTime - (out.size * 60000L), title = title, thumbnailUrl = thumb, channelName = channel, isShort = node.has("reelWatchEndpoint") || dur in 1L..61000L)
                     }
                 }
                 node.keys().forEach { collectHistory(node.opt(it), out, baseTime) }
