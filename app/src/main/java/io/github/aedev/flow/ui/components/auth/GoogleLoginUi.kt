@@ -2,7 +2,10 @@ package io.github.aedev.flow.ui.components.auth
 
 import android.annotation.SuppressLint
 import android.webkit.*
+import android.content.Intent
+import android.net.Uri
 import android.widget.Toast
+import kotlinx.coroutines.delay
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.*
 import androidx.compose.material.icons.Icons
@@ -97,46 +100,56 @@ fun GoogleAccountScreen(onBack: (() -> Unit)?) {
     if (loginOpen) GoogleDeviceLoginDialog { loginOpen = false }
 }
 
-@SuppressLint("SetJavaScriptEnabled")
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun GoogleDeviceLoginDialog(onDismiss: () -> Unit) {
-    val ctx = LocalContext.current; val scope = rememberCoroutineScope()
-    var syncing by remember { mutableStateOf(false) }
-    Dialog(onDismiss, DialogProperties(usePlatformDefaultWidth = false)) {
-        Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
-            Column(Modifier.fillMaxSize()) {
-                TopAppBar(title = { Text(if (syncing) "Syncing YouTube..." else "Sign in to YouTube") }, navigationIcon = { IconButton(onDismiss) { Icon(Icons.Filled.Close, "Close") } })
-                Box(Modifier.fillMaxSize()) {
-                    AndroidView(modifier = Modifier.fillMaxSize(), factory = { c ->
-                        val cm = CookieManager.getInstance(); cm.setAcceptCookie(true)
-                        WebView(c).apply {
-                            settings.javaScriptEnabled = true; settings.domStorageEnabled = true
-                            settings.userAgentString = "Mozilla/5.0 (Linux; Android 13; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Mobile Safari/537.36"
-                            cm.setAcceptThirdPartyCookies(this, true)
-                            webViewClient = object : WebViewClient() {
-                                override fun onPageFinished(v: WebView?, url: String?) {
-                                    if (syncing) return
-                                    val u = url.orEmpty()
-                                    if (u.contains("youtube.com") && !u.contains("accounts.google.com")) {
-                                        val ck = listOf(cm.getCookie("https://www.youtube.com").orEmpty(), cm.getCookie("https://m.youtube.com").orEmpty()).filter { it.isNotBlank() }.joinToString("; ")
-                                        if (ck.contains("SAPISID=") || ck.contains("__Secure-3PAPISID=")) {
-                                            syncing = true
-                                            scope.launch {
-                                                if (GoogleAccountManager.onLoginSuccess(ctx, ck)) { Toast.makeText(ctx, "YouTube Connected & Synced!", Toast.LENGTH_LONG).show(); onDismiss() } else syncing = false
-                                            }
-                                        }
-                                    }
-                                }
-                            }
-                            loadUrl("https://accounts.google.com/ServiceLogin?service=youtube&uilel=3&passive=true&continue=https%3A%2F%2Fwww.youtube.com%2Fsignin%3Faction_handle_signin%3Dtrue%26app%3Dm%26hl%3Den%26next%3Dhttps%253A%252F%252Fm.youtube.com%252F&hl=en")
-                        }
-                    })
-                    if (syncing) Box(Modifier.fillMaxSize(), Alignment.Center) { CircularProgressIndicator() }
+    val ctx = LocalContext.current
+    var session by remember { mutableStateOf<DeviceCodeSession?>(null) }
+    var err by remember { mutableStateOf<String?>(null) }
+    var status by remember { mutableStateOf("Getting code from Google...") }
+
+    LaunchedEffect(Unit) {
+        TvOAuthClient.requestDeviceCode().onSuccess { s ->
+            session = s; status = "Tap Continue to sign in via Chrome"
+            while (true) {
+                delay(s.intervalSec * 1000L)
+                when (val r = TvOAuthClient.pollToken(s)) {
+                    is PollResult.Success -> {
+                        status = "Syncing YouTube data..."
+                        GoogleAccountManager.onOAuthLoginSuccess(ctx, r.accessToken, r.refreshToken, r.expiresInSec, s.identity)
+                        Toast.makeText(ctx, "YouTube Connected & Synced!", Toast.LENGTH_LONG).show()
+                        onDismiss(); break
+                    }
+                    is PollResult.Expired -> { err = "Code expired. Try again."; break }
+                    is PollResult.Error -> { err = r.message; break }
+                    else -> Unit
                 }
             }
-        }
+        }.onFailure { err = it.message ?: "Failed to connect" }
     }
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("Sign in to YouTube", fontWeight = FontWeight.Bold) },
+        text = {
+            Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.fillMaxWidth()) {
+                if (err != null) Text(err!!, color = MaterialTheme.colorScheme.error)
+                else if (session == null) CircularProgressIndicator()
+                else {
+                    Text(session!!.userCode, style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
+                    Text(status, style = MaterialTheme.typography.bodySmall, textAlign = TextAlign.Center)
+                }
+            }
+        },
+        confirmButton = {
+            session?.let { s ->
+                Button(onClick = {
+                    val u = "${s.verificationUrl}?user_code=${Uri.encode(s.userCode)}"
+                    ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(u)))
+                }) { Text("Continue with Google") }
+            }
+        },
+        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } }
+    )
 }
 
 @Composable

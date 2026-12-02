@@ -53,6 +53,7 @@ object GoogleAccountManager {
             }
             !cookie.isNullOrBlank() && cookie.contains("SAPISID=") -> {
                 YouTube.cookie = cookie
+        YouTube.useLoginForBrowse = !cookie.isNullOrBlank()
                 YouTube.dataSyncId = p.getString(K_SYNC, null)
                 YouTube.useLoginForBrowse = true
                 restoreState(p)
@@ -79,6 +80,7 @@ object GoogleAccountManager {
             .remove(K_COOKIE)
             .apply()
         YouTube.cookie = null
+        YouTube.useLoginForBrowse = false
         YouTube.oauthAccessToken = accessToken
         YouTube.useLoginForBrowse = true
         _state.value = GoogleAccountState(isLoggedIn = true, name = "YouTube Account", isRefreshing = true)
@@ -133,15 +135,17 @@ object GoogleAccountManager {
 
         val cookie = p.getString(K_COOKIE, null)
         var syncMsg = "Account synced"
-        if (!cookie.isNullOrBlank()) {
+        if (!access.isNullOrBlank()) {
+            val (subs, hist) = TvAccountSync.syncAll(app, access!!)
+            syncMsg = "Synced: $subs channels, $hist history"
+        } else if (!cookie.isNullOrBlank()) {
             val (subs, hist) = TvAccountSync.syncAllWithCookie(app, cookie)
             syncMsg = "Synced: $subs channels, $hist history"
         }
-        val profile = if (!cookie.isNullOrBlank()) {
-            TvAccountSync.fetchAccountProfileWithCookie(cookie)
-                ?: YouTube.accountInfo().getOrNull()?.let { TvAccountProfile(it.name, it.email, it.channelHandle, it.thumbnailUrl) }
-        } else {
-            YouTube.accountInfo().getOrNull()?.let { TvAccountProfile(it.name, it.email, it.channelHandle, it.thumbnailUrl) }
+        val profile = when {
+            !access.isNullOrBlank() -> TvOAuthClient.fetchAccountProfile(access!!)
+            !cookie.isNullOrBlank() -> TvAccountSync.fetchAccountProfileWithCookie(cookie)
+            else -> YouTube.accountInfo().getOrNull()?.let { TvAccountProfile(it.name, it.email, it.channelHandle, it.thumbnailUrl) }
         }
         if (profile != null) {
             p.edit().putString(K_NAME, profile.name).putString(K_EMAIL, profile.email)
@@ -156,6 +160,7 @@ object GoogleAccountManager {
     fun signOut(context: Context) {
         YouTube.oauthAccessToken = null
         YouTube.cookie = null
+        YouTube.useLoginForBrowse = false
         YouTube.dataSyncId = null
         YouTube.useLoginForBrowse = false
         context.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().clear().apply()

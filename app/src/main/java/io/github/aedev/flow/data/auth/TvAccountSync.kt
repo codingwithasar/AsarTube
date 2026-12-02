@@ -73,9 +73,56 @@ object TvAccountSync {
         }.getOrNull()
     }
 
-    suspend fun syncAll(context: Context, accessToken: String): Pair<Int, Int> = 0 to 0
-    suspend fun syncSubscriptions(context: Context, accessToken: String): Int = 0
-    suspend fun syncWatchHistory(context: Context, accessToken: String): Int = 0
+    suspend fun syncAll(context: Context, accessToken: String): Pair<Int, Int> = withContext(Dispatchers.IO) {
+        val subs = syncSubscriptions(context, accessToken)
+        val hist = syncWatchHistory(context, accessToken)
+        subs to hist
+    }
+
+    suspend fun syncSubscriptions(context: Context, accessToken: String): Int = withContext(Dispatchers.IO) {
+        runCatching {
+            val found = LinkedHashMap<String, ChannelSubscription>()
+            for (id in listOf("FEchannels", "FEsubscriptions")) {
+                browseTv(accessToken, id)?.let { collectChannels(it, found) }
+                if (found.isNotEmpty()) break
+            }
+            if (found.isNotEmpty()) {
+                EntryPointAccessors.fromApplication(context.applicationContext, AccountSyncEntryPoint::class.java)
+                    .subscriptionRepository().subscribeAll(found.values)
+            }
+            found.size
+        }.getOrDefault(0)
+    }
+
+    suspend fun syncWatchHistory(context: Context, accessToken: String): Int = withContext(Dispatchers.IO) {
+        runCatching {
+            val json = browseTv(accessToken, "FEhistory") ?: return@runCatching 0
+            val found = LinkedHashMap<String, VideoHistoryEntry>()
+            collectHistory(json, found, System.currentTimeMillis())
+            if (found.isNotEmpty()) {
+                EntryPointAccessors.fromApplication(context.applicationContext, AccountSyncEntryPoint::class.java)
+                    .viewHistory().bulkSaveHistoryEntries(found.values.toList())
+            }
+            found.size
+        }.getOrDefault(0)
+    }
+
+    private fun browseTv(accessToken: String, browseId: String): JSONObject? {
+        val ctx = JSONObject().put("client", JSONObject().put("clientName", "TVHTML5").put("clientVersion", "7.20260213.00.00").put("hl", "en").put("gl", "IN"))
+        val body = JSONObject().put("context", ctx).put("browseId", browseId).toString()
+        val c = (URL("https://youtubei.googleapis.com/youtubei/v1/browse?prettyPrint=false").openConnection() as HttpURLConnection).apply {
+            requestMethod = "POST"; doOutput = true; connectTimeout = 15000; readTimeout = 15000
+            setRequestProperty("Content-Type", "application/json")
+            setRequestProperty("User-Agent", "Mozilla/5.0 (PS4; Leanback Shell) Gecko/20100101 Firefox/65.0 LeanbackShell/01.00.01.75 Sony PS4/ (PS4, , no, CH)")
+            setRequestProperty("Authorization", "Bearer $accessToken")
+            setRequestProperty("X-YouTube-Client-Name", "7")
+            setRequestProperty("X-YouTube-Client-Version", "7.20260213.00.00")
+        }
+        return try {
+            c.outputStream.use { it.write(body.toByteArray()) }
+            if (c.responseCode in 200..299) JSONObject(c.inputStream.bufferedReader().use { it.readText() }) else null
+        } finally { c.disconnect() }
+    }
 
     private fun sapisidHash(cookie: String): String? {
         val sap = Regex("(?:__Secure-3PAPISID|SAPISID)=([^;]+)").find(cookie)?.groupValues?.get(1) ?: return null
