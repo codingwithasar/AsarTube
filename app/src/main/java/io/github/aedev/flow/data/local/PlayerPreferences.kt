@@ -1794,8 +1794,7 @@ class PlayerPreferences(
         }
     }
 
-    val bottomNavStyle: Flow<NavBarStyle> = kotlinx.coroutines.flow.flowOf(NavBarStyle.FLOATING)
-            }.distinctUntilChanged()
+    val bottomNavStyle: Flow<NavBarStyle> = kotlinx.coroutines.flow.flowOf(NavBarStyle.FLOATING).distinctUntilChanged()
 
     suspend fun setBottomNavStyle(style: NavBarStyle) {
         context.playerPreferencesDataStore.edit { preferences ->
