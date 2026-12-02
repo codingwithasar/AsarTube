@@ -133,10 +133,9 @@ fun ShortsScreen(
                 appCtx,
                 ShortsPrefetchEntryPoint::class.java,
             )
-            entry.shortsFeedRepository().prefetchInBackground(
-                (source as? ShortsQueueSource.FromVideo)?.seedVideoId,
-            )
-        } viewModel.load(source) }
+            entry.shortsFeedRepository().prefetchInBackground(null)
+        }
+         viewModel.load(source) }
 
     // Release the pool on the way out — unless a later Shorts screen has claimed it in the meantime.
     // An external /shorts/ link arriving while the Shorts tab is open pushes a second destination,
