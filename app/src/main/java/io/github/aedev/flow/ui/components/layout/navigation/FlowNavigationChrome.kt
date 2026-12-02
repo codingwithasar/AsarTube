@@ -163,34 +163,9 @@ fun FlowNavigationChrome(
                         },
                     ),
         ) {
-            val backdropLayer = rememberGraphicsLayer()
-            val backdropState = remember(backdropLayer) { NavBarBackdropState(backdropLayer) }
-            val captureBackdrop = !usesRail && barVisible && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
-            Box(
-                modifier =
-                    Modifier
-                        .fillMaxSize()
-                        .onGloballyPositioned { coords ->
-                            backdropState.contentOffsetInRoot = coords.positionInRoot()
-                        }
-                        .then(
-                            if (captureBackdrop) {
-                                Modifier.drawWithContent {
-                                    backdropLayer.record {
-                                        this@drawWithContent.drawContent()
-                                    }
-                                    drawLayer(backdropLayer)
-                                }
-                            } else {
-                                Modifier
-                            },
-                        ),
-            ) {
-                content()
-            }
+            content()
             if (!usesRail) {
-                CompositionLocalProvider(LocalNavBarBackdrop provides if (captureBackdrop) backdropState else null) {
-                    NavigationBarSlot(
+                NavigationBarSlot(
                     tabs = tabs,
                     selectedTab = selectedTab,
                     onTabSelected = onTabSelected,
@@ -200,8 +175,7 @@ fun FlowNavigationChrome(
                     scrollState = barScrollState,
                     look = barLook,
                     onHeightChanged = onBarHeightChanged,
-                    )
-                }
+                )
             }
         }
     }

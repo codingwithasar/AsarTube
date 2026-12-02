@@ -192,12 +192,12 @@ internal fun PlayerBottomSheetsContainer(
     }
 
     // Shorts Suggestion Dialog
-    if (screenState.showShortsPrompt && !disableShortsPlayer && showShortsPlayerPrompt) {
-        ShortsSuggestionDialog(
-            onPlayAsShort = {
-                screenState.showShortsPrompt = false
-                onPlayAsShort(completeVideo.id)
-            },
+    if (screenState.showShortsPrompt && !disableShortsPlayer) {
+        androidx.compose.runtime.LaunchedEffect(completeVideo.id) {
+            screenState.showShortsPrompt = false
+            onPlayAsShort(completeVideo.id)
+        }
+    },
             onDismiss = { screenState.showShortsPrompt = false },
         )
     }

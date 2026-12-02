@@ -109,7 +109,7 @@ internal fun FlowFloatingNavigationBar(
         label = "claudeNavPillSlide",
     )
 
-    val hasLiveBlur = backdrop != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
+    val hasLiveBlur = false
     val outerGlassBrush =
         if (hasLiveBlur) {
             Brush.verticalGradient(
@@ -121,8 +121,8 @@ internal fun FlowFloatingNavigationBar(
         } else {
             Brush.verticalGradient(
                 colors = listOf(
-                    Color(0xD91E1E22),
-                    Color(0xE8141417),
+                    Color(0xCC1C1C20),
+                    Color(0xDE101014),
                 ),
             )
         }
