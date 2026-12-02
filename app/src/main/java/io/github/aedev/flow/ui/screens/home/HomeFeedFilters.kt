@@ -1,5 +1,6 @@
 package io.github.aedev.flow.ui.screens.home
 
+import io.github.aedev.flow.data.local.AdultContentFilter
 import io.github.aedev.flow.data.model.Video
 
 internal const val FRESH_SUB_WINDOW_MS = 72L * 60L * 60L * 1000L
@@ -16,13 +17,13 @@ private const val STORED_REELS_WINDOW_MS = 7L * 24L * 60L * 60L * 1000L
  */
 internal fun List<Video>.storedSubscriptionVideos(now: Long): List<Video> =
     asSequence()
-        .filter { !it.isShort && !it.isUpcoming && (it.duration > 0 || it.isLive) && (now - it.timestamp) in 0..STORED_SUBS_WINDOW_MS }
+        .filter { AdultContentFilter.isAllowed(it) && !it.isShort && !it.isUpcoming && (it.duration > 0 || it.isLive) && (now - it.timestamp) in 0..STORED_SUBS_WINDOW_MS }
         .sortedByDescending { it.timestamp }
         .take(STORED_SUBS_MAX)
         .toList()
 
 internal fun List<Video>.storedSubscriptionReels(now: Long): List<Video> =
-    filter { it.isShort && (now - it.timestamp) in 0..STORED_REELS_WINDOW_MS }
+    filter { AdultContentFilter.isAllowed(it) && it.isShort && (now - it.timestamp) in 0..STORED_REELS_WINDOW_MS }
 
 /** Followed channels with a fresh upload the store still has no length for, newest upload first. */
 internal fun List<Video>.channelsMissingLengths(now: Long): Set<String> =

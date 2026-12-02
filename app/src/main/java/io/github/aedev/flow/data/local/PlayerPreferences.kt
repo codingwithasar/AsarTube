@@ -1799,7 +1799,7 @@ class PlayerPreferences(
             .map { preferences ->
                 preferences[Keys.BOTTOM_NAV_STYLE]
                     ?.let { stored -> runCatching { NavBarStyle.valueOf(stored) }.getOrNull() }
-                    ?: NavBarStyle.STANDARD
+                    ?: NavBarStyle.FLOATING
             }.distinctUntilChanged()
 
     suspend fun setBottomNavStyle(style: NavBarStyle) {
@@ -5662,7 +5662,7 @@ class PlayerPreferences(
 
     val deepFlowSaveToHistory: Flow<Boolean> =
         context.playerPreferencesDataStore.data
-            .map { preferences -> preferences[Keys.DEEP_FLOW_SAVE_HISTORY] ?: false }
+            .map { preferences -> preferences[Keys.DEEP_FLOW_SAVE_HISTORY] ?: true }
 
     suspend fun setDeepFlowSaveToHistory(enabled: Boolean) {
         context.playerPreferencesDataStore.edit { preferences ->
@@ -5671,7 +5671,7 @@ class PlayerPreferences(
     }
 
     suspend fun isDeepFlowSaveToHistoryEnabled(): Boolean =
-        context.playerPreferencesDataStore.data.first()[Keys.DEEP_FLOW_SAVE_HISTORY] ?: false
+        context.playerPreferencesDataStore.data.first()[Keys.DEEP_FLOW_SAVE_HISTORY] ?: true
 
     val deepFlowScrobble: Flow<Boolean> =
         context.playerPreferencesDataStore.data
@@ -5686,7 +5686,7 @@ class PlayerPreferences(
     /** Off by default: the search screen shows its Deep Flow switch only once this is turned on. */
     val deepFlowOnSearch: Flow<Boolean> =
         context.playerPreferencesDataStore.data
-            .map { preferences -> preferences[Keys.DEEP_FLOW_ON_SEARCH] ?: false }
+            .map { preferences -> preferences[Keys.DEEP_FLOW_ON_SEARCH] ?: true }
 
     suspend fun setDeepFlowOnSearch(enabled: Boolean) {
         context.playerPreferencesDataStore.edit { preferences ->
@@ -6417,7 +6417,7 @@ enum class NavBarStyle {
 }
 
 data class NavBarLook(
-    val style: NavBarStyle = NavBarStyle.STANDARD,
+    val style: NavBarStyle = NavBarStyle.FLOATING,
     val labels: NavBarLabels = NavBarLabels.ALWAYS,
     val scrub: Boolean = true,
     val iconPop: Boolean = false,

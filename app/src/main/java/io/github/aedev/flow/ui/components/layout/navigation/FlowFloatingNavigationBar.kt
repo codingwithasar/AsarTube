@@ -39,7 +39,10 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.TransformOrigin
+import androidx.compose.foundation.background
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
@@ -161,7 +164,7 @@ internal fun FlowFloatingNavigationBar(
     ) {
         HorizontalFloatingToolbar(
             expanded = true,
-            colors = FloatingToolbarDefaults.standardFloatingToolbarColors(toolbarContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.78f)),
+            colors = FloatingToolbarDefaults.standardFloatingToolbarColors(toolbarContainerColor = Color.Transparent),
             // Items bring their own height; the toolbar's vertical padding would make the bar taller than 64 dp.
             contentPadding = PaddingValues(horizontal = sidePadding),
             modifier =
@@ -179,7 +182,25 @@ internal fun FlowFloatingNavigationBar(
                         transformOrigin = TransformOrigin(0.5f, 1f)
                     }
                     .clip(CircleShape)
-                    .border(1.dp, MaterialTheme.colorScheme.onSurface.copy(alpha = 0.14f), CircleShape),
+                    .background(
+                        Brush.verticalGradient(
+                            colors = listOf(
+                                MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.72f),
+                                MaterialTheme.colorScheme.surfaceContainer.copy(alpha = 0.84f),
+                            )
+                        ),
+                        CircleShape,
+                    )
+                    .border(
+                        1.dp,
+                        Brush.verticalGradient(
+                            colors = listOf(
+                                Color.White.copy(alpha = 0.22f),
+                                Color.White.copy(alpha = 0.08f),
+                            )
+                        ),
+                        CircleShape,
+                    ),
         ) {
             FloatingNavRow(
                 slots = slots,
@@ -242,7 +263,7 @@ private fun FloatingNavRow(
     val currentGeometry by rememberUpdatedState(geometry)
     val ltr by rememberUpdatedState(LocalLayoutDirection.current == LayoutDirection.Ltr)
     val currentSelect by rememberUpdatedState(onSelect)
-    val indicatorColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.16f)
+    val indicatorColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.18f)
     val belowNames = geometry.names == FloatingNavNames.BELOW
 
     Layout(
@@ -276,8 +297,8 @@ private fun FloatingNavRow(
             Modifier
                 .drawBehind {
                     if (open < 0) return@drawBehind
-                    val height = if (belowNames) FloatingNavBelowIndicatorHeight.toPx() else size.height
-                    val top = if (belowNames) BelowIndicatorTop.toPx() else 0f
+                    val height = (size.height - 6.dp.toPx()).coerceAtLeast(0f)
+                    val top = 3.dp.toPx()
                     var start = indicatorStart.value
                     var end = maxOf(indicatorEnd.value, start + height)
                     if (layoutDirection == LayoutDirection.Rtl) {
