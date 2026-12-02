@@ -30,7 +30,7 @@ sealed interface PollResult {
 data class TvAccountProfile(val name: String, val email: String?, val channelHandle: String?, val avatarUrl: String?)
 
 object TvOAuthClient {
-    private const val TV_UA = "Mozilla/5.0 (ChromiumStylePlatform) Cobalt/Version"
+    private const val TV_UA = "Mozilla/5.0 (PS4; Leanback Shell) Gecko/20100101 Firefox/65.0 LeanbackShell/01.00.01.75 Sony PS4/ (PS4, , no, CH)"
     private const val SCOPE = "http://gdata.youtube.com https://www.googleapis.com/auth/youtube-paid-content"
 
     suspend fun requestDeviceCode(): Result<DeviceCodeSession> = withContext(Dispatchers.IO) {
@@ -127,10 +127,11 @@ object TvOAuthClient {
 
     private fun fetchTvClientIdentity(): TvClientIdentity {
         val html = getText("https://www.youtube.com/tv")
-        val scripts = Regex("""["']((?:https://www\.youtube\.com)?/s/tv/html5/[^"'\s]+\.js)["']""")
-            .findAll(html).map { it.groupValues[1] }.distinct().toList()
-        val ordered = scripts.sortedByDescending { it.contains("app-prod") || it.contains("base") }
-        for (src in ordered.take(4)) {
+        extractIdentity(html)?.let { return it }
+        val cleanHtml = html.replace("\\/", "/")
+        val scripts = Regex("""["']((?:https://www\.youtube\.com)?/s/[^"'\s]+\.js[^"'\s]*)["']""")
+            .findAll(cleanHtml).map { it.groupValues[1] }.distinct().toList()
+        for (src in scripts.take(5)) {
             val url = if (src.startsWith("http")) src else "https://www.youtube.com$src"
             val js = runCatching { getText(url) }.getOrNull() ?: continue
             extractIdentity(js)?.let { return it }

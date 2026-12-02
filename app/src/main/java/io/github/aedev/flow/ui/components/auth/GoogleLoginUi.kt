@@ -264,3 +264,27 @@ private fun openCustomTab(context: Context, url: String) {
         Toast.makeText(context, "Open $url in browser", Toast.LENGTH_LONG).show()
     }
 }
+
+@Composable
+fun GoogleSignInRequiredScreen(title: String, subtitle: String, onBack: (() -> Unit)? = null) {
+    var loginOpen by rememberSaveable { mutableStateOf(false) }
+    Box(modifier = Modifier.fillMaxSize().padding(24.dp), contentAlignment = Alignment.Center) {
+        Column(
+            modifier = Modifier.fillMaxWidth().widthIn(max = 360.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(14.dp),
+        ) {
+            Icon(Icons.Outlined.AccountCircle, contentDescription = null, modifier = Modifier.size(64.dp), tint = MaterialTheme.colorScheme.primary)
+            Text(title, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
+            Text(subtitle, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
+            Spacer(Modifier.height(4.dp))
+            Button(onClick = { loginOpen = true }, modifier = Modifier.fillMaxWidth().height(48.dp), shape = RoundedCornerShape(12.dp)) {
+                Text("Sign in with Google", fontWeight = FontWeight.SemiBold)
+            }
+            if (onBack != null) {
+                TextButton(onClick = onBack) { Text("Go back") }
+            }
+        }
+    }
+    if (loginOpen) GoogleDeviceLoginDialog(onDismiss = { loginOpen = false })
+}

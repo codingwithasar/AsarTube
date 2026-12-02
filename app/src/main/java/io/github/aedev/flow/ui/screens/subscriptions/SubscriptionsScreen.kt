@@ -74,6 +74,15 @@ fun SubscriptionsScreen(
     onMusicSubscriptionsOpened: () -> Unit = {},
     viewModel: SubscriptionsViewModel = sharedSubscriptionsViewModel(),
 ) {
+    val googleAccount by io.github.aedev.flow.data.auth.GoogleAccountManager.state.collectAsStateWithLifecycle()
+    if (!googleAccount.isLoggedIn) {
+        io.github.aedev.flow.ui.components.auth.GoogleSignInRequiredScreen(
+            title = "Sign in for Subscriptions",
+            subtitle = "Sign in with your Google Account to see your subscribed channels and latest videos.",
+            onBack = null,
+        )
+        return
+    }
     val context = LocalContext.current
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val preferences = remember(context) { PlayerPreferences(context) }
