@@ -84,16 +84,7 @@ fun HomeScreen(
     modifier: Modifier = Modifier,
     viewModel: HomeViewModel = hiltViewModel(),
 ) {
-    val fusionAcc by io.github.aedev.flow.data.auth.GoogleAccountManager.state.collectAsState()
-    if (!fusionAcc.isLoggedIn) {
-        io.github.aedev.flow.ui.components.auth.GoogleSignInRequiredScreen(
-            title = "Sign in to Fusion",
-            subtitle = "Sign in with your YouTube account to load your Home, Shorts, History & Subscriptions."
-        )
-        return
-    }
-
-    val context = LocalContext.current
+val context = LocalContext.current
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val preferences = remember(context) { PlayerPreferences(context) }
     val topBarHideOnScroll by preferences.topBarHideOnScroll.collectAsStateWithLifecycle(initialValue = true)

@@ -132,23 +132,6 @@ internal class HomeFeedLoader(
         feedJob =
             scope.launch(PerformanceDispatcher.networkIO) {
                 try {
-                    var ytToken = io.github.aedev.flow.innertube.YouTube.oauthAccessToken
-                    if (!ytToken.isNullOrBlank()) {
-                        var ytHome = io.github.aedev.flow.data.auth.TvAccountSync.fetchHomeFeed(ytToken)
-                        if (ytHome.isEmpty()) {
-                            io.github.aedev.flow.data.auth.GoogleAccountManager.refreshAccountInfo(appContext)
-                            ytToken = io.github.aedev.flow.innertube.YouTube.oauthAccessToken
-                            if (!ytToken.isNullOrBlank()) {
-                                ytHome = io.github.aedev.flow.data.auth.TvAccountSync.fetchHomeFeed(ytToken)
-                            }
-                        }
-                        if (ytHome.isNotEmpty()) {
-                            val list = if (forceRefresh) ytHome.shuffled() else ytHome
-                            HomeFeedCache.update(list, uiState.value.shorts)
-                            uiState.update { it.copy(videos = list, isLoading = false, isRefreshing = false, isFlowFeed = true, error = null, lastRefreshTime = System.currentTimeMillis()) }
-                            return@launch
-                        }
-                    }
                     session.discoveryQueries.clear()
                     session.searchPages.reset()
                     // A refresh restarts the discovery tree at its roots (broad pass);

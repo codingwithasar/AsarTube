@@ -166,7 +166,7 @@ internal fun SettingsDetail(
         }
 
         SettingsDestination.PROFILES -> {
-            io.github.aedev.flow.ui.components.auth.GoogleAccountScreen(onBack = onBack)
+            ProfilesScreen(onBack = onBack, highlight = target.highlight, onNavigate = onNavigate)
         }
 
         SettingsDestination.PROFILE_EDIT -> {

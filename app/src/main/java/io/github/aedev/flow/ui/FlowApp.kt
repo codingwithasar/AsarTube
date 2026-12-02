@@ -473,10 +473,11 @@ fun FlowApp(
                                 onOpenNotifications = { navController.navigate("notifications") },
                                 onOpenSettings = { navController.navigate("settings") },
                                 profileAction = { withSettings ->
-                                    io.github.aedev.flow.ui.components.auth.GoogleAccountTopBarAction(
+                                    ProfileTopBarAction(
                                         withSettings = withSettings,
                                         onOpenSettings = { navController.navigate("settings") },
-                                        onOpenAccountPage = { mediaNavigator.openSettings(SettingsTarget(SettingsDestination.PROFILES)) },
+                                        onOpenSettingsPage = mediaNavigator::openSettings,
+                                        viewModel = profileSwitchViewModel,
                                     )
                                 },
                             ) {
