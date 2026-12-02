@@ -380,4 +380,5 @@ fun ShortsScreen(
 @dagger.hilt.InstallIn(dagger.hilt.components.SingletonComponent::class)
 interface ShortsPrefetchEntryPoint {
     fun shortsFeedRepository(): io.github.aedev.flow.data.shorts.ShortsFeedRepository
+    fun shortsStreamResolver(): io.github.aedev.flow.data.shorts.ShortsStreamResolver
 }

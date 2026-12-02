@@ -156,10 +156,14 @@ class FlowApplication :
         kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.SupervisorJob() + kotlinx.coroutines.Dispatchers.IO).launch {
             kotlinx.coroutines.delay(1500L)
             runCatching {
-                dagger.hilt.android.EntryPointAccessors.fromApplication(
+                val ep = dagger.hilt.android.EntryPointAccessors.fromApplication(
                     this@FlowApplication,
                     io.github.aedev.flow.ui.screens.shorts.ShortsPrefetchEntryPoint::class.java,
-                ).shortsFeedRepository().prefetchInBackground(null)
+                )
+                val firstPage = ep.shortsFeedRepository().prefetchAndGetFirstPage()
+                firstPage.take(2).forEach { short ->
+                    launch { runCatching { ep.shortsStreamResolver().resolve(short.id, 720, "") } }
+                }
             }
         }
         // A sheet re-anchored mid-animation (a menu that became shorter than half the window) throws

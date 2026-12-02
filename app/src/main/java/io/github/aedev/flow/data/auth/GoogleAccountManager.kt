@@ -131,6 +131,9 @@ object GoogleAccountManager {
             }
         }
 
+        if (!access.isNullOrBlank()) {
+            scope.launch { TvAccountSync.syncSubscriptions(app, access!!) }
+        }
         val profile = if (!access.isNullOrBlank()) {
             TvOAuthClient.fetchAccountProfile(access!!)
         } else {

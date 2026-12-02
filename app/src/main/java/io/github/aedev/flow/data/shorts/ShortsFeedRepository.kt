@@ -60,22 +60,27 @@ class ShortsFeedRepository
     ) {
         private val lock = Mutex()
         private var pager: ShortsFeedPager? = null
+        private var prefetchedFirstPage: List<ShortVideo>? = null
         private var openedAtMillis = 0L
         private val scope = CoroutineScope(SupervisorJob() + PerformanceDispatcher.diskIO)
 
         val isExhausted: Boolean
             get() = false
 
+        suspend fun prefetchAndGetFirstPage(): List<ShortVideo> {
+            val ready = lock.withLock { prefetchedFirstPage }
+            if (!ready.isNullOrEmpty() && System.currentTimeMillis() - openedAtMillis < FEED_TTL_MS) return ready
+            val page = openFeed(null)
+            if (page.isNotEmpty()) {
+                lock.withLock { prefetchedFirstPage = page }
+            }
+            return page
+        }
+
         fun prefetchInBackground(seedVideoId: String? = null) {
             scope.launch(PerformanceDispatcher.networkIO) {
                 runCatching {
-                    val hasExisting = lock.withLock {
-                        val p = pager
-                        p != null && System.currentTimeMillis() - openedAtMillis < FEED_TTL_MS
-                    }
-                    if (!hasExisting) {
-                        openFeed(seedVideoId)
-                    }
+                    if (seedVideoId == null) prefetchAndGetFirstPage() else openFeed(seedVideoId)
                 }
             }
         }
@@ -85,6 +90,13 @@ class ShortsFeedRepository
             withContext(PerformanceDispatcher.networkIO) {
                 FlowNeuroEngine.initialize(context)
                 lock.withLock {
+                    if (seedVideoId == null) {
+                        val ready = prefetchedFirstPage
+                        if (!ready.isNullOrEmpty() && System.currentTimeMillis() - openedAtMillis < FEED_TTL_MS) {
+                            prefetchedFirstPage = null
+                            return@withLock ready
+                        }
+                    }
                     val existing = pager
                     if (seedVideoId == null && existing != null && System.currentTimeMillis() - openedAtMillis < FEED_TTL_MS) {
                         val page = existing.nextPage()
