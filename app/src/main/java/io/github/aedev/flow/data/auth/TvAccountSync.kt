@@ -239,12 +239,22 @@ object TvAccountSync {
                     val meta = node.optJSONObject("metadata")?.optJSONObject("tileMetadataRenderer")
                     val title = readText(node.optJSONObject("title")).ifBlank { readText(meta?.optJSONObject("title")) }
                     if (title.isNotBlank()) {
-                        val ch = readText(node.optJSONObject("shortBylineText")).ifBlank { readText(node.optJSONObject("longBylineText")) }.ifBlank { "YouTube" }
-                        val thumb = readThumb(node.optJSONObject("thumbnail")).ifBlank { "https://i.ytimg.com/vi/$vid/hq720.jpg" }
+                        val lines = meta?.optJSONArray("lines")
+                        val line0 = lines?.optJSONObject(0)?.optJSONObject("lineRenderer")?.optJSONArray("items")
+                        val line1 = lines?.optJSONObject(1)?.optJSONObject("lineRenderer")?.optJSONArray("items")
+                        val lineCh = line0?.optJSONObject(0)?.optJSONObject("lineItemRenderer")?.let { readText(it.optJSONObject("text")) }.orEmpty()
+                        val lineDate = (line1 ?: line0)?.let { arr ->
+                            (0 until arr.length()).mapNotNull { i ->
+                                arr.optJSONObject(i)?.optJSONObject("lineItemRenderer")?.let { readText(it.optJSONObject("text")) }?.takeIf { it.contains("ago", true) || it.contains("stream", true) }
+                            }.firstOrNull()
+                        }.orEmpty()
+                        val ch = readText(node.optJSONObject("shortBylineText")).ifBlank { readText(node.optJSONObject("longBylineText")) }.ifBlank { lineCh }.ifBlank { "YouTube" }
+                        val pub = readText(node.optJSONObject("publishedTimeText")).ifBlank { lineDate }
+                        val thumb = readThumb(node.optJSONObject("thumbnail")).ifBlank { readThumb(node.optJSONObject("header")?.optJSONObject("tileHeaderRenderer")?.optJSONObject("thumbnail")) }.ifBlank { "https://i.ytimg.com/vi/$vid/hq720.jpg" }
                         val durSec = (parseDur(readText(node.optJSONObject("lengthText"))) / 1000L).toInt()
                         out[vid] = io.github.aedev.flow.data.model.Video(
                             id = vid, title = title, channelName = ch, channelId = "",
-                            thumbnailUrl = thumb, duration = durSec, viewCount = 0L, uploadDate = ""
+                            thumbnailUrl = thumb, duration = durSec, viewCount = 0L, uploadDate = pub
                         )
                     }
                 }

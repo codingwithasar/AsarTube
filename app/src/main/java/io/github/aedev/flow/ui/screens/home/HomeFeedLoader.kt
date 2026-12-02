@@ -145,7 +145,7 @@ internal class HomeFeedLoader(
                         if (ytHome.isNotEmpty()) {
                             val list = if (forceRefresh) ytHome.shuffled() else ytHome
                             HomeFeedCache.update(list, uiState.value.shorts)
-                            uiState.update { it.copy(videos = list, isLoading = false, isFlowFeed = true, error = null, lastRefreshTime = System.currentTimeMillis()) }
+                            uiState.update { it.copy(videos = list, isLoading = false, isRefreshing = false, isFlowFeed = true, error = null, lastRefreshTime = System.currentTimeMillis()) }
                             return@launch
                         }
                     }
