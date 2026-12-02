@@ -60,15 +60,6 @@ fun HistoryScreen(
     modifier: Modifier = Modifier,
     viewModel: HistoryViewModel = hiltViewModel(),
 ) {
-    val googleAccount by io.github.aedev.flow.data.auth.GoogleAccountManager.state.collectAsStateWithLifecycle()
-    if (!googleAccount.isLoggedIn) {
-        io.github.aedev.flow.ui.components.auth.GoogleSignInRequiredScreen(
-            title = "Sign in to view History",
-            subtitle = "Sign in with your Google Account to view and sync your YouTube watch history.",
-            onBack = onBackClick,
-        )
-        return
-    }
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val displayEntries by viewModel.displayEntries.collectAsStateWithLifecycle()
     val availableYears by viewModel.availableYears.collectAsStateWithLifecycle()
