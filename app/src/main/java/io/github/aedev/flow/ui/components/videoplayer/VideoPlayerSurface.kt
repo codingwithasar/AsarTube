@@ -116,7 +116,7 @@ fun VideoPlayerSurface(
                         ViewGroup.LayoutParams.MATCH_PARENT,
                     )
                 setShowBuffering(PlayerView.SHOW_BUFFERING_NEVER)
-                setKeepContentOnPlayerReset(true)
+                setKeepContentOnPlayerReset(false)
             }
         }
 
@@ -195,6 +195,7 @@ fun VideoPlayerSurface(
         onDispose {
             playerView.player?.removeListener(videoSizeListener)
             playerView.player = null
+            EnhancedPlayerManager.getInstance().clearFirstFrame()
         }
     }
 
@@ -273,6 +274,7 @@ fun VideoPlayerSurface(
                         val isVideoSwitch = attachedVideoId != null && videoChanged
                         val playerMediaId = newPlayer?.currentMediaItem?.mediaId
                         val alreadyRenderingThisVideo = playerMediaId == video.id
+                        if (videoChanged && !alreadyRenderingThisVideo) manager.clearFirstFrame()
                         oldPlayer?.removeListener(videoSizeListener)
                         if (oldPlayer === newPlayer && oldPlayer != null && !alreadyRenderingThisVideo) {
                             view.player = null

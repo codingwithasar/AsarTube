@@ -331,10 +331,14 @@ internal fun VideoStage(
             }
             // Until this video's first frame, the box shows its thumbnail: the card it grew out of,
             // rather than black or the previous video's last frame.
-            if (firstFrameVideoId != video.id) {
+            val showPosterThumbnail =
+                firstFrameVideoId != video.id ||
+                    playerUiState.isLoading ||
+                    (playerState.isBuffering && !playerState.isPlaying && screenState.currentPosition <= 100L)
+            if (showPosterThumbnail) {
                 VideoThumbnailImage(
                     videoId = video.id,
-                    model = video.thumbnailUrl,
+                    model = video.thumbnailUrl.orEmpty().ifBlank { "https://i.ytimg.com/vi/${video.id}/hqdefault.jpg" },
                     contentDescription = null,
                     modifier =
                         Modifier.fillMaxSize().graphicsLayer {

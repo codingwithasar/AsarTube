@@ -20,7 +20,7 @@ fun flowPlayerViewLayout(
 ): Int =
     when {
         spherical -> R.layout.video_player_view_spherical
-        VideoSurfacePolicy.usesSurfaceView(Build.VERSION.SDK_INT, tvInterface) -> R.layout.video_player_view_surface
+        tvInterface -> R.layout.video_player_view_surface
         else -> R.layout.video_player_view
     }
 

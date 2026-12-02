@@ -643,6 +643,10 @@ class EnhancedPlayerManager private constructor() {
     /** The video whose picture is on the surface, set by its first rendered frame. */
     val firstFrameVideoId: StateFlow<String?> = _firstFrameVideoId.asStateFlow()
 
+    fun clearFirstFrame() {
+        _firstFrameVideoId.value = null
+    }
+
     // Public surface ready state
     val isSurfaceReady: Boolean
         get() = surfaceManager?.isSurfaceReady ?: false
