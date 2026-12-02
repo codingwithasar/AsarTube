@@ -93,7 +93,7 @@ internal class HomeFeedLoader(
             var shownIds = emptyList<String>()
             uiState.update { state ->
                 if (state.videos.isNotEmpty()) return@update state
-                val videos = launchCards
+                val videos = launchCards.filter(io.github.aedev.flow.data.local.AdultContentFilter::isAllowed)
                 shownIds = videos.map { it.id }
                 session.cachedOnScreenIds = shownIds.toSet()
                 HomeFeedCache.update(videos, state.shorts)
@@ -239,7 +239,7 @@ internal class HomeFeedLoader(
                                 .recentlyShownLast { NeuroScoring.isRecentlySeen(brain.feedHistory[it], now) }
                         rankedShorts = ranked
                         // Held with the feed it belongs to, so a held feed moves the grid once.
-                        if (session.cachedOnScreenIds == null) uiState.update { state -> state.copy(shorts = ranked) }
+                        if (session.cachedOnScreenIds == null) uiState.update { state -> state.copy(shorts = ranked.filter(io.github.aedev.flow.data.local.AdultContentFilter::isAllowed)) }
                     }
 
                     val watched = session.watchedVideoIds.value
@@ -364,7 +364,7 @@ internal class HomeFeedLoader(
                     var visibleFeed = emptyList<Video>()
                     val holdBack = session.cachedOnScreenIds != null
                     uiState.update { state ->
-                        visibleFeed = spacedMix.filterWatched(session.watchedVideoIds.value)
+                        visibleFeed = spacedMix.filterWatched(session.watchedVideoIds.value).filter(io.github.aedev.flow.data.local.AdultContentFilter::isAllowed)
                         val settled =
                             state.copy(
                                 isLoading = false,

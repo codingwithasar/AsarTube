@@ -163,6 +163,7 @@ class ShortsFeedRepository
         ): Boolean {
             if (channelId.isNotBlank() && channelId in excludedChannelIds()) return true
             if (aiList.currentMatcher().blocksChannel(channelId, channelName)) return true
+            if (!io.github.aedev.flow.data.local.AdultContentFilter.isAllowed(title, channelName)) return true
             return blockedTextMatcher()(title, channelName)
         }
 

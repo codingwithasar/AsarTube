@@ -60,6 +60,7 @@ class SearchPagingSource(
 
     private suspend fun loadPages(params: LoadParams<String>): LoadResult<String, SearchResultItem> =
         try {
+            if (!io.github.aedev.flow.data.local.AdultContentFilter.isAllowed(query)) return LoadResult.Page(data = emptyList(), prevKey = null, nextKey = null)
             val hidden = exclusions()
             val results = mutableListOf<SearchResultItem>()
             var continuation = params.key
@@ -86,7 +87,7 @@ class SearchPagingSource(
                 requests < MAX_REQUESTS_PER_LOAD
             )
             emptyLoadsInARow = if (results.isEmpty()) emptyLoadsInARow + 1 else 0
-            LoadResult.Page(data = results, prevKey = null, nextKey = continuation.takeUnless { emptyLoadsInARow >= MAX_EMPTY_LOADS })
+            LoadResult.Page(data = results.filter { io.github.aedev.flow.data.local.AdultContentFilter.isAllowed(it.toString()) }, prevKey = null, nextKey = continuation.takeUnless { emptyLoadsInARow >= MAX_EMPTY_LOADS })
         } catch (e: Exception) {
             LoadResult.Error(e)
         }
