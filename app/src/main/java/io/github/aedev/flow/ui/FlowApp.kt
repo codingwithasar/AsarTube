@@ -473,9 +473,14 @@ fun FlowApp(
                                 onOpenNotifications = { navController.navigate("notifications") },
                                 onOpenSettings = { navController.navigate("settings") },
                                 profileAction = { withSettings ->
-                                    ProfileTopBarAction(
-                                        withSettings = withSettings,
-                                        onOpenSettings = { navController.navigate("settings") },
+                                    if (withSettings) {
+                                        androidx.compose.material3.IconButton(onClick = { navController.navigate("settings") }) {
+                                            androidx.compose.material3.Icon(
+                                                imageVector = androidx.compose.material.icons.Icons.Outlined.Settings,
+                                                contentDescription = "Settings",
+                                            )
+                                        }
+                                    } },
                                         onOpenSettingsPage = mediaNavigator::openSettings,
                                         viewModel = profileSwitchViewModel,
                                     )

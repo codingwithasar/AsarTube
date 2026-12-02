@@ -18,7 +18,9 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Bookmark
+import androidx.compose.material.icons.filled.ThumbDown
 import androidx.compose.material.icons.filled.ThumbUp
+import androidx.compose.material.icons.outlined.ThumbDown
 import androidx.compose.material.icons.outlined.BookmarkBorder
 import androidx.compose.material.icons.outlined.ChatBubbleOutline
 import androidx.compose.material.icons.outlined.Share
@@ -72,6 +74,7 @@ internal fun ShortsActionRail(
     isDiscSpinning: Boolean,
     modifier: Modifier = Modifier,
 ) {
+    var isDisliked by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(RailSpacing),
@@ -82,7 +85,15 @@ internal fun ShortsActionRail(
             label = likeLabel,
             contentDescription = stringResource(R.string.action_like),
             contentColor = if (isLiked) MaterialTheme.colorScheme.primary else PlayerScrimContent,
-            onClick = onLikeClick,
+            onClick = { isDisliked = false; onLikeClick() },
+            haptic = null,
+        )
+        ShortsRailAction(
+            icon = if (isDisliked) Icons.Filled.ThumbDown else Icons.Outlined.ThumbDown,
+            label = "Dislike",
+            contentDescription = "Dislike",
+            contentColor = if (isDisliked) MaterialTheme.colorScheme.primary else PlayerScrimContent,
+            onClick = { isDisliked = !isDisliked },
             haptic = null,
         )
         ShortsRailAction(
@@ -92,29 +103,10 @@ internal fun ShortsActionRail(
             onClick = onCommentsClick,
         )
         ShortsRailAction(
-            icon = if (isSaved) Icons.Filled.Bookmark else Icons.Outlined.BookmarkBorder,
-            label = saveLabel,
-            contentDescription = stringResource(R.string.action_save),
-            contentColor = if (isSaved) MaterialTheme.colorScheme.primary else PlayerScrimContent,
-            onClick = onSaveClick,
-            haptic = null,
-        )
-        ShortsRailAction(
-            icon = Icons.Outlined.Share,
-            label = shareLabel,
-            contentDescription = stringResource(R.string.action_share),
-            onClick = onShareClick,
-        )
-        ShortsRailAction(
             icon = Icons.Rounded.MoreVert,
             label = moreLabel,
             contentDescription = stringResource(R.string.cd_more_options),
             onClick = onMoreClick,
-        )
-        ShortsSoundDisc(
-            avatarUrl = channelAvatarUrl,
-            channelName = channelName,
-            spinning = isDiscSpinning,
         )
     }
 }
