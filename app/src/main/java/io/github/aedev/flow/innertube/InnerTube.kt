@@ -79,6 +79,7 @@ class InnerTube {
     /** Every change of identity, including a refused one dropped to null, so it can be persisted. */
     var onVisitorDataChanged: ((String?) -> Unit)? = null
     var dataSyncId: String? = null
+    var oauthAccessToken: String? = null
     var cookie: String? = null
         set(value) {
             field = value
@@ -233,12 +234,17 @@ class InnerTube {
             append("Referer", referer)
             visitorData?.let { append("X-Goog-Visitor-Id", it) }
             if (setLogin && client.loginSupported) {
-                cookie?.let { cookie ->
-                    append("cookie", cookie)
-                    if ("SAPISID" !in cookieMap) return@let
-                    val currentTime = System.currentTimeMillis() / 1000
-                    val sapisidHash = sha1("$currentTime ${cookieMap["SAPISID"]} $origin")
-                    append("Authorization", "SAPISIDHASH ${currentTime}_$sapisidHash")
+                val bearer = oauthAccessToken
+                if (!bearer.isNullOrBlank()) {
+                    append("Authorization", "Bearer $bearer")
+                } else {
+                    cookie?.let { cookie ->
+                        append("cookie", cookie)
+                        if ("SAPISID" !in cookieMap) return@let
+                        val currentTime = System.currentTimeMillis() / 1000
+                        val sapisidHash = sha1("$currentTime ${cookieMap["SAPISID"]} $origin")
+                        append("Authorization", "SAPISIDHASH ${currentTime}_$sapisidHash")
+                    }
                 }
             }
         }

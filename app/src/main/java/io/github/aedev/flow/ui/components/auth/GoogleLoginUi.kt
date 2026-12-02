@@ -1,11 +1,11 @@
 package io.github.aedev.flow.ui.components.auth
 
-import android.annotation.SuppressLint
-import android.webkit.CookieManager
-import android.webkit.WebChromeClient
-import android.webkit.WebResourceRequest
-import android.webkit.WebView
-import android.webkit.WebViewClient
+import android.content.ClipData
+import android.content.ClipboardManager
+import android.content.Context
+import android.content.Intent
+import android.net.Uri
+import android.os.IBinder
 import android.widget.Toast
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
@@ -17,42 +17,41 @@ import androidx.compose.material.icons.outlined.ManageAccounts
 import androidx.compose.material.icons.outlined.Person
 import androidx.compose.material.icons.outlined.Refresh
 import androidx.compose.material.icons.outlined.Settings
+import androidx.compose.material.icons.rounded.CheckCircle
+import androidx.compose.material.icons.rounded.ContentCopy
+import androidx.compose.material.icons.rounded.OpenInNew
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.viewinterop.AndroidView
+import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import coil3.compose.AsyncImage
-import io.github.aedev.flow.data.auth.GoogleAccountManager
-import io.github.aedev.flow.data.auth.GoogleAccountState
+import io.github.aedev.flow.data.auth.*
 import io.github.aedev.flow.ui.components.settings.SettingsPage
 import io.github.aedev.flow.ui.components.shared.FlowNavRow
 import io.github.aedev.flow.ui.components.shared.FlowSectionHeader
 import io.github.aedev.flow.ui.components.shared.quickactions.QuickActionRow
 import io.github.aedev.flow.ui.components.shared.quickactions.QuickActionsGroup
 import io.github.aedev.flow.ui.components.shared.quickactions.QuickActionsSheet
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
-
-private const val GOOGLE_LOGIN_URL =
-    "https://accounts.google.com/ServiceLogin?service=youtube&uilel=3&passive=true&continue=https%3A%2F%2Fwww.youtube.com%2Fsignin%3Faction_handle_signin%3Dtrue%26app%3Dm%26hl%3Den%26next%3Dhttps%253A%252F%252Fm.youtube.com%252F&hl=en"
 
 @Composable
 fun GoogleAccountAvatar(account: GoogleAccountState, size: Dp = 32.dp) {
-    Surface(
-        modifier = Modifier.size(size),
-        shape = CircleShape,
-        color = MaterialTheme.colorScheme.primaryContainer,
-        contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-    ) {
+    Surface(modifier = Modifier.size(size), shape = CircleShape, color = MaterialTheme.colorScheme.primaryContainer, contentColor = MaterialTheme.colorScheme.onPrimaryContainer) {
         Box(contentAlignment = Alignment.Center) {
             if (!account.avatarUrl.isNullOrBlank()) {
                 AsyncImage(model = account.avatarUrl, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
@@ -90,25 +89,25 @@ fun GoogleAccountTopBarAction(withSettings: Boolean, onOpenSettings: () -> Unit,
                 }
                 Spacer(Modifier.height(12.dp))
                 QuickActionsGroup(title = null, rows = listOf(
-                    QuickActionRow("account.manage") { shape -> FlowNavRow(title = "Manage Google Account", onClick = { sheet.close(); onOpenAccountPage() }, leadingIcon = Icons.Outlined.ManageAccounts, shape = shape) },
-                    QuickActionRow("account.refresh") { shape -> FlowNavRow(title = if (account.isRefreshing) "Syncing..." else "Refresh Account", onClick = { scope.launch { GoogleAccountManager.refreshAccountInfo(context); Toast.makeText(context, "Account synced", Toast.LENGTH_SHORT).show() } }, showChevron = false, leadingIcon = Icons.Outlined.Refresh, shape = shape) },
-                    QuickActionRow("account.signout") { shape -> FlowNavRow(title = "Sign out", onClick = { sheet.close(); GoogleAccountManager.signOut(context); Toast.makeText(context, "Signed out", Toast.LENGTH_SHORT).show() }, showChevron = false, leadingIcon = Icons.Outlined.Person, shape = shape) },
+                    QuickActionRow("account.manage") { s -> FlowNavRow(title = "Manage Google Account", onClick = { sheet.close(); onOpenAccountPage() }, leadingIcon = Icons.Outlined.ManageAccounts, shape = s) },
+                    QuickActionRow("account.refresh") { s -> FlowNavRow(title = if (account.isRefreshing) "Syncing..." else "Refresh Account", onClick = { scope.launch { GoogleAccountManager.refreshAccountInfo(context); Toast.makeText(context, "Account synced", Toast.LENGTH_SHORT).show() } }, showChevron = false, leadingIcon = Icons.Outlined.Refresh, shape = s) },
+                    QuickActionRow("account.signout") { s -> FlowNavRow(title = "Sign out", onClick = { sheet.close(); GoogleAccountManager.signOut(context); Toast.makeText(context, "Signed out", Toast.LENGTH_SHORT).show() }, showChevron = false, leadingIcon = Icons.Outlined.Person, shape = s) },
                 ))
             } else {
                 QuickActionsGroup(title = null, rows = listOf(
-                    QuickActionRow("account.signin") { shape -> FlowNavRow(title = "Sign in with Google", supportingText = "Sync subscriptions, history & recommendations", onClick = { sheet.close(); loginOpen = true }, leadingIcon = Icons.Outlined.AccountCircle, shape = shape) },
+                    QuickActionRow("account.signin") { s -> FlowNavRow(title = "Sign in with Google", supportingText = "Quick 1-tap device sign-in (no password needed)", onClick = { sheet.close(); loginOpen = true }, leadingIcon = Icons.Outlined.AccountCircle, shape = s) },
                 ))
             }
             if (withSettings) {
                 Spacer(Modifier.height(12.dp))
                 QuickActionsGroup(title = null, rows = listOf(
-                    QuickActionRow("account.settings") { shape -> FlowNavRow(title = "Settings", onClick = { sheet.close(); onOpenSettings() }, leadingIcon = Icons.Outlined.Settings, shape = shape) },
+                    QuickActionRow("account.settings") { s -> FlowNavRow(title = "Settings", onClick = { sheet.close(); onOpenSettings() }, leadingIcon = Icons.Outlined.Settings, shape = s) },
                 ))
             }
             Spacer(Modifier.height(16.dp))
         }
     }
-    if (loginOpen) GoogleWebViewLoginDialog(onDismiss = { loginOpen = false })
+    if (loginOpen) GoogleDeviceLoginDialog(onDismiss = { loginOpen = false })
 }
 
 @Composable
@@ -135,74 +134,133 @@ fun GoogleAccountScreen(onBack: (() -> Unit)?) {
                         }
                     } else {
                         Text("Sign in to Asar Tube", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
-                        Text("Sign in with your Google Account to sync your YouTube subscriptions, watch history, liked videos, and personalized feed.", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text("Link your Google Account in 3 easy steps — no password typing required.", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
                         Button(onClick = { loginOpen = true }, modifier = Modifier.fillMaxWidth()) { Text("Sign in with Google") }
                     }
                 }
             }
         }
     }
-    if (loginOpen) GoogleWebViewLoginDialog(onDismiss = { loginOpen = false })
+    if (loginOpen) GoogleDeviceLoginDialog(onDismiss = { loginOpen = false })
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
-@SuppressLint("SetJavaScriptEnabled")
 @Composable
-fun GoogleWebViewLoginDialog(onDismiss: () -> Unit) {
+fun GoogleDeviceLoginDialog(onDismiss: () -> Unit) {
     val context = LocalContext.current
-    val scope = rememberCoroutineScope()
-    var progress by remember { mutableIntStateOf(0) }
-    var captured by remember { mutableStateOf(false) }
+    val account by GoogleAccountManager.state.collectAsState()
+    var session by remember { mutableStateOf<DeviceCodeSession?>(null) }
+    var errorMsg by remember { mutableStateOf<String?>(null) }
+    var signedIn by remember { mutableStateOf(false) }
+    var retryKey by remember { mutableIntStateOf(0) }
 
-    Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false, dismissOnBackPress = true, dismissOnClickOutside = false)) {
+    LaunchedEffect(retryKey) {
+        session = null; errorMsg = null; signedIn = false
+        val res = TvOAuthClient.requestDeviceCode()
+        val s = res.getOrElse { errorMsg = it.message ?: "Failed to connect to Google"; return@LaunchedEffect }
+        session = s
+        var waitMs = s.intervalSec * 1000L
+        while (isActive) {
+            delay(waitMs)
+            when (val r = TvOAuthClient.pollToken(s)) {
+                PollResult.Pending -> Unit
+                PollResult.SlowDown -> waitMs += 5000L
+                PollResult.Expired -> { errorMsg = "Code expired. Tap retry for a new code."; break }
+                is PollResult.Error -> { errorMsg = r.message; break }
+                is PollResult.Success -> {
+                    GoogleAccountManager.onOAuthLoginSuccess(context, r.accessToken, r.refreshToken, r.expiresInSec, s.identity)
+                    signedIn = true
+                    delay(1600L)
+                    onDismiss()
+                    break
+                }
+            }
+        }
+    }
+
+    Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
         Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
             Column(modifier = Modifier.fillMaxSize()) {
                 TopAppBar(
-                    title = { Text("Sign in with Google", maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                    title = { Text("Sign in with Google") },
                     navigationIcon = { IconButton(onClick = onDismiss) { Icon(Icons.Filled.Close, contentDescription = "Close") } },
                 )
-                if (progress in 1..99) LinearProgressIndicator(progress = { progress / 100f }, modifier = Modifier.fillMaxWidth())
-                AndroidView(modifier = Modifier.fillMaxSize(), factory = { ctx ->
-                    WebView(ctx).apply {
-                        settings.javaScriptEnabled = true
-                        settings.domStorageEnabled = true
-                        settings.databaseEnabled = true
-                        settings.useWideViewPort = true
-                        settings.loadWithOverviewMode = true
-                        settings.userAgentString = settings.userAgentString.replace("; wv", "").replace("Version/4.0 ", "")
-                        val cm = CookieManager.getInstance()
-                        cm.setAcceptCookie(true)
-                        cm.setAcceptThirdPartyCookies(this, true)
-                        webChromeClient = object : WebChromeClient() {
-                            override fun onProgressChanged(view: WebView?, newProgress: Int) { progress = newProgress }
+                Box(modifier = Modifier.fillMaxSize().padding(24.dp), contentAlignment = Alignment.Center) {
+                    when {
+                        signedIn -> Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(14.dp)) {
+                            Icon(Icons.Rounded.CheckCircle, contentDescription = null, tint = Color(0xFF4CAF50), modifier = Modifier.size(72.dp))
+                            Text("You're signed in!", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+                            if (account.name.isNotBlank()) Text(account.name, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
-                        webViewClient = object : WebViewClient() {
-                            override fun shouldOverrideUrlLoading(view: WebView?, request: WebResourceRequest?): Boolean = false
-                            override fun onPageFinished(view: WebView?, url: String?) {
-                                super.onPageFinished(view, url)
-                                val u = url.orEmpty()
-                                if (captured) return
-                                cm.flush()
-                                val combined = listOf(cm.getCookie("https://www.youtube.com").orEmpty(), cm.getCookie("https://m.youtube.com").orEmpty()).filter { it.isNotBlank() }.joinToString("; ")
-                                val onYouTube = u.contains("youtube.com") && !u.contains("accounts.google.com")
-                                if (onYouTube && (combined.contains("SAPISID=") || combined.contains("__Secure-3PAPISID="))) {
-                                    captured = true
-                                    view?.evaluateJavascript("(function(){try{return (window.ytcfg && window.ytcfg.get('DATASYNC_ID')) || '';}catch(e){return '';}})()") { rawSyncId ->
-                                        val syncId = rawSyncId?.trim('"')?.takeIf { it.isNotBlank() && it != "null" }
-                                        scope.launch {
-                                            if (GoogleAccountManager.onLoginSuccess(context, combined, syncId)) {
-                                                Toast.makeText(context, "Signed in to Asar Tube!", Toast.LENGTH_SHORT).show()
-                                                onDismiss()
-                                            } else captured = false
+                        errorMsg != null -> Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                            Text(errorMsg!!, style = MaterialTheme.typography.bodyLarge, textAlign = TextAlign.Center, color = MaterialTheme.colorScheme.error)
+                            Button(onClick = { retryKey++ }) { Text("Try Again") }
+                        }
+                        session == null -> Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(14.dp)) {
+                            CircularProgressIndicator()
+                            Text("Preparing Google sign-in...", style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
+                        else -> {
+                            val s = session!!
+                            val prettyCode = s.userCode.replace("-", " ")
+                            Column(modifier = Modifier.fillMaxWidth().widthIn(max = 420.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(18.dp)) {
+                                Text("Connect Asar Tube to Google", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
+                                Surface(modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(20.dp), color = MaterialTheme.colorScheme.surfaceContainerHigh) {
+                                    Column(modifier = Modifier.padding(20.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                        Text("YOUR DEVICE CODE", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                            Text(prettyCode, fontSize = 30.sp, fontWeight = FontWeight.ExtraBold, fontFamily = FontFamily.Monospace, letterSpacing = 3.sp)
+                                            IconButton(onClick = { copyCode(context, s.userCode) }) {
+                                                Icon(Icons.Rounded.ContentCopy, contentDescription = "Copy")
+                                            }
                                         }
+                                    }
+                                }
+                                Column(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    Text("1. Tap Continue with Google below", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                    Text("2. Confirm the pre-filled code & pick your Gmail", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                    Text("3. Tap Connect and return to Asar Tube", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                }
+                                Button(
+                                    onClick = {
+                                        copyCode(context, s.userCode)
+                                        val sep = if (s.verificationUrl.contains("?")) "&" else "?"
+                                        openCustomTab(context, "${s.verificationUrl}${sep}user_code=${Uri.encode(s.userCode)}")
+                                    },
+                                    modifier = Modifier.fillMaxWidth().height(52.dp),
+                                    shape = RoundedCornerShape(14.dp),
+                                ) {
+                                    Icon(Icons.Rounded.OpenInNew, contentDescription = null, modifier = Modifier.size(18.dp))
+                                    Spacer(Modifier.width(8.dp))
+                                    Text("Continue with Google", fontWeight = FontWeight.SemiBold)
+                                }
+                                Surface(shape = CircleShape, color = MaterialTheme.colorScheme.surfaceContainer) {
+                                    Row(modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                                        CircularProgressIndicator(modifier = Modifier.size(16.dp), strokeWidth = 2.dp)
+                                        Text("Waiting for Google...", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                     }
                                 }
                             }
                         }
-                        loadUrl(GOOGLE_LOGIN_URL)
                     }
-                })
+                }
             }
         }
+    }
+}
+
+private fun copyCode(context: Context, code: String) {
+    val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
+    cm?.setPrimaryClip(ClipData.newPlainText("Google Code", code))
+    Toast.makeText(context, "Code copied: $code", Toast.LENGTH_SHORT).show()
+}
+
+private fun openCustomTab(context: Context, url: String) {
+    val intent = Intent(Intent.ACTION_VIEW, Uri.parse(url)).apply {
+        addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        putExtra("android.support.customtabs.extra.SESSION", null as IBinder?)
+    }
+    runCatching { context.startActivity(intent) }.onFailure {
+        Toast.makeText(context, "Open $url in browser", Toast.LENGTH_LONG).show()
     }
 }

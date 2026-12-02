@@ -201,6 +201,9 @@ object YouTube {
         set(value) {
             innerTube.dataSyncId = value
         }
+    var oauthAccessToken: String?
+        get() = innerTube.oauthAccessToken
+        set(value) { innerTube.oauthAccessToken = value }
     var cookie: String?
         get() = innerTube.cookie
         set(value) {

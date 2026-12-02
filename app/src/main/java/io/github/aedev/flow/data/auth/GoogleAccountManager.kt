@@ -22,112 +22,146 @@ data class GoogleAccountState(
 )
 
 object GoogleAccountManager {
-    private const val PREFS_NAME = "asar_google_account"
-    private const val KEY_COOKIE = "cookie"
-    private const val KEY_DATA_SYNC_ID = "data_sync_id"
-    private const val KEY_NAME = "name"
-    private const val KEY_EMAIL = "email"
-    private const val KEY_HANDLE = "handle"
-    private const val KEY_AVATAR = "avatar"
+    private const val PREFS = "asar_google_account"
+    private const val K_ACCESS = "oauth_access"
+    private const val K_REFRESH = "oauth_refresh"
+    private const val K_EXPIRES = "oauth_expires"
+    private const val K_CID = "oauth_cid"
+    private const val K_CSEC = "oauth_csec"
+    private const val K_COOKIE = "cookie"
+    private const val K_SYNC = "data_sync_id"
+    private const val K_NAME = "name"
+    private const val K_EMAIL = "email"
+    private const val K_HANDLE = "handle"
+    private const val K_AVATAR = "avatar"
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private val _state = MutableStateFlow(GoogleAccountState())
     val state: StateFlow<GoogleAccountState> = _state.asStateFlow()
 
     fun initialize(context: Context) {
-        val prefs = context.applicationContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-        val cookie = prefs.getString(KEY_COOKIE, null)
-        val dataSyncId = prefs.getString(KEY_DATA_SYNC_ID, null)
-        if (!cookie.isNullOrBlank() && cookie.contains("SAPISID=")) {
-            applyToInnerTube(cookie, dataSyncId)
-            _state.value = GoogleAccountState(
-                isLoggedIn = true,
-                name = prefs.getString(KEY_NAME, null).orEmpty().ifBlank { "YouTube Account" },
-                email = prefs.getString(KEY_EMAIL, null),
-                channelHandle = prefs.getString(KEY_HANDLE, null),
-                avatarUrl = prefs.getString(KEY_AVATAR, null),
-            )
-            scope.launch { refreshAccountInfo(context.applicationContext) }
+        val app = context.applicationContext
+        val p = app.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        val access = p.getString(K_ACCESS, null)
+        val cookie = p.getString(K_COOKIE, null)
+        when {
+            !access.isNullOrBlank() -> {
+                YouTube.oauthAccessToken = access
+                YouTube.useLoginForBrowse = true
+                restoreState(p)
+                scope.launch { refreshAccountInfo(app) }
+            }
+            !cookie.isNullOrBlank() && cookie.contains("SAPISID=") -> {
+                YouTube.cookie = cookie
+                YouTube.dataSyncId = p.getString(K_SYNC, null)
+                YouTube.useLoginForBrowse = true
+                restoreState(p)
+                scope.launch { refreshAccountInfo(app) }
+            }
         }
+    }
+
+    suspend fun onOAuthLoginSuccess(
+        context: Context,
+        accessToken: String,
+        refreshToken: String?,
+        expiresInSec: Long,
+        identity: TvClientIdentity,
+    ) = withContext(Dispatchers.IO) {
+        val app = context.applicationContext
+        val expiresAt = System.currentTimeMillis() + (expiresInSec - 120L).coerceAtLeast(60L) * 1000L
+        app.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
+            .putString(K_ACCESS, accessToken)
+            .putString(K_REFRESH, refreshToken)
+            .putLong(K_EXPIRES, expiresAt)
+            .putString(K_CID, identity.clientId)
+            .putString(K_CSEC, identity.clientSecret)
+            .remove(K_COOKIE)
+            .apply()
+        YouTube.cookie = null
+        YouTube.oauthAccessToken = accessToken
+        YouTube.useLoginForBrowse = true
+        _state.value = GoogleAccountState(isLoggedIn = true, name = "YouTube Account", isRefreshing = true)
+        refreshAccountInfo(app)
     }
 
     suspend fun onLoginSuccess(context: Context, rawCookie: String, dataSyncId: String? = null): Boolean =
         withContext(Dispatchers.IO) {
-            val normalized = normalizeCookie(rawCookie) ?: return@withContext false
-            val cleanSyncId = dataSyncId?.takeIf { it.isNotBlank() }
-            applyToInnerTube(normalized, cleanSyncId)
-            val appCtx = context.applicationContext
-            appCtx.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE).edit()
-                .putString(KEY_COOKIE, normalized)
-                .putString(KEY_DATA_SYNC_ID, cleanSyncId)
-                .apply()
-            _state.value = _state.value.copy(
-                isLoggedIn = true,
-                name = _state.value.name.ifBlank { "YouTube Account" },
-                isRefreshing = true,
-            )
-            refreshAccountInfo(appCtx)
+            val map = LinkedHashMap<String, String>()
+            rawCookie.split(";").forEach { part ->
+                val i = part.indexOf('=')
+                if (i > 0) {
+                    val k = part.substring(0, i).trim(); val v = part.substring(i + 1).trim()
+                    if (k.isNotEmpty() && v.isNotEmpty()) map[k] = v
+                }
+            }
+            val sap = map["SAPISID"] ?: map["__Secure-3PAPISID"] ?: map["__Secure-1PAPISID"] ?: return@withContext false
+            map.putIfAbsent("SAPISID", sap)
+            val norm = map.entries.joinToString("; ") { "${it.key}=${it.value}" }
+            val app = context.applicationContext
+            app.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
+                .putString(K_COOKIE, norm).putString(K_SYNC, dataSyncId).remove(K_ACCESS).remove(K_REFRESH).apply()
+            YouTube.oauthAccessToken = null
+            YouTube.cookie = norm
+            YouTube.dataSyncId = dataSyncId
+            YouTube.useLoginForBrowse = true
+            _state.value = GoogleAccountState(isLoggedIn = true, name = "YouTube Account", isRefreshing = true)
+            refreshAccountInfo(app)
             true
         }
 
     suspend fun refreshAccountInfo(context: Context) = withContext(Dispatchers.IO) {
+        val app = context.applicationContext
+        val p = app.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
         if (!_state.value.isLoggedIn) return@withContext
         _state.value = _state.value.copy(isRefreshing = true)
-        val info = YouTube.accountInfo().getOrNull()
-        val prefs = context.applicationContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-        if (info != null) {
-            prefs.edit()
-                .putString(KEY_NAME, info.name)
-                .putString(KEY_EMAIL, info.email)
-                .putString(KEY_HANDLE, info.channelHandle)
-                .putString(KEY_AVATAR, info.thumbnailUrl)
-                .apply()
-            _state.value = GoogleAccountState(
-                isLoggedIn = true,
-                name = info.name.ifBlank { "YouTube Account" },
-                email = info.email,
-                channelHandle = info.channelHandle,
-                avatarUrl = info.thumbnailUrl,
-                isRefreshing = false,
-            )
+
+        var access = p.getString(K_ACCESS, null)
+        val refresh = p.getString(K_REFRESH, null)
+        val expires = p.getLong(K_EXPIRES, 0L)
+        if (!access.isNullOrBlank() && !refresh.isNullOrBlank() && System.currentTimeMillis() >= expires) {
+            val cid = p.getString(K_CID, null); val csec = p.getString(K_CSEC, null)
+            if (!cid.isNullOrBlank() && !csec.isNullOrBlank()) {
+                TvOAuthClient.refreshAccessToken(cid, csec, refresh)?.let { (newTok, exp) ->
+                    access = newTok
+                    val newExp = System.currentTimeMillis() + (exp - 120L).coerceAtLeast(60L) * 1000L
+                    p.edit().putString(K_ACCESS, newTok).putLong(K_EXPIRES, newExp).apply()
+                    YouTube.oauthAccessToken = newTok
+                }
+            }
+        }
+
+        val profile = if (!access.isNullOrBlank()) {
+            TvOAuthClient.fetchAccountProfile(access!!)
         } else {
-            _state.value = _state.value.copy(
-                name = prefs.getString(KEY_NAME, null).orEmpty().ifBlank { "YouTube Account" },
-                isRefreshing = false,
-            )
+            YouTube.accountInfo().getOrNull()?.let { TvAccountProfile(it.name, it.email, it.channelHandle, it.thumbnailUrl) }
+        }
+        if (profile != null) {
+            p.edit().putString(K_NAME, profile.name).putString(K_EMAIL, profile.email)
+                .putString(K_HANDLE, profile.channelHandle).putString(K_AVATAR, profile.avatarUrl).apply()
+            _state.value = GoogleAccountState(true, profile.name.ifBlank { "YouTube Account" }, profile.email, profile.channelHandle, profile.avatarUrl, false)
+        } else {
+            _state.value = _state.value.copy(name = p.getString(K_NAME, null).orEmpty().ifBlank { "YouTube Account" }, isRefreshing = false)
         }
     }
 
     fun signOut(context: Context) {
+        YouTube.oauthAccessToken = null
         YouTube.cookie = null
         YouTube.dataSyncId = null
         YouTube.useLoginForBrowse = false
-        context.applicationContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE).edit().clear().apply()
-        runCatching {
-            CookieManager.getInstance().removeAllCookies(null)
-            CookieManager.getInstance().flush()
-        }
+        context.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().clear().apply()
+        runCatching { CookieManager.getInstance().removeAllCookies(null); CookieManager.getInstance().flush() }
         _state.value = GoogleAccountState(isLoggedIn = false)
     }
 
-    private fun applyToInnerTube(cookie: String, dataSyncId: String?) {
-        YouTube.cookie = cookie
-        YouTube.dataSyncId = dataSyncId
-        YouTube.useLoginForBrowse = true
-    }
-
-    private fun normalizeCookie(raw: String): String? {
-        val map = LinkedHashMap<String, String>()
-        raw.split(";").forEach { part ->
-            val idx = part.indexOf('=')
-            if (idx > 0) {
-                val k = part.substring(0, idx).trim()
-                val v = part.substring(idx + 1).trim()
-                if (k.isNotEmpty() && v.isNotEmpty()) map[k] = v
-            }
-        }
-        val sapisid = map["SAPISID"] ?: map["__Secure-3PAPISID"] ?: map["__Secure-1PAPISID"] ?: return null
-        map.putIfAbsent("SAPISID", sapisid)
-        return map.entries.joinToString("; ") { "${it.key}=${it.value}" }
+    private fun restoreState(p: android.content.SharedPreferences) {
+        _state.value = GoogleAccountState(
+            isLoggedIn = true,
+            name = p.getString(K_NAME, null).orEmpty().ifBlank { "YouTube Account" },
+            email = p.getString(K_EMAIL, null),
+            channelHandle = p.getString(K_HANDLE, null),
+            avatarUrl = p.getString(K_AVATAR, null),
+        )
     }
 }
