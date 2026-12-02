@@ -60,10 +60,11 @@ jobs:
           retention-days: 14
           compression-level: 0
 
-      - name: Create Draft GitHub Release
+      - name: Publish Latest GitHub Release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v3.0.5.5
-          name: Fusion v3.0.5.5
-          draft: true
+          tag_name: v3.0.5.6
+          name: Fusion v3.0.5.6
+          draft: false
+          make_latest: true
           files: dist/Fusion-signed-arm64.apk
