@@ -126,7 +126,17 @@ fun ShortsScreen(
             applyVideoCommentFilters(comments, commentSortFilter)
         }
 
-    LaunchedEffect(source) { viewModel.load(source) }
+    LaunchedEffect(source) {
+        runCatching {
+            val appCtx = context.applicationContext
+            val entry = dagger.hilt.android.EntryPointAccessors.fromApplication(
+                appCtx,
+                ShortsPrefetchEntryPoint::class.java,
+            )
+            entry.shortsFeedRepository().prefetchInBackground(
+                (source as? ShortsQueueSource.FromVideo)?.seedVideoId,
+            )
+        } viewModel.load(source) }
 
     // Release the pool on the way out — unless a later Shorts screen has claimed it in the meantime.
     // An external /shorts/ link arriving while the Shorts tab is open pushes a second destination,
@@ -365,4 +375,10 @@ fun ShortsScreen(
             )
         }
     }
+}
+
+@dagger.hilt.EntryPoint
+@dagger.hilt.InstallIn(dagger.hilt.components.SingletonComponent::class)
+interface ShortsPrefetchEntryPoint {
+    fun shortsFeedRepository(): io.github.aedev.flow.data.shorts.ShortsFeedRepository
 }

@@ -66,6 +66,20 @@ class ShortsFeedRepository
         val isExhausted: Boolean
             get() = false
 
+        fun prefetchInBackground(seedVideoId: String? = null) {
+            scope.launch(PerformanceDispatcher.networkIO) {
+                runCatching {
+                    val hasExisting = lock.withLock {
+                        val p = pager
+                        p != null && System.currentTimeMillis() - openedAtMillis < FEED_TTL_MS
+                    }
+                    if (!hasExisting) {
+                        openFeed(seedVideoId)
+                    }
+                }
+            }
+        }
+
         /** The first page. A fresh pager is reused on a seedless open, so a return visit costs nothing. */
         suspend fun openFeed(seedVideoId: String?): List<ShortVideo> =
             withContext(PerformanceDispatcher.networkIO) {
