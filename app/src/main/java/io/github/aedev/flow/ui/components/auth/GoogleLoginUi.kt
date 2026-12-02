@@ -5,7 +5,7 @@ import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
-import android.os.IBinder
+import android.os.Bundle
 import android.widget.Toast
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
@@ -258,7 +258,7 @@ private fun copyCode(context: Context, code: String) {
 private fun openCustomTab(context: Context, url: String) {
     val intent = Intent(Intent.ACTION_VIEW, Uri.parse(url)).apply {
         addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-        putExtra("android.support.customtabs.extra.SESSION", null as IBinder?)
+        putExtras(Bundle().apply { putBinder("android.support.customtabs.extra.SESSION", null) })
     }
     runCatching { context.startActivity(intent) }.onFailure {
         Toast.makeText(context, "Open $url in browser", Toast.LENGTH_LONG).show()
