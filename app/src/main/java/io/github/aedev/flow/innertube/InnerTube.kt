@@ -234,7 +234,7 @@ class InnerTube {
             append("Referer", referer)
             visitorData?.let { append("X-Goog-Visitor-Id", it) }
             if (setLogin && client.loginSupported) {
-                val bearer = oauthAccessToken
+                val bearer = oauthAccessToken?.takeIf { client.clientName.contains("TV", ignoreCase = true) }
                 if (!bearer.isNullOrBlank()) {
                     append("Authorization", "Bearer $bearer")
                 } else {
