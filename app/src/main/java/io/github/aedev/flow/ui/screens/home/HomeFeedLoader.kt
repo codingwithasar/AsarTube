@@ -132,6 +132,15 @@ internal class HomeFeedLoader(
         feedJob =
             scope.launch(PerformanceDispatcher.networkIO) {
                 try {
+                    val ytToken = io.github.aedev.flow.innertube.YouTube.oauthAccessToken
+                    if (!ytToken.isNullOrBlank()) {
+                        val ytHome = io.github.aedev.flow.data.auth.TvAccountSync.fetchHomeFeed(ytToken)
+                        if (ytHome.isNotEmpty()) {
+                            HomeFeedCache.update(ytHome, uiState.value.shorts)
+                            uiState.update { it.copy(videos = ytHome, isLoading = false, isFlowFeed = true, error = null, lastRefreshTime = System.currentTimeMillis()) }
+                            return@launch
+                        }
+                    }
                     session.discoveryQueries.clear()
                     session.searchPages.reset()
                     // A refresh restarts the discovery tree at its roots (broad pass);

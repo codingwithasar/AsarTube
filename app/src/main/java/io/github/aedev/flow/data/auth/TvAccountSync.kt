@@ -218,4 +218,40 @@ object TvAccountSync {
         val u = a.optJSONObject(a.length() - 1)?.optString("url").orEmpty()
         return if (u.startsWith("//")) "https:$u" else u
     }
+
+    suspend fun fetchHomeFeed(accessToken: String): List<io.github.aedev.flow.data.model.Video> = withContext(Dispatchers.IO) {
+        runCatching {
+            val json = browseTv(accessToken, "FEwhat_to_watch") ?: return@runCatching emptyList()
+            val out = LinkedHashMap<String, io.github.aedev.flow.data.model.Video>()
+            collectHomeVideos(json, out)
+            out.values.toList()
+        }.getOrDefault(emptyList())
+    }
+
+    private fun collectHomeVideos(node: Any?, out: MutableMap<String, io.github.aedev.flow.data.model.Video>) {
+        if (out.size >= 45) return
+        when (node) {
+            is JSONObject -> {
+                val vid = node.optString("videoId").takeIf { it.length == 11 }
+                    ?: node.optJSONObject("onSelectCommand")?.optJSONObject("watchEndpoint")?.optString("videoId")?.takeIf { it.length == 11 }
+                    ?: node.optJSONObject("navigationEndpoint")?.optJSONObject("watchEndpoint")?.optString("videoId")?.takeIf { it.length == 11 }
+                if (vid != null && vid !in out) {
+                    val meta = node.optJSONObject("metadata")?.optJSONObject("tileMetadataRenderer")
+                    val title = readText(node.optJSONObject("title")).ifBlank { readText(meta?.optJSONObject("title")) }
+                    if (title.isNotBlank()) {
+                        val ch = readText(node.optJSONObject("shortBylineText")).ifBlank { readText(node.optJSONObject("longBylineText")) }.ifBlank { "YouTube" }
+                        val thumb = readThumb(node.optJSONObject("thumbnail")).ifBlank { "https://i.ytimg.com/vi/$vid/hq720.jpg" }
+                        val durSec = (parseDur(readText(node.optJSONObject("lengthText"))) / 1000L).toInt()
+                        out[vid] = io.github.aedev.flow.data.model.Video(
+                            id = vid, title = title, channelName = ch, channelId = "",
+                            thumbnailUrl = thumb, duration = durSec, viewCount = 0L, uploadDate = ""
+                        )
+                    }
+                }
+                node.keys().forEach { collectHomeVideos(node.opt(it), out) }
+            }
+            is JSONArray -> for (i in 0 until node.length()) collectHomeVideos(node.opt(i), out)
+        }
+    }
+
 }
