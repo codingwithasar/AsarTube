@@ -272,6 +272,12 @@ internal fun VideoStage(
     val expandedSurfacesPlacedNow by remember { derivedStateOf(expandedSurfacesPlaced) }
     val configuration = LocalConfiguration.current
     val firstFrameVideoId by playerManager.firstFrameVideoId.collectAsStateWithLifecycle()
+    val isThisVideoPlaying =
+        playerState.currentVideoId == video.id &&
+            !playerState.isBuffering &&
+            (playerState.isPlaying || (playerState.isPrepared && screenState.currentPosition > 0L))
+    val isBufferingOrInitialLoad =
+        playerState.isBuffering || (!isThisVideoPlaying && playerUiState.isLoading)
 
     Box(modifier = gestureModifier) {
         // Zoomable layer: video + subtitles scale together with the pinch transform
@@ -332,9 +338,8 @@ internal fun VideoStage(
             // Until this video's first frame, the box shows its thumbnail: the card it grew out of,
             // rather than black or the previous video's last frame.
             val showPosterThumbnail =
-                firstFrameVideoId != video.id ||
-                    playerUiState.isLoading ||
-                    (playerState.isBuffering && !playerState.isPlaying && screenState.currentPosition <= 100L)
+                (firstFrameVideoId != video.id && !(isThisVideoPlaying && screenState.currentPosition > 150L)) ||
+                    (!isThisVideoPlaying && playerUiState.isLoading && screenState.currentPosition <= 100L)
             if (showPosterThumbnail) {
                 VideoThumbnailImage(
                     videoId = video.id,
@@ -380,7 +385,7 @@ internal fun VideoStage(
         // The controls carry their own spinner in the play slot; the touch lock hides it with them.
         if (expandedSurfacesMounted && !isMinimized && !localIsInPipMode) {
             MediaBufferingIndicator(
-                visible = (playerState.isBuffering || playerUiState.isLoading) && (!screenState.showControls || screenState.isTouchLocked),
+                visible = isBufferingOrInitialLoad && (!screenState.showControls || screenState.isTouchLocked),
                 modifier = Modifier.align(Alignment.Center),
             )
         }

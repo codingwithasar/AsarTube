@@ -274,7 +274,7 @@ fun VideoPlayerSurface(
                         val isVideoSwitch = attachedVideoId != null && videoChanged
                         val playerMediaId = newPlayer?.currentMediaItem?.mediaId
                         val alreadyRenderingThisVideo = playerMediaId == video.id
-                        if (videoChanged && !alreadyRenderingThisVideo) manager.clearFirstFrame()
+                        if (videoChanged && !alreadyRenderingThisVideo && manager.firstFrameVideoId.value != video.id) manager.clearFirstFrame()
                         oldPlayer?.removeListener(videoSizeListener)
                         if (oldPlayer === newPlayer && oldPlayer != null && !alreadyRenderingThisVideo) {
                             view.player = null
