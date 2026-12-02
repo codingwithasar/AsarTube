@@ -480,10 +480,7 @@ fun FlowApp(
                                                 contentDescription = "Settings",
                                             )
                                         }
-                                    } },
-                                        onOpenSettingsPage = mediaNavigator::openSettings,
-                                        viewModel = profileSwitchViewModel,
-                                    )
+                                    }
                                 },
                             ) {
                                 CompositionLocalProvider(
