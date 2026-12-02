@@ -201,6 +201,8 @@ class ShortsViewModel
                 }
         }
 
+        fun refreshShorts(source: ShortsQueueSource) = retry(source)
+
         fun retry(source: ShortsQueueSource) {
             queue = null
             loadedSource = null

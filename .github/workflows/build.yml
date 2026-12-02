@@ -63,7 +63,7 @@ jobs:
       - name: Create Draft GitHub Release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v-build-${{ github.run_number }}
-          name: Fusion Build #${{ github.run_number }}
+          tag_name: v3.0.5.0
+          name: Fusion v3.0.5.0
           draft: true
           files: dist/Fusion-signed-arm64.apk
