@@ -197,9 +197,6 @@ internal fun PlayerBottomSheetsContainer(
             screenState.showShortsPrompt = false
             onPlayAsShort(completeVideo.id)
         }
-    },
-            onDismiss = { screenState.showShortsPrompt = false },
-        )
     }
 }
 
