@@ -46,11 +46,33 @@ internal fun JsonElement.channelFilterGroups(): List<ChannelFilterGroup> {
             val chip = entry.objectOrNull()?.get("chipViewModel").objectOrNull() ?: return@forEach
             val dropdown = chip.dropdownOptions()
             if (dropdown.isNotEmpty()) {
-                groups += ChannelFilterGroup(title = null, isDropdown = true, options = dropdown)
+                val showAsChips = dropdown.size <= 4 && dropdown.any { opt ->
+                    val l = opt.label.lowercase()
+                    l.contains("latest") || l.contains("newest") || l.contains("popular") || l.contains("oldest")
+                }
+                groups += ChannelFilterGroup(title = null, isDropdown = !showAsChips, options = dropdown)
                 return@forEach
             }
             chip.asChip()?.let(chips::add)
         }
+
+    if (chips.isEmpty()) {
+        findFirstRenderer("feedFilterChipBarRenderer")
+            .objectOrNull()
+            ?.get("contents")
+            .arrayOrNull()
+            .orEmpty()
+            .forEach { entry ->
+                val chip = entry.objectOrNull()?.get("chipCloudChipRenderer").objectOrNull() ?: return@forEach
+                val label = chip["text"].youtubeText()?.takeIf(String::isNotBlank) ?: return@forEach
+                val token = chip["navigationEndpoint"].firstContinuationToken() ?: return@forEach
+                chips += ChannelFilterOption(
+                    label = label,
+                    selected = chip["isSelected"].stringOrNull() == "true",
+                    continuation = token,
+                )
+            }
+    }
 
     if (chips.isNotEmpty()) {
         groups += ChannelFilterGroup(title = null, isDropdown = false, options = chips)

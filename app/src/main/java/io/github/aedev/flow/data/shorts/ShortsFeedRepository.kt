@@ -32,6 +32,8 @@ import io.github.aedev.flow.utils.PerformanceDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.Deferred
+import kotlinx.coroutines.async
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -59,8 +61,10 @@ class ShortsFeedRepository
         private val aiList: AiListRepository,
     ) {
         private val lock = Mutex()
+        private val prefetchLock = Mutex()
         private var pager: ShortsFeedPager? = null
         private var prefetchedFirstPage: List<ShortVideo>? = null
+        private var inFlightPrefetch: Deferred<List<ShortVideo>>? = null
         private var openedAtMillis = 0L
         private val scope = CoroutineScope(SupervisorJob() + PerformanceDispatcher.diskIO)
 
@@ -70,11 +74,22 @@ class ShortsFeedRepository
         suspend fun prefetchAndGetFirstPage(): List<ShortVideo> {
             val ready = lock.withLock { prefetchedFirstPage }
             if (!ready.isNullOrEmpty() && System.currentTimeMillis() - openedAtMillis < FEED_TTL_MS) return ready
-            val page = openFeed(null)
-            if (page.isNotEmpty()) {
-                lock.withLock { prefetchedFirstPage = page }
-            }
-            return page
+            val deferred =
+                prefetchLock.withLock {
+                    val active = inFlightPrefetch
+                    if (active != null && active.isActive) {
+                        active
+                    } else {
+                        scope.async(PerformanceDispatcher.networkIO) {
+                            val page = openFeedInternal(null)
+                            if (page.isNotEmpty()) {
+                                lock.withLock { prefetchedFirstPage = page }
+                            }
+                            page
+                        }.also { inFlightPrefetch = it }
+                    }
+                }
+            return deferred.await()
         }
 
         fun prefetchInBackground(seedVideoId: String? = null) {
@@ -87,6 +102,17 @@ class ShortsFeedRepository
 
         /** The first page. A fresh pager is reused on a seedless open, so a return visit costs nothing. */
         suspend fun openFeed(seedVideoId: String?): List<ShortVideo> =
+            withContext(PerformanceDispatcher.networkIO) {
+                if (seedVideoId == null) {
+                    val active = prefetchLock.withLock { inFlightPrefetch }
+                    if (active != null && active.isActive) {
+                        runCatching { active.await() }
+                    }
+                }
+                openFeedInternal(seedVideoId)
+            }
+
+        private suspend fun openFeedInternal(seedVideoId: String?): List<ShortVideo> =
             withContext(PerformanceDispatcher.networkIO) {
                 FlowNeuroEngine.initialize(context)
                 lock.withLock {

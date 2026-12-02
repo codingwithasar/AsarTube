@@ -467,6 +467,10 @@ fun FlowApp(
                             LaunchedEffect(homeViewModel) {
                                 homeViewModel.initialize(context.applicationContext)
                             }
+                            val shortsPrewarmViewModel: io.github.aedev.flow.ui.screens.shorts.ShortsViewModel = hiltViewModel(activity!!)
+                            LaunchedEffect(shortsPrewarmViewModel) {
+                                shortsPrewarmViewModel.prewarmFeed()
+                            }
 
                             ProvideFlowGlobalActions(
                                 unreadNotifications = notificationViewModel.unreadCount,

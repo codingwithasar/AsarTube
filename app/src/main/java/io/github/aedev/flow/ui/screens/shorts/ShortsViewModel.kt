@@ -117,6 +117,15 @@ class ShortsViewModel
         private val _snackbarMessage = MutableStateFlow<String?>(null)
         val snackbarMessage: StateFlow<String?> = _snackbarMessage.asStateFlow()
 
+        fun prewarmFeed() {
+            viewModelScope.launch(PerformanceDispatcher.networkIO) {
+                runCatching {
+                    val page = feed.prefetchAndGetFirstPage()
+                    prefetchPlaybackStreams(page.take(2).map { it.id })
+                }
+            }
+        }
+
         fun clearSnackbar() {
             _snackbarMessage.value = null
         }

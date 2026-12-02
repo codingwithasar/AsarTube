@@ -22,7 +22,16 @@ import androidx.compose.material3.WideNavigationRailDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.mutableFloatStateOf
+import android.os.Build
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.layer.GraphicsLayer
+import androidx.compose.ui.graphics.layer.drawLayer
+import androidx.compose.ui.graphics.rememberGraphicsLayer
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
@@ -45,6 +54,15 @@ import io.github.aedev.flow.ui.utils.LocalWindowSizeClass
 import io.github.aedev.flow.ui.utils.isExpandedWidth
 import io.github.aedev.flow.ui.utils.isMediumHeight
 import kotlin.math.roundToInt
+
+
+internal class NavBarBackdropState(
+    val layer: GraphicsLayer,
+) {
+    var contentOffsetInRoot: Offset = Offset.Zero
+}
+
+internal val LocalNavBarBackdrop = staticCompositionLocalOf<NavBarBackdropState?> { null }
 
 const val FLOW_NAV_BAR_TAG = "flow_nav_bar"
 const val FLOW_NAV_RAIL_TAG = "flow_nav_rail"
@@ -145,9 +163,34 @@ fun FlowNavigationChrome(
                         },
                     ),
         ) {
-            content()
+            val backdropLayer = rememberGraphicsLayer()
+            val backdropState = remember(backdropLayer) { NavBarBackdropState(backdropLayer) }
+            val captureBackdrop = !usesRail && barVisible && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
+            Box(
+                modifier =
+                    Modifier
+                        .fillMaxSize()
+                        .onGloballyPositioned { coords ->
+                            backdropState.contentOffsetInRoot = coords.positionInRoot()
+                        }
+                        .then(
+                            if (captureBackdrop) {
+                                Modifier.drawWithContent {
+                                    backdropLayer.record {
+                                        this@drawWithContent.drawContent()
+                                    }
+                                    drawLayer(backdropLayer)
+                                }
+                            } else {
+                                Modifier
+                            },
+                        ),
+            ) {
+                content()
+            }
             if (!usesRail) {
-                NavigationBarSlot(
+                CompositionLocalProvider(LocalNavBarBackdrop provides if (captureBackdrop) backdropState else null) {
+                    NavigationBarSlot(
                     tabs = tabs,
                     selectedTab = selectedTab,
                     onTabSelected = onTabSelected,
@@ -157,7 +200,8 @@ fun FlowNavigationChrome(
                     scrollState = barScrollState,
                     look = barLook,
                     onHeightChanged = onBarHeightChanged,
-                )
+                    )
+                }
             }
         }
     }

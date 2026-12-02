@@ -79,10 +79,10 @@ fun FlowTab.icon(selected: Boolean): ImageVector =
 data class NavigationVisibility(
     val home: Boolean = true,
     val shorts: Boolean = true,
-    val music: Boolean = true,
+    val music: Boolean = false,
     val search: Boolean = false,
     val categories: Boolean = false,
-    val downloads: Boolean = false,
+    val downloads: Boolean = true,
     val localMedia: Boolean = false,
 )
 

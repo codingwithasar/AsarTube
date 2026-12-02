@@ -136,17 +136,6 @@ internal fun ShortsMetadataOverlay(
             }
         }
 
-        Spacer(modifier = Modifier.height(TitleSpacing))
-
-        Text(
-            text = short.title,
-            style = MaterialTheme.typography.bodyMedium.copy(shadow = ShortsOverlayDefaults.TextShadow),
-            color = PlayerScrimContent,
-            maxLines = 2,
-            overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.clickable(onClick = onDescriptionClick),
-        )
-
         val metadata = videoMetadataLine(video, isUpcoming = false)
         if (metadata.isNotBlank()) {
             Spacer(modifier = Modifier.height(MetadataSpacing))
