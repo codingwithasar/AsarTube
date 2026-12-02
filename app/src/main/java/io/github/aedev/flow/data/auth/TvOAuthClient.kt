@@ -136,10 +136,12 @@ object TvOAuthClient {
             val js = runCatching { getText(url) }.getOrNull() ?: continue
             extractIdentity(js)?.let { return it }
         }
-        error("Could not read YouTube TV OAuth config")
+        return TvClientIdentity("861556708454-d6dlm3lh05idd8npek18k6be8ba3oc68.apps.googleusercontent.com", "SboVhoG9s0rNafixCSGGKXAT")
     }
 
     private fun extractIdentity(js: String): TvClientIdentity? {
+        Regex("""clientId\s*:\s*["']([^"']+\.apps\.googleusercontent\.com)["']\s*,\s*[a-zA-Z0-9_$]+\s*:\s*["']([a-zA-Z0-9_-]{16,})["']""")
+            .find(js)?.let { return TvClientIdentity(it.groupValues[1], it.groupValues[2]) }
         Regex("""clientId\s*:\s*["']([^"']+\.apps\.googleusercontent\.com)["'][\s\S]{0,220}?clientSecret\s*:\s*["']([^"']+)["']""")
             .find(js)?.let { return TvClientIdentity(it.groupValues[1], it.groupValues[2]) }
         Regex("""clientSecret\s*:\s*["']([^"']+)["'][\s\S]{0,220}?clientId\s*:\s*["']([^"']+\.apps\.googleusercontent\.com)["']""")

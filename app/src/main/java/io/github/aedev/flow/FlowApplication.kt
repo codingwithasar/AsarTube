@@ -153,6 +153,15 @@ class FlowApplication :
     override fun onCreate() {
         ProfileWebView.applySuffix(this)
         super.onCreate()
+        kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.SupervisorJob() + kotlinx.coroutines.Dispatchers.IO).launch {
+            kotlinx.coroutines.delay(1500L)
+            runCatching {
+                dagger.hilt.android.EntryPointAccessors.fromApplication(
+                    this@FlowApplication,
+                    io.github.aedev.flow.ui.screens.shorts.ShortsPrefetchEntryPoint::class.java,
+                ).shortsFeedRepository().prefetchInBackground(null)
+            }
+        }
         // A sheet re-anchored mid-animation (a menu that became shorter than half the window) throws
         // AnchoredDraggableUninitializedException with this on; off, M3 places it a frame later (#2065).
         ComposeMaterial3Flags.isAnchoredDraggableComponentsStrictOffsetCheckEnabled = false
