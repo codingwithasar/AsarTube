@@ -12,7 +12,11 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import okhttp3.CacheControl
+import okhttp3.Dns
 import okhttp3.OkHttpClient
+import java.net.Inet4Address
+import java.net.Inet6Address
+import java.net.InetAddress
 import okhttp3.Request
 import java.io.IOException
 import java.util.concurrent.TimeUnit
