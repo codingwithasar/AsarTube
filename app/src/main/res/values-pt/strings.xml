@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Flow</string>
+    <string name="app_name">Fusion</string>
     <string name="subscriptions_search_placeholder">Pesquisar Inscrições...</string>
     <string name="top_bar_subscriptions_title">Inscrições</string>
     <string name="view_all_button_label">Todos</string>
@@ -140,7 +140,7 @@
     <string name="hide_replies">Ocultar respostas</string>
     <string name="pinned_comment">Comentário fixado</string>
     <string name="pinned_by_creator">Fixado pelo criador</string>
-    <string name="new_update_available">Nova atualização disponível</string>
+    <string name="new_update_available">Fusion atualização disponível</string>
     <string name="update_available_template">%1$s já está disponível</string>
     <string name="release_notes">NOTAS DE LANÇAMENTO</string>
     <string name="update_flow">Atualizar Flow</string>
@@ -1907,7 +1907,7 @@
     <string name="btn_ok">OK</string>
     <string name="btn_copy">Cópia</string>
     <string name="github_label">GitHub</string>
-    <string name="new_playlist_button">Nova lista de reprodução</string>
+    <string name="new_playlist_button">Fusion lista de reprodução</string>
     <string name="your_playlists_header">As suas listas de reprodução</string>
     <string name="saved_playlists_header">Listas de reprodução guardadas</string>
     <string name="create_playlist_empty_desc">Crie a sua primeira playlist para organizar os seus vídeos favoritos</string>

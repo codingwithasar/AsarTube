@@ -133,7 +133,7 @@ fun GoogleAccountScreen(onBack: (() -> Unit)?) {
                             Text("Sign out")
                         }
                     } else {
-                        Text("Sign in to Asar Tube", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
+                        Text("Sign in to Fusion", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
                         Text("Link your Google Account in 3 easy steps — no password typing required.", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
                         Button(onClick = { loginOpen = true }, modifier = Modifier.fillMaxWidth()) { Text("Sign in with Google") }
                     }
@@ -204,7 +204,7 @@ fun GoogleDeviceLoginDialog(onDismiss: () -> Unit) {
                             val s = session!!
                             val prettyCode = s.userCode.replace("-", " ")
                             Column(modifier = Modifier.fillMaxWidth().widthIn(max = 420.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(18.dp)) {
-                                Text("Connect Asar Tube to Google", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
+                                Text("Connect Fusion to Google", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
                                 Surface(modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(20.dp), color = MaterialTheme.colorScheme.surfaceContainerHigh) {
                                     Column(modifier = Modifier.padding(20.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
                                         Text("YOUR DEVICE CODE", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -219,7 +219,7 @@ fun GoogleDeviceLoginDialog(onDismiss: () -> Unit) {
                                 Column(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                                     Text("1. Tap Continue with Google below", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                     Text("2. Confirm the pre-filled code & pick your Gmail", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                                    Text("3. Tap Connect and return to Asar Tube", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                    Text("3. Tap Connect and return to Fusion", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                 }
                                 Button(
                                     onClick = {

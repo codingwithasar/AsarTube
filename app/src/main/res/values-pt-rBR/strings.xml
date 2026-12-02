@@ -7,7 +7,7 @@
     <string name="no_subscriptions_yet">Sem inscrições ainda</string>
     <string name="status_downloaded">Baixado</string>
     <string name="title_create_playlist">Criar Playlist</string>
-    <string name="app_name">Flow</string>
+    <string name="app_name">Fusion</string>
     <string name="empty_subscriptions_body">Inscreva-se em canais para ver seus vídeos mais recentes aqui</string>
     <string name="home_refresh_feed">Atualizar o feed</string>
     <string name="retry">Tentar Novamente</string>
@@ -151,7 +151,7 @@
     <string name="hide_replies">Ocultar respostas</string>
     <string name="pinned_comment">Comentário fixado</string>
     <string name="pinned_by_creator">Fixado pelo criador</string>
-    <string name="new_update_available">Nova atualização disponível</string>
+    <string name="new_update_available">Fusion atualização disponível</string>
     <string name="update_available_template">%1$s já está disponível</string>
     <string name="release_notes">NOTAS DE LANÇAMENTO</string>
     <string name="update_flow">Atualização do Flow</string>
@@ -1274,7 +1274,7 @@
     <string name="btn_ok">OK</string>
     <string name="btn_copy">Copiar</string>
     <string name="github_label">GitHub</string>
-    <string name="new_playlist_button">Nova playlist</string>
+    <string name="new_playlist_button">Fusion playlist</string>
     <string name="your_playlists_header">Suas playlists</string>
     <string name="saved_playlists_header">Playlists salvas</string>
     <string name="create_playlist_empty_desc">Criar sua primeira playlist para organizar seus vídeos favoritos</string>

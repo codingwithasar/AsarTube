@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Flow</string>
+    <string name="app_name">Fusion</string>
     <string name="subscriptions_search_placeholder">Pretraži pretplate…</string>
     <string name="top_bar_subscriptions_title">Pretplate</string>
     <string name="view_all_button_label">Svi</string>
@@ -266,7 +266,7 @@
     <string name="delete">Izbriši</string>
     <string name="dismiss">Odbaci</string>
     <string name="peace_and_quiet">Mir i tišina</string>
-    <string name="notifications_empty_body">Pregledali ste sve! Nova ažuriranja iz vaših pretplata pojavit će se ovdje.</string>
+    <string name="notifications_empty_body">Pregledali ste sve! Fusion ažuriranja iz vaših pretplata pojavit će se ovdje.</string>
     <string name="settings_title">Postavke</string>
     <string name="settings_flow_engine_header">Flow Engine</string>
     <string name="settings_active_learning">AKTIVNO UČENJE</string>
@@ -356,7 +356,7 @@
     <string name="tap_to_close">Dodirnite da zatvorite</string>
     <string name="group_all">Sve</string>
     <string name="manage_groups">Upravljanje grupama</string>
-    <string name="new_group">Nova Grupa</string>
+    <string name="new_group">Fusion Grupa</string>
     <string name="edit_group">Uredi Grupu</string>
     <string name="delete_group">Izbriši Grupu</string>
     <string name="group_name_label">Naziv Grupe</string>
@@ -1903,7 +1903,7 @@
     <string name="btn_ok">OK</string>
     <string name="btn_copy">Kopiraj</string>
     <string name="github_label">GitHub</string>
-    <string name="new_playlist_button">Nova lista za reprodukciju</string>
+    <string name="new_playlist_button">Fusion lista za reprodukciju</string>
     <string name="your_playlists_header">Vaše plejliste</string>
     <string name="saved_playlists_header">Sačuvane plejliste</string>
     <string name="create_playlist_empty_desc">Kreirajte svoju prvu listu za reprodukciju da organizirate svoje omiljene videozapise</string>
@@ -2007,7 +2007,7 @@
     <string name="onboarding_alerts_allow">Dozvoli obavještenja</string>
     <string name="onboarding_alerts_allow_summary">Android vas jednom pita</string>
     <string name="onboarding_alerts_allowed">Dozvoljeno</string>
-    <string name="onboarding_alerts_new_videos">Nova video upozorenja</string>
+    <string name="onboarding_alerts_new_videos">Fusion video upozorenja</string>
     <string name="onboarding_alerts_new_videos_summary">Sa kanala na koje ste pretplaćeni</string>
     <string name="onboarding_alerts_background">Provjerite u pozadini</string>
     <string name="onboarding_alerts_background_summary">Omogućava da upozorenja stižu na vrijeme</string>
@@ -2257,7 +2257,7 @@
     <string name="section_music_videos">Muzički spotovi</string>
     <string name="section_music_videos_for_you">Muzički spotovi za vas</string>
     <string name="section_live_performances">Nastupi uživo</string>
-    <string name="section_new_releases">Nova izdanja</string>
+    <string name="section_new_releases">Fusion izdanja</string>
     <string name="subtitle_single_template">Jednostruki · %1$s</string>
     <string name="section_popular_artists">Popularni umjetnici</string>
     <string name="section_mixed_for_you">Mešano za tebe</string>
@@ -4482,7 +4482,7 @@
     <string name="home_origin_neighbour_unnamed">Kanal poput onih koje pratite</string>
     <string name="home_origin_neighbour_pair">%1$s i %2$s</string>
     <string name="taste_remembered_header">Kanali koje stalno gledate</string>
-    <string name="taste_remembered_footer">Nova otpremanja sa ovih kanala povremeno se pojavljuju na početnoj stranici. Pretplatite se na kanal ili ga uklonite s ove liste.</string>
+    <string name="taste_remembered_footer">Fusion otpremanja sa ovih kanala povremeno se pojavljuju na početnoj stranici. Pretplatite se na kanal ili ga uklonite s ove liste.</string>
     <string name="taste_remembered_empty">Gledajte kanal nekoliko puta bez pretplate i on će se pojaviti ovdje.</string>
     <string name="taste_remembered_remove">Ukloni</string>
     <string name="taste_remembered_remove_item">Uklonite %1$s</string>
