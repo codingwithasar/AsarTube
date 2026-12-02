@@ -260,7 +260,7 @@ internal fun PlayerControlsOverlay(
                         drawRect(
                             when {
                                 state.isTouchLocked -> Color.Transparent
-                                isInitialLoading -> PlayerScrim
+                                isInitialLoading -> PlayerScrim.copy(alpha = CONTROLS_BACKDROP_ALPHA)
                                 else -> PlayerScrim.copy(alpha = CONTROLS_BACKDROP_ALPHA * uncleared.value)
                             },
                         )
