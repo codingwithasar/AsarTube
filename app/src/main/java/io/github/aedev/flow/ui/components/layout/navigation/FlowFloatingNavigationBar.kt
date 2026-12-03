@@ -103,13 +103,13 @@ internal fun FlowFloatingNavigationBar(
     val animatedIndex by animateFloatAsState(
         targetValue = selectedIndex.toFloat(),
         animationSpec = spring(
-            dampingRatio = 0.80f,
-            stiffness = 340f,
+            dampingRatio = 0.86f,
+            stiffness = 520f,
         ),
         label = "claudeNavPillSlide",
     )
 
-    val hasLiveBlur = false
+    val hasLiveBlur = backdrop != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
     val outerGlassBrush =
         if (hasLiveBlur) {
             Brush.verticalGradient(
@@ -167,7 +167,7 @@ internal fun FlowFloatingNavigationBar(
                     modifier =
                         Modifier
                             .matchParentSize()
-                            .blur(radius = 22.dp, edgeTreatment = BlurredEdgeTreatment.Unbounded)
+                            .blur(radius = 16.dp, edgeTreatment = BlurredEdgeTreatment.Unbounded)
                             .drawBehind {
                                 if (backdrop.layer.size.width > 0 && backdrop.layer.size.height > 0) {
                                     translate(

@@ -73,7 +73,7 @@ internal fun SubscriptionsFeedContent(
     }
 
     FlowPullToRefreshBox(
-        isRefreshing = state.isLoading,
+        isRefreshing = state.isLoading && videos.isEmpty(),
         onRefresh = onRefresh,
         state = pullRefreshState,
         indicatorTopPadding = topPadding,
@@ -125,16 +125,7 @@ internal fun SubscriptionsFeedContent(
                                     vertical = ErrorCardPadding,
                                 ),
                         )
-
-                        SubscriptionsRefreshStatus(
-                            stage = state.refreshStage,
-                            processedChannels = state.refreshProcessedChannels,
-                            totalChannels = state.refreshTotalChannels,
-                            lastRefreshText = state.lastRefreshText,
-                            lastRefreshVideoCount = state.lastRefreshVideoCount,
-                            showLastRefreshVideoCount = state.showLastRefreshVideoCount,
-                        )
-                    }
+}
                 }
 
                 if (showShorts && state.isShortsShelfEnabled && state.shorts.isNotEmpty()) {

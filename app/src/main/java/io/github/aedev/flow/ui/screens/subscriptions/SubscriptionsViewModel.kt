@@ -354,7 +354,7 @@ class SubscriptionsViewModel
             )
 
             if (showLoading) {
-                _uiState.update { it.copy(isLoading = true) }
+                _uiState.update { it.copy(isLoading = latestFeedVideos.isEmpty()) }
             }
             try {
                 subscriptionFeedRepository.refresh(plan).collect { progress ->
