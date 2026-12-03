@@ -168,22 +168,21 @@ fun FlowApp(
     var needsOnboarding by remember { mutableStateOf<Boolean?>(null) }
 
     LaunchedEffect(Unit) {
-        PendingSlice.await()
-        LinkedCatchUp.await()
-        DeepFlowManager.initialize(context)
         val bypass = activity?.intent?.getBooleanExtra(MainActivity.EXTRA_BENCHMARK_BYPASS_ONBOARDING, false) == true
-        // A viewer who is past onboarding never waits for the engine here; everyone else asks it (#1301).
-        needsOnboarding =
-            when {
-                bypass || preferences.onboardingDone.first() -> {
-                    false
-                }
-
-                else -> {
-                    FlowNeuroEngine.initialize(context)
-                    FlowNeuroEngine.needsOnboarding().also { preferences.setOnboardingDone(!it) }
+        val onboardingRequired =
+            kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                PendingSlice.await()
+                LinkedCatchUp.await()
+                DeepFlowManager.initialize(context)
+                when {
+                    bypass || preferences.onboardingDone.first() -> false
+                    else -> {
+                        FlowNeuroEngine.initialize(context)
+                        FlowNeuroEngine.needsOnboarding().also { preferences.setOnboardingDone(!it) }
+                    }
                 }
             }
+        needsOnboarding = onboardingRequired
         onStartDestinationKnown()
     }
 
@@ -469,7 +468,7 @@ fun FlowApp(
                             }
                             val allowShortsPrewarm = remember { mutableStateOf(false) }
                             LaunchedEffect(Unit) {
-                                kotlinx.coroutines.delay(1800)
+                                kotlinx.coroutines.delay(2200)
                                 allowShortsPrewarm.value = true
                             }
                             if (allowShortsPrewarm.value) {
@@ -505,10 +504,12 @@ fun FlowApp(
                                     LocalStatusBarHero provides statusBarHero,
                                     LocalNetworkOnline provides networkOnline,
                                 ) {
-                                    if (needsOnboarding == false) SubscriptionBellAlerts(snackbarHostState)
-                                    LinkedSyncAlerts(snackbarHostState)
-                                    SwitchRefusals(profileSwitchViewModel)
-                                    PlayOnHost(onManageDevices = { mediaNavigator.openSettings(SettingsTarget(SettingsDestination.SYNC)) })
+                                    if (allowShortsPrewarm.value) {
+                                        if (needsOnboarding == false) SubscriptionBellAlerts(snackbarHostState)
+                                        LinkedSyncAlerts(snackbarHostState)
+                                        SwitchRefusals(profileSwitchViewModel)
+                                        PlayOnHost(onManageDevices = { mediaNavigator.openSettings(SettingsTarget(SettingsDestination.SYNC)) })
+                                    }
                                     FlowSharedTransitions(enabled = false) {
                                         NavHost(
                                             navController = navController,

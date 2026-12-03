@@ -154,7 +154,6 @@ internal fun FlowFloatingNavigationBar(
                 Modifier
                     .fillMaxWidth()
                     .height(58.dp)
-                    .shadow(elevation = 16.dp, shape = CircleShape, clip = false)
                     .clip(CircleShape)
                     .onGloballyPositioned { coords ->
                         pillPos.offset = coords.positionInRoot()
@@ -250,8 +249,8 @@ internal fun FlowFloatingNavigationBar(
                                             Modifier
                                                 .padding(horizontal = 2.dp)
                                                 .graphicsLayer {
-                                                    scaleX = itemScale
-                                                    scaleY = itemScale
+                                                    scaleX = 1f
+                                                    scaleY = 1f
                                                 },
                                     ) {
                                         Icon(
