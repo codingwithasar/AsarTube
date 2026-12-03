@@ -103,8 +103,8 @@ internal fun FlowFloatingNavigationBar(
     val animatedIndex by animateFloatAsState(
         targetValue = selectedIndex.toFloat(),
         animationSpec = spring(
-            dampingRatio = 0.86f,
-            stiffness = 520f,
+            dampingRatio = 0.84f,
+            stiffness = 460f,
         ),
         label = "claudeNavPillSlide",
     )
@@ -114,8 +114,8 @@ internal fun FlowFloatingNavigationBar(
         if (hasLiveBlur) {
             Brush.verticalGradient(
                 colors = listOf(
-                    Color(0x881A1A1E),
-                    Color(0xA8111114),
+                    Color(0x481C1C22),
+                    Color(0x66121216),
                 ),
             )
         } else {
@@ -146,14 +146,14 @@ internal fun FlowFloatingNavigationBar(
                 .windowInsetsPadding(
                     ShortNavigationBarDefaults.windowInsets.only(WindowInsetsSides.Bottom + WindowInsetsSides.Horizontal),
                 )
-                .padding(horizontal = 10.dp, vertical = 10.dp),
+                .padding(horizontal = 14.dp, vertical = 8.dp),
         contentAlignment = Alignment.Center,
     ) {
         Box(
             modifier =
                 Modifier
                     .fillMaxWidth()
-                    .height(64.dp)
+                    .height(58.dp)
                     .shadow(elevation = 16.dp, shape = CircleShape, clip = false)
                     .clip(CircleShape)
                     .onGloballyPositioned { coords ->
@@ -167,7 +167,7 @@ internal fun FlowFloatingNavigationBar(
                     modifier =
                         Modifier
                             .matchParentSize()
-                            .blur(radius = 16.dp, edgeTreatment = BlurredEdgeTreatment.Unbounded)
+                            .blur(radius = 26.dp, edgeTreatment = BlurredEdgeTreatment.Unbounded)
                             .drawBehind {
                                 if (backdrop.layer.size.width > 0 && backdrop.layer.size.height > 0) {
                                     translate(
@@ -258,7 +258,7 @@ internal fun FlowFloatingNavigationBar(
                                             imageVector = slot.tab?.icon(isSelected) ?: Icons.Filled.MoreHoriz,
                                             contentDescription = slot.name,
                                             tint = contentColor,
-                                            modifier = Modifier.size(22.dp),
+                                            modifier = Modifier.size(20.dp),
                                         )
                                         Spacer(modifier = Modifier.height(2.dp))
                                         Text(

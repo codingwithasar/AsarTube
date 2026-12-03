@@ -85,7 +85,7 @@ fun DownloadsScreen(
     onOpenCollection: (DownloadCollectionSummary) -> Unit,
     onHomeClick: () -> Unit,
     modifier: Modifier = Modifier,
-    viewModel: DownloadsViewModel = hiltViewModel(),
+    viewModel: DownloadsViewModel = (androidx.compose.ui.platform.LocalContext.current as? androidx.activity.ComponentActivity)?.let { hiltViewModel(it) } ?: hiltViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val showStorageCard by viewModel.showStorageCard.collectAsStateWithLifecycle()

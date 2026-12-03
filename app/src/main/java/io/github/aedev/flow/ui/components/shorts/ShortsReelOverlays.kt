@@ -93,7 +93,7 @@ internal fun ShortsReelPoster(
                 model = thumbnailUrl.takeIf(ThumbnailUrlResolver::isPortraitReelPoster) ?: reelPosterUrl(videoId),
                 contentDescription = null,
                 modifier = Modifier.fillMaxSize(),
-                contentScale = ContentScale.Crop,
+                contentScale = ContentScale.Fit,
                 portrait = true,
             )
         }
