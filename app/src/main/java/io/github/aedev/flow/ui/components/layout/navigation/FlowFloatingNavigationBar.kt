@@ -100,7 +100,7 @@ internal fun FlowFloatingNavigationBar(
     val pillPos = remember { object { var offset = Offset.Zero } }
 
     // Ultra-smooth spring slide animation for Claude inner pill
-    val animatedIndex by animateFloatAsState(
+    val animatedIndexState = animateFloatAsState(
         targetValue = selectedIndex.toFloat(),
         animationSpec = spring(
             dampingRatio = 0.84f,
@@ -110,34 +110,30 @@ internal fun FlowFloatingNavigationBar(
     )
 
     val hasLiveBlur = false
-    val outerGlassBrush =
-        if (hasLiveBlur) {
-            Brush.verticalGradient(
-                colors = listOf(
-                    Color(0x481C1C22),
-                    Color(0x66121216),
-                ),
-            )
-        } else {
-            Brush.verticalGradient(
-                colors = listOf(
-                    Color(0xD41A242B),
-                    Color(0xE6101418),
-                ),
-            )
-        }
-    val outerBorderBrush = Brush.verticalGradient(
-        colors = listOf(
-            Color.White.copy(alpha = 0.28f),
-            Color.White.copy(alpha = 0.08f),
-        ),
-    )
-    val innerPillBrush = Brush.verticalGradient(
-        colors = listOf(
-            Color.White.copy(alpha = 0.24f),
-            Color.White.copy(alpha = 0.14f),
-        ),
-    )
+    val outerGlassBrush = remember {
+        Brush.verticalGradient(
+            colors = listOf(
+                Color(0xD41A242B),
+                Color(0xE6101418),
+            ),
+        )
+    }
+    val outerBorderBrush = remember {
+        Brush.verticalGradient(
+            colors = listOf(
+                Color.White.copy(alpha = 0.28f),
+                Color.White.copy(alpha = 0.08f),
+            ),
+        )
+    }
+    val innerPillBrush = remember {
+        Brush.verticalGradient(
+            colors = listOf(
+                Color.White.copy(alpha = 0.24f),
+                Color.White.copy(alpha = 0.14f),
+            ),
+        )
+    }
 
     Box(
         modifier =
@@ -155,9 +151,7 @@ internal fun FlowFloatingNavigationBar(
                     .fillMaxWidth()
                     .height(58.dp)
                     .clip(CircleShape)
-                    .onGloballyPositioned { coords ->
-                        pillPos.offset = coords.positionInRoot()
-                    }
+
                     .border(1.dp, outerBorderBrush, CircleShape),
         ) {
             // Real-time YouTube-style blurred backdrop layer (Android 12+ GPU RenderEffect)
@@ -197,7 +191,7 @@ internal fun FlowFloatingNavigationBar(
                         Box(
                             modifier =
                                 Modifier
-                                    .offset { IntOffset((animatedIndex * slotWidthPx).roundToInt(), 0) }
+                                    .offset { IntOffset((animatedIndexState.value * slotWidthPx).roundToInt(), 0) }
                                     .width(slotWidthDp)
                                     .fillMaxHeight()
                                     .clip(CircleShape)

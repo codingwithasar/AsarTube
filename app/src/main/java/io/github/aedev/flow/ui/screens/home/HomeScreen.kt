@@ -120,21 +120,7 @@ val context = LocalContext.current
         refreshHomeOnReselect = refreshHomeOnReselect,
     )
 
-    val previewViewModel: HomePreviewViewModel = hiltViewModel()
-    HomePreviewEffects(
-        viewModel = previewViewModel,
-        gridState = gridStates.feed,
-        videos = uiState.videos,
-        enabled = false,
-    )
-    val openVideo: (Video) -> Unit = { video ->
-        val previewedTo = previewViewModel.openAt(video.id)
-        if (previewedTo != null && previewedTo >= MIN_HANDOFF_POSITION_MS) onOpenPreview(video, previewedTo) else onVideoClick(video)
-    }
-    val previewOverlay =
-        rememberHomePreviewOverlay(previewViewModel) { videoId ->
-            uiState.videos.firstOrNull { it.id == videoId }?.let(openVideo)
-        }
+    val openVideo: (Video) -> Unit = remember(onVideoClick) { onVideoClick }
 
     val haptic = LocalHapticFeedback.current
     val homeLabel = stringResource(R.string.nav_home)
@@ -215,7 +201,7 @@ val context = LocalContext.current
                 indicatorTopPadding = topPadding,
                 modifier = Modifier.fillMaxSize(),
             ) {
-                CompositionLocalProvider(LocalVideoCardThumbnailOverlay provides previewOverlay) {
+                CompositionLocalProvider(LocalVideoCardThumbnailOverlay provides null) {
                     BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
                         HomeFeedBody(
                             viewModel = viewModel,

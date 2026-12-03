@@ -39,7 +39,7 @@ import io.github.aedev.flow.ui.theme.GridItemSize
 @Composable
 fun currentGridThumbnailHeight(): Dp {
     val context = LocalContext.current
-    val preferences = PlayerPreferences(context)
+    val preferences = androidx.compose.runtime.remember(context) { PlayerPreferences(context) }
     val gridSizeString by preferences.gridItemSize.collectAsState(initial = "BIG")
     val gridSize =
         try {

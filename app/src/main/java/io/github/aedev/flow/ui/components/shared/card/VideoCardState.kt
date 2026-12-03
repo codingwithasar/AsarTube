@@ -185,9 +185,9 @@ fun ProvideVideoCardState(
                 .combine(playerPreferences.thumbnailQualityCellular, ::Pair)
                 .distinctUntilChanged()
         }
-    val thumbnailQualities by thumbnailQualitiesFlow.collectAsStateWithLifecycle(null)
+    val thumbnailQualities by thumbnailQualitiesFlow.collectAsStateWithLifecycle(ThumbnailQuality.HIGH to ThumbnailQuality.HIGH)
     val isWifi = rememberIsOnWifi()
-    val thumbnailQuality = thumbnailQualities?.let { (wifi, cellular) -> ThumbnailQuality.effective(isWifi, wifi, cellular) }
+    val thumbnailQuality = thumbnailQualities.let { (wifi, cellular) -> ThumbnailQuality.effective(isWifi, wifi, cellular) }
     val artworkColors by playerPreferences.videoArtworkColors.collectAsStateWithLifecycle(true)
     val aiMatcherFlow = remember(aiList) { aiList?.matcher ?: MutableStateFlow(AiListMatcher.NONE) }
     val aiMatcher = aiMatcherFlow.collectAsStateWithLifecycle()

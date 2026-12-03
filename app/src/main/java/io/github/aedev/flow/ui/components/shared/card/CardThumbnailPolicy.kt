@@ -20,14 +20,11 @@ internal object CardThumbnailPolicy {
         video: Video,
         lookup: DeArrowLookup,
         thumbnailsOnly: Boolean,
-    ): CardThumbnail {
-        val framesOnly = thumbnailsOnly && keepsNoOwnImage(video)
-        if (framesOnly && !lookup.answered) return CardThumbnail(url = null, youTubeFrames = true)
-        return CardThumbnail(
-            url = lookup.result?.thumbnailUrl ?: video.thumbnailUrl,
-            youTubeFrames = framesOnly || lookup.result?.youTubeFrames == true,
+    ): CardThumbnail =
+        CardThumbnail(
+            url = video.thumbnailUrl,
+            youTubeFrames = false,
         )
-    }
 
     private fun keepsNoOwnImage(video: Video): Boolean =
         !video.isShort && !video.isLive && !video.isUpcoming && !LocalMediaIds.isLocal(video.id)
