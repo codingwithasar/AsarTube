@@ -146,7 +146,7 @@ val context = LocalContext.current
         viewModel.onScreenVisible()
         onDispose {
             viewModel.onScreenHidden()
-            playerPool.releaseIfHost(hostToken)
+            playerPool.pauseAll()
         }
     }
 

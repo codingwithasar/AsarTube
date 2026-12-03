@@ -134,7 +134,7 @@ fun SubscriptionsScreen(
     )
 
     Scaffold(
-        modifier = Modifier.reachUnderStatusBar(),
+        modifier = Modifier.fillMaxSize(),
         topBar = {
             if (isManagingSubs) {
                 FlowSearchTopBar(
@@ -262,7 +262,7 @@ fun SubscriptionsScreen(
                             )
                         },
                     ) { topPadding ->
-                        if (uiState.subscribedChannels.isEmpty()) {
+                        if (!uiState.isLoading && uiState.subscribedChannels.isEmpty()) {
                             SubscriptionsEmptyState(modifier = Modifier.padding(top = topPadding).fillMaxSize())
                         } else if (showPosts && uiState.showPostsChip) {
                             SubscriptionPostsContent(

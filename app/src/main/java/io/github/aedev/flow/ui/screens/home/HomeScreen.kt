@@ -148,7 +148,7 @@ val context = LocalContext.current
     OnTabReselected(FlowTab.Home.route) { headerState.show(headerSpec) }
 
     Scaffold(
-        modifier = modifier.fillMaxSize().reachUnderStatusBar(),
+        modifier = modifier.fillMaxSize(),
         contentWindowInsets = WindowInsets(0.dp),
         snackbarHost = {
             SnackbarHost(snackbarHostState, Modifier.floatAboveBottomChrome(LocalFlowBottomInsets.current))

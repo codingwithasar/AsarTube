@@ -476,6 +476,10 @@ fun FlowApp(
                                 LaunchedEffect(shortsPrewarmViewModel) {
                                     shortsPrewarmViewModel.prewarmFeed()
                                 }
+                                val subsPrewarmViewModel = io.github.aedev.flow.ui.screens.subscriptions.sharedSubscriptionsViewModel()
+                                LaunchedEffect(subsPrewarmViewModel) {
+                                    subsPrewarmViewModel.ensureStarted()
+                                }
                             }
 
                             ProvideFlowGlobalActions(
