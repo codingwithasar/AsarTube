@@ -480,6 +480,8 @@ fun FlowApp(
                                 LaunchedEffect(subsPrewarmViewModel) {
                                     subsPrewarmViewModel.ensureStarted()
                                 }
+                                val downloadsPrewarmViewModel: io.github.aedev.flow.ui.screens.library.DownloadsViewModel = hiltViewModel(activity!!)
+                                LaunchedEffect(downloadsPrewarmViewModel) { }
                             }
 
                             ProvideFlowGlobalActions(

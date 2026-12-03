@@ -23,7 +23,7 @@ class ProxyAwareClient(
         return synchronized(lock) {
             cachedClient?.let { if (cachedProxySignature == signature) return it }
             AppProxyManager
-                .applyTo(OkHttpClient.Builder().connectionPool(SharedConnectionPool.pool))
+                .applyTo(OkHttpClient.Builder().dispatcher(okhttp3.Dispatcher().apply { maxRequests = 128; maxRequestsPerHost = 24 }).connectionPool(SharedConnectionPool.pool))
                 .configure()
                 .build()
                 .also {

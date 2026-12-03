@@ -134,7 +134,7 @@ fun SubscriptionsScreen(
     )
 
     Scaffold(
-        modifier = Modifier.fillMaxSize(),
+        modifier = Modifier.fillMaxSize().reachUnderStatusBar(),
         topBar = {
             if (isManagingSubs) {
                 FlowSearchTopBar(

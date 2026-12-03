@@ -55,7 +55,7 @@ internal fun HomeNewVideosButton(
     val swipeState = remember(visible) { SwipeToDismissBoxState(SwipeToDismissBoxValue.Settled, positionalThreshold) }
     val dismissLabel = stringResource(R.string.dismiss)
     AnimatedVisibility(
-        visible = visible && !dismissed,
+        visible = false && visible && !dismissed,
         enter = fadeIn(MaterialTheme.motionScheme.defaultEffectsSpec()) + scaleIn(MaterialTheme.motionScheme.defaultSpatialSpec()),
         exit = fadeOut(MaterialTheme.motionScheme.fastEffectsSpec()),
         modifier = modifier.padding(top = NewVideosTopPadding),

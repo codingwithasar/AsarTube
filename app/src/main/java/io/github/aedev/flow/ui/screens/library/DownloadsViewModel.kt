@@ -295,7 +295,7 @@ class DownloadsViewModel
         /** On open and on return to the screen: the viewer may have granted access in system settings. */
         fun scanIfMoreIsReadable() {
             accessTick.update { it + 1 }
-            if (recoveryScanner.needsScan()) scan(reportNone = false)
+            if (recoveryScanner.needsScan()) scan(reportNone = false, showIndicator = false)
         }
 
         /** A picked download folder Flow can no longer open, to be picked again; null when there is none. */
@@ -331,12 +331,12 @@ class DownloadsViewModel
             }
         }
 
-        private fun scan(reportNone: Boolean) {
+        private fun scan(reportNone: Boolean, showIndicator: Boolean = true) {
             viewModelScope.launch {
-                _uiState.update { it.copy(isScanning = true) }
+                if (showIndicator) _uiState.update { it.copy(isScanning = true) }
                 val count = recoveryScanner.scanAndRecoverDownloads()
                 refreshTick.update { it + 1 }
-                _uiState.update { it.copy(isScanning = false) }
+                if (showIndicator) _uiState.update { it.copy(isScanning = false) }
                 if (count > 0 || reportNone) _recovered.tryEmit(count)
             }
         }

@@ -33,7 +33,7 @@ class SabrDataSource(
 
     private fun getClient(): OkHttpClient =
         client ?: AppProxyManager
-            .applyTo(OkHttpClient.Builder())
+            .applyTo(OkHttpClient.Builder().dispatcher(okhttp3.Dispatcher().apply { maxRequests = 128; maxRequestsPerHost = 24 }))
             .connectTimeout(15, TimeUnit.SECONDS)
             .readTimeout(30, TimeUnit.SECONDS)
             .writeTimeout(15, TimeUnit.SECONDS)
