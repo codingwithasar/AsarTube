@@ -60,8 +60,8 @@ android {
         applicationId = "com.techasar.asartube"
         minSdk = 26
         targetSdk = 36
-        versionCode = 33
-        versionName = "3.0.6.2"
+        versionCode = 34
+        versionName = "3.0.6.3"
 
         buildConfigField("int", "NIGHTLY_RUN", "0")
         buildConfigField("String", "APP_LANGUAGE_TAGS", "\"${(listOf("en") + translatedLocaleTags()).joinToString(",")}\"")

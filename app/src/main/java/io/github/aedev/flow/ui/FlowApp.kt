@@ -467,9 +467,16 @@ fun FlowApp(
                             LaunchedEffect(homeViewModel) {
                                 homeViewModel.initialize(context.applicationContext)
                             }
-                            val shortsPrewarmViewModel: io.github.aedev.flow.ui.screens.shorts.ShortsViewModel = hiltViewModel(activity!!)
-                            LaunchedEffect(shortsPrewarmViewModel) {
-                                shortsPrewarmViewModel.prewarmFeed()
+                            val allowShortsPrewarm = remember { mutableStateOf(false) }
+                            LaunchedEffect(Unit) {
+                                kotlinx.coroutines.delay(1800)
+                                allowShortsPrewarm.value = true
+                            }
+                            if (allowShortsPrewarm.value) {
+                                val shortsPrewarmViewModel: io.github.aedev.flow.ui.screens.shorts.ShortsViewModel = hiltViewModel(activity!!)
+                                LaunchedEffect(shortsPrewarmViewModel) {
+                                    shortsPrewarmViewModel.prewarmFeed()
+                                }
                             }
 
                             ProvideFlowGlobalActions(
@@ -502,7 +509,7 @@ fun FlowApp(
                                     LinkedSyncAlerts(snackbarHostState)
                                     SwitchRefusals(profileSwitchViewModel)
                                     PlayOnHost(onManageDevices = { mediaNavigator.openSettings(SettingsTarget(SettingsDestination.SYNC)) })
-                                    FlowSharedTransitions(enabled = !lowRamDevice) {
+                                    FlowSharedTransitions(enabled = false) {
                                         NavHost(
                                             navController = navController,
                                             startDestination = if (needsOnboarding == true) "onboarding" else defaultStartRoute,
