@@ -100,8 +100,11 @@ fun DownloadsScreen(
     val folderPicker =
         rememberLauncherForActivityResult(ActivityResultContracts.OpenDocumentTree()) { picked -> picked?.let(viewModel::relinkFolder) }
     LifecycleResumeEffect(Unit) {
-        access = StorageAccess.read(context)
-        viewModel.scanIfMoreIsReadable()
+        val currentAccess = StorageAccess.read(context)
+        if (currentAccess != access) {
+            access = currentAccess
+            viewModel.scanIfMoreIsReadable()
+        }
         onPauseOrDispose { }
     }
     val accessRequest =
