@@ -139,12 +139,16 @@ val context = LocalContext.current
     val haptic = LocalHapticFeedback.current
     val homeLabel = stringResource(R.string.nav_home)
     val deepFlowLabel = stringResource(R.string.deep_flow_mode_title)
-    val reselectHome: () -> Unit = { TabScrollEventBus.emitScrollToTop(FlowTab.Home.route) }
-    val toggleDeepFlow: () -> Unit = {
-        haptic.performHapticFeedback(HapticFeedbackType.LongPress)
-        coroutineScope.launch { DeepFlowManager.toggle(context) }
+    val reselectHome: () -> Unit = remember { { TabScrollEventBus.emitScrollToTop(FlowTab.Home.route) } }
+    val toggleDeepFlow: () -> Unit = remember(haptic, coroutineScope, context) {
+        {
+            haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+            coroutineScope.launch { DeepFlowManager.toggle(context) }
+        }
     }
-    val logoClicks = Modifier.homeLogoClicks(homeLabel, deepFlowLabel, onClick = reselectHome, onLongClick = toggleDeepFlow)
+    val logoClicks = remember(homeLabel, deepFlowLabel, reselectHome, toggleDeepFlow) {
+        Modifier.homeLogoClicks(homeLabel, deepFlowLabel, onClick = reselectHome, onLongClick = toggleDeepFlow)
+    }
     OnTabReselected(FlowTab.Home.route) { headerState.show(headerSpec) }
 
     Scaffold(
