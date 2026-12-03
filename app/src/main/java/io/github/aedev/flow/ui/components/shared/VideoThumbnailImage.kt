@@ -73,13 +73,22 @@ fun VideoThumbnailImage(
 
     // Off draws nothing rather than the fallback fill, so the card's own container and badges show.
     if (models.isEmpty() && quality == ThumbnailQuality.OFF) return
+    var lastLoadedKey by remember(videoId) { mutableStateOf<MemoryCache.Key?>(null) }
+    val effectivePlaceholderKey = placeholderKey ?: lastLoadedKey
+    val handleImageKey: (MemoryCache.Key?) -> Unit =
+        remember(videoId, onImageKey) {
+            { key ->
+                if (key != null) lastLoadedKey = key
+                onImageKey?.invoke(key)
+            }
+        }
     SafeAsyncImage(
         models = models,
         contentDescription = contentDescription,
         modifier = modifier,
         contentScale = contentScale,
-        placeholderKey = placeholderKey,
-        onImageKey = onImageKey,
+        placeholderKey = effectivePlaceholderKey,
+        onImageKey = handleImageKey,
         onModelLoaded = onModelLoaded,
     )
 }

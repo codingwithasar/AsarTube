@@ -209,6 +209,16 @@ val context = LocalContext.current
                             shortIdAt = { uiState.shorts.getOrNull(it)?.id },
                             playerPreferences = playerPreferences,
                         ),
+                    flingBehavior =
+                        androidx.compose.foundation.pager.PagerDefaults.flingBehavior(
+                            state = pagerState,
+                            snapPositionalThreshold = 0.22f,
+                            snapAnimationSpec =
+                                androidx.compose.animation.core.spring(
+                                    dampingRatio = androidx.compose.animation.core.Spring.DampingRatioNoBouncy,
+                                    stiffness = androidx.compose.animation.core.Spring.StiffnessMedium,
+                                ),
+                        ),
                     beyondViewportPageCount = 1,
                     key = { uiState.shorts[it].id },
                 ) { page ->
@@ -224,25 +234,27 @@ val context = LocalContext.current
                         screenSheetOpen = screenSheetOpen,
                         bottomNavOverlayPadding = bottomNavOverlayPadding,
                         actions =
-                            ShortsReelActions(
-                                onChannelClick = { onChannelClick(short.channelId) },
-                                onCommentsClick = {
-                                    commentSortFilter = CommentSortFilter.TOP
-                                    viewModel.loadComments(short.id)
-                                    showCommentsSheet = true
-                                },
-                                onDescriptionClick = {
-                                    viewModel.loadShortDescription(short.id)
-                                    showDescriptionSheet = true
-                                },
-                                onShareClick = { shareVideo(short.id, short.title, true) },
-                                onMoreClick = { settingsSheet.open(page, short.id) },
-                                onVideoEnded = {
-                                    scope.launch {
-                                        if (page < pagerState.pageCount - 1) pagerState.animateScrollToPage(page + 1)
-                                    }
-                                },
-                            ),
+                            remember(short.id, short.channelId, short.title, page) {
+                                ShortsReelActions(
+                                    onChannelClick = { onChannelClick(short.channelId) },
+                                    onCommentsClick = {
+                                        commentSortFilter = CommentSortFilter.TOP
+                                        viewModel.loadComments(short.id)
+                                        showCommentsSheet = true
+                                    },
+                                    onDescriptionClick = {
+                                        viewModel.loadShortDescription(short.id)
+                                        showDescriptionSheet = true
+                                    },
+                                    onShareClick = { shareVideo(short.id, short.title, true) },
+                                    onMoreClick = { settingsSheet.open(page, short.id) },
+                                    onVideoEnded = {
+                                        scope.launch {
+                                            if (page < pagerState.pageCount - 1) pagerState.animateScrollToPage(page + 1)
+                                        }
+                                    },
+                                )
+                            },
                     )
                 }
 

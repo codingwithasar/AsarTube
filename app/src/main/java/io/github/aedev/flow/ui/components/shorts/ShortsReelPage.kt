@@ -138,7 +138,7 @@ internal fun ShortsReelPage(
 
     val playerView =
         remember {
-            PlayerView(context).apply {
+            (android.view.LayoutInflater.from(context).inflate(R.layout.video_player_view, null) as PlayerView).apply {
                 useController = false
                 layoutParams = FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
                 setShowBuffering(PlayerView.SHOW_BUFFERING_NEVER)
@@ -150,7 +150,7 @@ internal fun ShortsReelPage(
                 subtitleView?.visibility = View.GONE
             }
         }
-    val ambientActive = isActive && settings.ambientModeEnabled && !isInPip
+    val ambientActive = false
     var attachedPlayer by remember { mutableStateOf<Player?>(null) }
     val ambientPlaying = remember(attachedPlayer) { attachedPlayer?.isPlayingFlow() ?: flowOf(false) }
     val ambientFrames = rememberAmbientFrame(playerView, ambientActive && attachedPlayer != null, ambientPlaying)

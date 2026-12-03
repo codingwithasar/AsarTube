@@ -90,7 +90,7 @@ internal class FlowNavTransitions(
     val enter: AnimatedContentTransitionScope<NavBackStackEntry>.() -> EnterTransition = {
         when (kind()) {
             NavTransitionKind.NONE -> EnterTransition.None
-            NavTransitionKind.TAB -> androidx.compose.animation.EnterTransition.None
+            NavTransitionKind.TAB -> fadeIn(tween(140))
             NavTransitionKind.PAGE -> slideIntoContainer(SlideDirection.Start, pageSlide())
         }
     }
@@ -98,7 +98,7 @@ internal class FlowNavTransitions(
     val exit: AnimatedContentTransitionScope<NavBackStackEntry>.() -> ExitTransition = {
         when (kind()) {
             NavTransitionKind.NONE -> ExitTransition.None
-            NavTransitionKind.TAB -> androidx.compose.animation.ExitTransition.None
+            NavTransitionKind.TAB -> fadeOut(tween(140))
             NavTransitionKind.PAGE -> slideOutOfContainer(SlideDirection.Start, pageSlide()) { it / UNDERNEATH_SHARE }
         }
     }
@@ -106,7 +106,7 @@ internal class FlowNavTransitions(
     val popEnter: AnimatedContentTransitionScope<NavBackStackEntry>.() -> EnterTransition = {
         when (kind()) {
             NavTransitionKind.NONE -> EnterTransition.None
-            NavTransitionKind.TAB -> androidx.compose.animation.EnterTransition.None
+            NavTransitionKind.TAB -> fadeIn(tween(140))
             NavTransitionKind.PAGE -> slideIntoContainer(SlideDirection.End, pageSlide()) { it / UNDERNEATH_SHARE }
         }
     }
@@ -114,7 +114,7 @@ internal class FlowNavTransitions(
     val popExit: AnimatedContentTransitionScope<NavBackStackEntry>.() -> ExitTransition = {
         when (kind()) {
             NavTransitionKind.NONE -> ExitTransition.None
-            NavTransitionKind.TAB -> androidx.compose.animation.ExitTransition.None
+            NavTransitionKind.TAB -> fadeOut(tween(140))
             NavTransitionKind.PAGE -> slideOutOfContainer(SlideDirection.End, pageSlide())
         }
     }
