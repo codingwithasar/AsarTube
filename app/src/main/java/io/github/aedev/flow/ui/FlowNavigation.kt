@@ -154,9 +154,23 @@ fun NavGraphBuilder.flowAppGraph(
     ) { backStackEntry ->
         val source = ShortsQueueSource.decode(backStackEntry.arguments?.getString(SHORTS_ROUTE_ARG))
         val isRootTab = source == ShortsQueueSource.Feed
+        val shortsHostCtx = androidx.compose.ui.platform.LocalContext.current
+        val shortsActivity =
+            remember(shortsHostCtx) {
+                generateSequence(shortsHostCtx) { (it as? android.content.ContextWrapper)?.baseContext }
+                    .filterIsInstance<androidx.activity.ComponentActivity>()
+                    .firstOrNull()
+            }
+        val shortsScreenViewModel: io.github.aedev.flow.ui.screens.shorts.ShortsViewModel =
+            if (isRootTab && shortsActivity != null) {
+                androidx.hilt.navigation.compose.hiltViewModel(shortsActivity)
+            } else {
+                androidx.hilt.navigation.compose.hiltViewModel()
+            }
         ShortsScreen(
             source = source,
             bottomNavOverlayPadding = if (isRootTab) LocalFlowBottomInsets.current.barBottom else 0.dp,
+            viewModel = shortsScreenViewModel,
             onBack = {
                 navController.popBackStack()
             },

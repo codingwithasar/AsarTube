@@ -239,7 +239,7 @@ internal class HomeFeedLoader(
                                 .recentlyShownLast { NeuroScoring.isRecentlySeen(brain.feedHistory[it], now) }
                         rankedShorts = ranked
                         // Held with the feed it belongs to, so a held feed moves the grid once.
-                        if (session.cachedOnScreenIds == null) uiState.update { state -> state.copy(shorts = ranked.filter(io.github.aedev.flow.data.local.AdultContentFilter::isAllowed)) }
+                        if (session.cachedOnScreenIds == null) uiState.update { state -> if (state.videos.isEmpty() || state.shorts.isNotEmpty() || state.isRefreshing) state.copy(shorts = ranked.filter(io.github.aedev.flow.data.local.AdultContentFilter::isAllowed)) else state }
                     }
 
                     val watched = session.watchedVideoIds.value

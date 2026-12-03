@@ -189,7 +189,9 @@ class ShortsViewModel
 
                         val items = controller.items.value
                         val at = controller.currentIndex.value
-                        prefetchPlaybackStreams(listOfNotNull(items.getOrNull(at)?.id, items.getOrNull(at + 1)?.id))
+                        val initialIds = listOfNotNull(items.getOrNull(at)?.id, items.getOrNull(at + 1)?.id)
+                        prefetchPlaybackStreams(initialIds)
+                        initialIds.forEach { loadShortDetails(it) }
                         onScreenVisible()
                     } catch (e: CancellationException) {
                         throw e

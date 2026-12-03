@@ -99,7 +99,7 @@ internal class ShortsReelEnricher(
                 title = OriginalTextPolicy.streamTitle(details.title, short.title, preferOriginal).orEmpty(),
                 channelName = details.channelName.ifBlank { short.channelName },
                 channelId = details.channelId.ifBlank { short.channelId },
-                viewCount = details.viewCount ?: short.viewCount,
+                viewCount = if (short.viewCount > 0L) short.viewCount else (details.viewCount ?: short.viewCount),
                 durationMs = details.durationMs ?: short.durationMs,
             )
         }

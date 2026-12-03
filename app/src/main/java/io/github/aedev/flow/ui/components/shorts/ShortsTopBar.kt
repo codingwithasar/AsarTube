@@ -35,7 +35,7 @@ internal fun ShortsTopBar(
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    if (!visible) return
+    if (!visible || !showBackButton) return
 
     Row(
         modifier =

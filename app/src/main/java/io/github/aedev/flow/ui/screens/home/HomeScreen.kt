@@ -125,7 +125,7 @@ val context = LocalContext.current
         viewModel = previewViewModel,
         gridState = gridStates.feed,
         videos = uiState.videos,
-        enabled = homeFeedEnabled && chips.isAll && homeViewMode != HomeViewMode.LIST,
+        enabled = false,
     )
     val openVideo: (Video) -> Unit = { video ->
         val previewedTo = previewViewModel.openAt(video.id)
@@ -197,7 +197,7 @@ val context = LocalContext.current
                         }
                     },
                 )
-                if (homeFeedEnabled && chips.chips.size > 1) {
+                if (homeFeedEnabled && chips.chips.isNotEmpty()) {
                     HomeChipRow(
                         state = chips,
                         onSelect = { key ->

@@ -320,7 +320,7 @@ internal fun ShortsReelPage(
         )
 
         MediaBufferingIndicator(
-            visible = pageState.isBuffering,
+            visible = firstFrameShown && pageState.isBuffering,
             modifier = Modifier.align(Alignment.Center),
         )
 

@@ -26,7 +26,7 @@ data class YouTubeThumbnail(
         val tier = ThumbnailTierPolicy.pick(widthPx, heightPx, ceiling, portrait) ?: return emptyList()
         val names = if (frames) ThumbnailTierPolicy.frameNames(tier) else ThumbnailTierPolicy.thumbnailNames(tier)
         return names.flatMap { name ->
-            listOf("https://i.ytimg.com/vi_webp/$videoId/$name.webp", "https://i.ytimg.com/vi/$videoId/$name.jpg")
+            listOf("https://i.ytimg.com/vi/$videoId/$name.jpg")
         }
     }
 }

@@ -76,7 +76,7 @@ internal sealed interface ChipFeed {
 }
 
 internal data class HomeChipsState(
-    val chips: List<HomeChip> = visibleChips(emptyList(), emptySet(), hasMixSeeds = false, hasWatched = false, selected = HomeChip.All.key),
+    val chips: List<HomeChip> = listOf(HomeChip.All),
     val selected: String = HomeChip.All.key,
     val feed: ChipFeed? = null,
     val isRefreshing: Boolean = false,

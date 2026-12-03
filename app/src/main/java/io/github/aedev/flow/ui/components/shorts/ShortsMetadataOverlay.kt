@@ -78,6 +78,7 @@ internal fun ShortsMetadataOverlay(
     isNotificationsEnabled: Boolean = false,
     onNotificationChange: ((Boolean) -> Unit)? = null,
 ) {
+    if (short.channelName.isBlank()) return
     Column(modifier = modifier) {
         Row(
             verticalAlignment = Alignment.CenterVertically,

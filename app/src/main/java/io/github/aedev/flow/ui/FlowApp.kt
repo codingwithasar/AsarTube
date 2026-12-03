@@ -468,13 +468,13 @@ fun FlowApp(
                             }
                             val allowShortsPrewarm = remember { mutableStateOf(false) }
                             LaunchedEffect(Unit) {
-                                kotlinx.coroutines.delay(2200)
+                                kotlinx.coroutines.delay(600)
                                 allowShortsPrewarm.value = true
                             }
                             if (allowShortsPrewarm.value) {
                                 val shortsPrewarmViewModel: io.github.aedev.flow.ui.screens.shorts.ShortsViewModel = hiltViewModel(activity!!)
                                 LaunchedEffect(shortsPrewarmViewModel) {
-                                    shortsPrewarmViewModel.prewarmFeed()
+                                    shortsPrewarmViewModel.load(io.github.aedev.flow.data.shorts.queue.ShortsQueueSource.Feed)
                                 }
                                 val subsPrewarmViewModel = io.github.aedev.flow.ui.screens.subscriptions.sharedSubscriptionsViewModel()
                                 LaunchedEffect(subsPrewarmViewModel) {

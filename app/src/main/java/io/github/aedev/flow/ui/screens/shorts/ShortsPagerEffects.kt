@@ -102,6 +102,7 @@ internal fun ShortsPagerPlaybackEffects(
         val preferredLang = playerPreferences.preferredAudioLanguage.first()
 
         shorts.getOrNull(settled + 1)?.let { next ->
+            viewModel.loadShortDetails(next.id)
             launch { prepareReel(playerPool, viewModel, settled + 1, next, height, preferredLang, shouldPlay = false) }
         }
         // On a low-RAM device only the reel ahead is kept ready, so at most two decoders are live.
