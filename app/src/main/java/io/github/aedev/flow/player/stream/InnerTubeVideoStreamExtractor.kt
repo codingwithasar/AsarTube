@@ -94,6 +94,7 @@ object InnerTubeVideoStreamExtractor {
     // Last-resort token-free client, tried after everything else.
     private val LAST_RESORT_CLIENTS: List<YouTubeClient> =
         listOf(
+            YouTubeClient.TVHTML5_SIMPLY_EMBEDDED_PLAYER,
             YouTubeClient.MOBILE,
         )
 
