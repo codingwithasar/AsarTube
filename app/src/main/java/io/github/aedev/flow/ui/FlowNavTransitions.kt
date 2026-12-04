@@ -104,9 +104,7 @@ internal class FlowNavTransitions(
             else ->
                 when (kind()) {
                     NavTransitionKind.NONE -> EnterTransition.None
-                    NavTransitionKind.TAB ->
-                        scaleIn(tween(175, delayMillis = 45, easing = ButteryOpenEasing), initialScale = 0.985f) +
-                            fadeIn(tween(135, delayMillis = 45, easing = ButteryOpenEasing))
+                    NavTransitionKind.TAB -> fadeIn(tween(125, delayMillis = 35, easing = ButteryOpenEasing))
                     NavTransitionKind.PAGE -> slideIntoContainer(SlideDirection.Start, pageSlide())
                 }
         }
@@ -123,10 +121,7 @@ internal class FlowNavTransitions(
                 ) + fadeOut(tween(160, delayMillis = 70))
 
             toTab == FlowTab.Shorts && fromTab != FlowTab.Shorts ->
-                scaleOut(
-                    animationSpec = tween(200, easing = ButteryOpenEasing),
-                    targetScale = UNDERLYING_SCALE,
-                ) + fadeOut(tween(120))
+                fadeOut(tween(110))
 
             fromTab == FlowTab.Shorts && toTab != FlowTab.Shorts && toTab != null ->
                 scaleOut(
@@ -138,7 +133,7 @@ internal class FlowNavTransitions(
             else ->
                 when (kind()) {
                     NavTransitionKind.NONE -> ExitTransition.None
-                    NavTransitionKind.TAB -> fadeOut(tween(70))
+                    NavTransitionKind.TAB -> fadeOut(tween(55))
                     NavTransitionKind.PAGE -> slideOutOfContainer(SlideDirection.Start, pageSlide()) { it / UNDERNEATH_SHARE }
                 }
         }
@@ -157,9 +152,7 @@ internal class FlowNavTransitions(
             else ->
                 when (kind()) {
                     NavTransitionKind.NONE -> EnterTransition.None
-                    NavTransitionKind.TAB ->
-                        scaleIn(tween(175, delayMillis = 45, easing = ButteryOpenEasing), initialScale = 0.985f) +
-                            fadeIn(tween(135, delayMillis = 45, easing = ButteryOpenEasing))
+                    NavTransitionKind.TAB -> fadeIn(tween(125, delayMillis = 35, easing = ButteryOpenEasing))
                     NavTransitionKind.PAGE -> slideIntoContainer(SlideDirection.End, pageSlide()) { it / UNDERNEATH_SHARE }
                 }
         }
@@ -186,7 +179,7 @@ internal class FlowNavTransitions(
             else ->
                 when (kind()) {
                     NavTransitionKind.NONE -> ExitTransition.None
-                    NavTransitionKind.TAB -> fadeOut(tween(70))
+                    NavTransitionKind.TAB -> fadeOut(tween(55))
                     NavTransitionKind.PAGE -> slideOutOfContainer(SlideDirection.End, pageSlide())
                 }
         }
@@ -243,10 +236,10 @@ internal class FlowNavTransitions(
 
 private val ButteryOpenEasing = CubicBezierEasing(0.20f, 0.90f, 0.25f, 1.0f)
 private val ButteryCloseEasing = CubicBezierEasing(0.32f, 0.0f, 0.15f, 1.0f)
-private const val CARD_OPEN_MS = 275
-private const val CARD_CLOSE_MS = 230
-private const val TAB_SHORTS_OPEN_MS = 250
-private const val TAB_SHORTS_CLOSE_MS = 215
+private const val CARD_OPEN_MS = 240
+private const val CARD_CLOSE_MS = 210
+private const val TAB_SHORTS_OPEN_MS = 220
+private const val TAB_SHORTS_CLOSE_MS = 195
 private const val TAB_RESTORE_MS = 190
 private const val CARD_MIN_SCALE = 0.62f
 private const val TAB_SHORTS_MIN_SCALE = 0.86f

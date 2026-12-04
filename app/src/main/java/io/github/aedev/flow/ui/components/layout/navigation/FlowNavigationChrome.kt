@@ -163,19 +163,47 @@ fun FlowNavigationChrome(
                         },
                     ),
         ) {
-            content()
+            val useLiveBlur =
+                !usesRail &&
+                    barVisible &&
+                    !barCovered &&
+                    selectedTab != FlowTab.Shorts &&
+                    Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
+            val backdropLayer = rememberGraphicsLayer()
+            val backdropState = remember(backdropLayer) { NavBarBackdropState(backdropLayer) }
+            Box(
+                modifier =
+                    Modifier
+                        .fillMaxSize()
+                        .then(
+                            if (useLiveBlur) {
+                                Modifier.drawWithContent {
+                                    backdropLayer.record {
+                                        this@drawWithContent.drawContent()
+                                    }
+                                    drawLayer(backdropLayer)
+                                }
+                            } else {
+                                Modifier
+                            },
+                        ),
+            ) {
+                content()
+            }
             if (!usesRail) {
-                NavigationBarSlot(
-                    tabs = tabs,
-                    selectedTab = selectedTab,
-                    onTabSelected = onTabSelected,
-                    visible = barVisible,
-                    covered = barCovered,
-                    coveredFraction = barCoveredFraction,
-                    scrollState = barScrollState,
-                    look = barLook,
-                    onHeightChanged = onBarHeightChanged,
-                )
+                CompositionLocalProvider(LocalNavBarBackdrop provides if (useLiveBlur) backdropState else null) {
+                    NavigationBarSlot(
+                        tabs = tabs,
+                        selectedTab = selectedTab,
+                        onTabSelected = onTabSelected,
+                        visible = barVisible,
+                        covered = barCovered,
+                        coveredFraction = barCoveredFraction,
+                        scrollState = barScrollState,
+                        look = barLook,
+                        onHeightChanged = onBarHeightChanged,
+                    )
+                }
             }
         }
     }
@@ -213,7 +241,7 @@ private fun BoxScope.NavigationBarSlot(
                 }.onSizeChanged {
                     onHeightChanged(with(density) { (it.height - bottomInsetPx).toDp() })
                     scrollState?.setBarHeight(it.height.toFloat())
-                }.offset { IntOffset(0, scrollState?.offsetPx?.roundToInt() ?: 0) }
+                }
                 .graphicsLayer { translationY = coveredFraction().coerceIn(0f, 1f) * travelToBottom.floatValue }
                 .then(if (covered) Modifier.clearAndSetSemantics { } else Modifier)
         FlowNavigationBar(

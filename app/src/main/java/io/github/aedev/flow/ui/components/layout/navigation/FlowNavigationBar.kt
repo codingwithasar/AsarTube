@@ -1,5 +1,6 @@
 package io.github.aedev.flow.ui.components.layout.navigation
 
+import android.os.Build
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -33,7 +34,15 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.BlurredEdgeTreatment
+import androidx.compose.ui.draw.blur
+import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.drawscope.translate
+import androidx.compose.ui.graphics.layer.drawLayer
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.layout.LayoutBoundsHolder
@@ -63,89 +72,144 @@ internal fun FlowNavigationBar(
     val (barTabs, overflowTabs) = splitTabsForOverflow(tabs, MAX_BAR_TABS)
     val haptics = LocalHapticFeedback.current
     val hostView = LocalView.current
+    val backdrop = LocalNavBarBackdrop.current
     val isShortsActive = selectedTab == FlowTab.Shorts
+    val isDarkSurface = MaterialTheme.colorScheme.surface.luminance() < 0.5f
+    val hasLiveBlur = backdrop != null && !isShortsActive && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
 
-    val containerColor = if (isShortsActive) Color.Black else MaterialTheme.colorScheme.surface
+    val glassBrush =
+        remember(isShortsActive, isDarkSurface, hasLiveBlur) {
+            when {
+                isShortsActive ->
+                    Brush.verticalGradient(
+                        listOf(Color(0xC808080A), Color(0xE0000000)),
+                    )
+
+                isDarkSurface && hasLiveBlur ->
+                    Brush.verticalGradient(
+                        listOf(Color(0xA6141418), Color(0xBD0A0A0D)),
+                    )
+
+                isDarkSurface ->
+                    Brush.verticalGradient(
+                        listOf(Color(0xE6141418), Color(0xF20B0B0E)),
+                    )
+
+                hasLiveBlur ->
+                    Brush.verticalGradient(
+                        listOf(Color(0xB8FFFFFF), Color(0xCCFAFAFC)),
+                    )
+
+                else ->
+                    Brush.verticalGradient(
+                        listOf(Color(0xECFFFFFF), Color(0xF5FAFAFC)),
+                    )
+            }
+        }
+
     val dividerColor =
-        if (isShortsActive) {
-            Color.White.copy(alpha = 0.12f)
-        } else {
-            MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.45f)
+        when {
+            isShortsActive || isDarkSurface -> Color.White.copy(alpha = 0.16f)
+            else -> Color.Black.copy(alpha = 0.10f)
         }
     val selectedColor = if (isShortsActive) Color.White else MaterialTheme.colorScheme.onSurface
     val unselectedColor = if (isShortsActive) Color.White.copy(alpha = 0.72f) else MaterialTheme.colorScheme.onSurfaceVariant
 
-    Column(
+    Box(
         modifier =
             modifier
                 .fillMaxWidth()
-                .background(containerColor)
-                .windowInsetsPadding(
-                    ShortNavigationBarDefaults.windowInsets.only(WindowInsetsSides.Bottom + WindowInsetsSides.Horizontal),
-                ),
+                .clipToBounds(),
     ) {
-        HorizontalDivider(thickness = 0.5.dp, color = dividerColor)
-        Row(
+        if (hasLiveBlur && backdrop != null) {
+            Box(
+                modifier =
+                    Modifier
+                        .matchParentSize()
+                        .blur(radius = 22.dp, edgeTreatment = BlurredEdgeTreatment.Unbounded)
+                        .drawBehind {
+                            val layerH = backdrop.layer.size.height
+                            if (backdrop.layer.size.width > 0 && layerH > 0) {
+                                translate(left = 0f, top = size.height - layerH.toFloat()) {
+                                    drawLayer(backdrop.layer)
+                                }
+                            }
+                        },
+            )
+        }
+
+        Column(
             modifier =
                 Modifier
                     .fillMaxWidth()
-                    .height(56.dp),
-            verticalAlignment = Alignment.CenterVertically,
+                    .background(glassBrush)
+                    .windowInsetsPadding(
+                        ShortNavigationBarDefaults.windowInsets.only(WindowInsetsSides.Bottom + WindowInsetsSides.Horizontal),
+                    ),
         ) {
-            barTabs.forEach { tab ->
-                val selected = tab == selectedTab
-                val name = stringResource(tab.labelRes)
-                val tabBoundsHolder = remember(tab) { LayoutBoundsHolder() }
-                YouTubeNavBarItem(
-                    icon = tab.icon(selected),
-                    label = name,
-                    showLabel = labels.shows(selected),
-                    selected = selected,
-                    tint = if (selected) selectedColor else unselectedColor,
-                    onClick = {
-                        haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                        if (tab == FlowTab.Shorts) {
-                            tabBoundsHolder.bounds?.boundsInWindow?.let { b ->
-                                ShortsOpenOrigin.setTabBounds(b.left, b.top, b.right, b.bottom, hostView.width, hostView.height)
-                            }
-                        }
-                        onTabSelected(tab)
-                    },
-                    modifier =
-                        Modifier
-                            .weight(1f)
-                            .fillMaxHeight()
-                            .layoutBounds(tabBoundsHolder),
-                )
-            }
-
-            if (overflowTabs.isNotEmpty()) {
-                var expanded by remember { mutableStateOf(false) }
-                val selected = selectedTab in overflowTabs
-                val moreName = stringResource(R.string.nav_more)
-                Box(
-                    modifier = Modifier.weight(1f).fillMaxHeight(),
-                    contentAlignment = Alignment.Center,
-                ) {
+            HorizontalDivider(thickness = 0.5.dp, color = dividerColor)
+            Row(
+                modifier =
+                    Modifier
+                        .fillMaxWidth()
+                        .height(56.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                barTabs.forEach { tab ->
+                    val selected = tab == selectedTab
+                    val name = stringResource(tab.labelRes)
+                    val tabBoundsHolder = remember(tab) { LayoutBoundsHolder() }
                     YouTubeNavBarItem(
-                        icon = Icons.Filled.MoreHoriz,
-                        label = moreName,
+                        icon = tab.icon(selected),
+                        label = name,
                         showLabel = labels.shows(selected),
                         selected = selected,
                         tint = if (selected) selectedColor else unselectedColor,
                         onClick = {
                             haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                            expanded = true
+                            if (tab == FlowTab.Shorts) {
+                                tabBoundsHolder.bounds?.boundsInWindow?.let { b ->
+                                    ShortsOpenOrigin.setTabBounds(b.left, b.top, b.right, b.bottom, hostView.width, hostView.height)
+                                }
+                            }
+                            onTabSelected(tab)
                         },
-                        modifier = Modifier.fillMaxWidth().fillMaxHeight(),
+                        modifier =
+                            Modifier
+                                .weight(1f)
+                                .fillMaxHeight()
+                                .layoutBounds(tabBoundsHolder),
                     )
-                    FlowTabOverflowMenu(
-                        expanded = expanded,
-                        onDismissRequest = { expanded = false },
-                        tabs = overflowTabs,
-                        selectedTab = selectedTab,
-                        onTabSelected = onTabSelected,
-                    )
+                }
+
+                if (overflowTabs.isNotEmpty()) {
+                    var expanded by remember { mutableStateOf(false) }
+                    val selected = selectedTab in overflowTabs
+                    val moreName = stringResource(R.string.nav_more)
+                    Box(
+                        modifier = Modifier.weight(1f).fillMaxHeight(),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        YouTubeNavBarItem(
+                            icon = Icons.Filled.MoreHoriz,
+                            label = moreName,
+                            showLabel = labels.shows(selected),
+                            selected = selected,
+                            tint = if (selected) selectedColor else unselectedColor,
+                            onClick = {
+                                haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                expanded = true
+                            },
+                            modifier = Modifier.fillMaxWidth().fillMaxHeight(),
+                        )
+                        FlowTabOverflowMenu(
+                            expanded = expanded,
+                            onDismissRequest = { expanded = false },
+                            tabs = overflowTabs,
+                            selectedTab = selectedTab,
+                            onTabSelected = onTabSelected,
+                        )
+                    }
                 }
             }
         }

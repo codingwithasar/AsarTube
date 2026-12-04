@@ -127,23 +127,29 @@ val context = LocalContext.current
         }
 
     LaunchedEffect(source) {
-        runCatching {
-            val appCtx = context.applicationContext
-            val entry = dagger.hilt.android.EntryPointAccessors.fromApplication(
-                appCtx,
-                ShortsPrefetchEntryPoint::class.java,
-            )
-            entry.shortsFeedRepository().prefetchInBackground(null)
+        if (uiState.shorts.isEmpty()) {
+            runCatching {
+                val appCtx = context.applicationContext
+                val entry = dagger.hilt.android.EntryPointAccessors.fromApplication(
+                    appCtx,
+                    ShortsPrefetchEntryPoint::class.java,
+                )
+                entry.shortsFeedRepository().prefetchInBackground(null)
+            }
         }
-         viewModel.load(source) }
+        viewModel.load(source)
+    }
 
     // Release the pool on the way out — unless a later Shorts screen has claimed it in the meantime.
     // An external /shorts/ link arriving while the Shorts tab is open pushes a second destination,
     // and the outgoing screen's dispose runs after the incoming one has already prepared its players.
     var transitionSettled by remember { mutableStateOf(false) }
+    var preloadNeighbor by remember { mutableStateOf(false) }
     LaunchedEffect(Unit) {
-        kotlinx.coroutines.delay(220)
+        kotlinx.coroutines.delay(255)
         transitionSettled = true
+        kotlinx.coroutines.delay(205)
+        preloadNeighbor = true
     }
 
     val lifecycleOwner = androidx.lifecycle.compose.LocalLifecycleOwner.current
@@ -249,7 +255,7 @@ val context = LocalContext.current
                                     stiffness = androidx.compose.animation.core.Spring.StiffnessMedium,
                                 ),
                         ),
-                    beyondViewportPageCount = if (transitionSettled) 1 else 0,
+                    beyondViewportPageCount = if (preloadNeighbor) 1 else 0,
                     key = { uiState.shorts[it].id },
                 ) { page ->
                     val short = uiState.shorts[page]
