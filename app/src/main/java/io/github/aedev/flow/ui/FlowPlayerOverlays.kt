@@ -256,7 +256,7 @@ internal fun FlowPlayerOverlays(
     ) {
         VideoPlayerHost(
             video = activeVideo,
-            isVisible = playerVisible && !isShortsPlayerRoute,
+            isVisible = playerVisible && !isShortsPlayerRoute && !GlobalPlayerState.dismissRequested.collectAsState().value,
             playerSheetState = playerSheetState,
             bottomPadding = bottomPadding.coerceAtLeast(0.dp),
             startInset = startInset,

@@ -263,7 +263,7 @@ val context = LocalContext.current
                         short = short,
                         isActive = page == playPage,
                         attachSurface = abs(page - playPage) <= 1,
-                        mountPlayer = transitionSettled,
+                        mountPlayer = true,
                         pageIndex = page,
                         viewModel = viewModel,
                         settings = reelSettings,
@@ -400,6 +400,21 @@ val context = LocalContext.current
             )
         }
 
+        androidx.compose.foundation.layout.Box(
+            modifier =
+                Modifier
+                    .align(Alignment.TopCenter)
+                    .fillMaxWidth()
+                    .androidx.compose.foundation.layout.height(92.dp)
+                    .background(
+                        androidx.compose.ui.graphics.Brush.verticalGradient(
+                            listOf(
+                                androidx.compose.ui.graphics.Color.Black.copy(alpha = 0.56f),
+                                androidx.compose.ui.graphics.Color.Transparent,
+                            ),
+                        ),
+                    ),
+        )
         ShortsTopBar(
             visible = uiState.shorts.isNotEmpty() && !isInPip,
             showBackButton = source != ShortsQueueSource.Feed,

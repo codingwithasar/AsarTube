@@ -168,12 +168,14 @@ fun FlowApp(
     var needsOnboarding by remember { mutableStateOf<Boolean?>(null) }
 
     LaunchedEffect(Unit) {
+        kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { DeepFlowManager.initialize(context) }
+    }
+    LaunchedEffect(Unit) {
         val bypass = activity?.intent?.getBooleanExtra(MainActivity.EXTRA_BENCHMARK_BYPASS_ONBOARDING, false) == true
         val onboardingRequired =
             kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
                 PendingSlice.await()
                 LinkedCatchUp.await()
-                DeepFlowManager.initialize(context)
                 when {
                     bypass || preferences.onboardingDone.first() -> false
                     else -> {
@@ -366,7 +368,12 @@ fun FlowApp(
         val isPlayerCoveringContent =
             (playerVisible && playerSheetState.currentValue == PlayerSheetValue.Expanded) ||
                 (isMusicSheetShown && musicPlayerSheetState.isExpanded)
-        val barOnScreen = navigationBarShown(currentTab, currentEntry?.destination?.route, searchShowsNavBar, innerPagesShowNavBar)
+        val barOnScreen =
+            if (needsOnboarding == false && currentEntry == null) {
+                true
+            } else {
+                navigationBarShown(currentTab, currentEntry?.destination?.route, searchShowsNavBar, innerPagesShowNavBar)
+            }
         val showBottomNav = !isInPipMode && barOnScreen && !isPlayerCoveringContent
         // The video player covers the bar rather than removing it, so the bar can ride the collapse.
         val barComposed = !isInPipMode && barOnScreen && !(isMusicSheetShown && musicPlayerSheetState.isExpanded)
@@ -457,7 +464,7 @@ fun FlowApp(
                             }
                             val allowShortsPrewarm = remember { mutableStateOf(false) }
                             LaunchedEffect(Unit) {
-                                kotlinx.coroutines.delay(600)
+                                kotlinx.coroutines.delay(250)
                                 allowShortsPrewarm.value = true
                             }
                             if (allowShortsPrewarm.value) {

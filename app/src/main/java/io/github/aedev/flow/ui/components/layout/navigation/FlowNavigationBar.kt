@@ -107,17 +107,17 @@ internal fun FlowNavigationBar(
             when {
                 isShortsActive ->
                     Brush.verticalGradient(
-                        listOf(Color(0xB80A0A0E), Color(0xDC050508)),
+                        listOf(Color(0x941C1F28), Color(0xB80F1117)),
                     )
 
                 isDarkSurface && hasLiveBlur ->
                     Brush.verticalGradient(
-                        listOf(Color(0x6E16161C), Color(0x8C0C0C10)),
+                        listOf(Color(0x6220242E), Color(0x7E12141B)),
                     )
 
                 isDarkSurface ->
                     Brush.verticalGradient(
-                        listOf(Color(0xE0141418), Color(0xF00A0A0D)),
+                        listOf(Color(0xD81A1D25), Color(0xEA0E1016)),
                     )
 
                 hasLiveBlur ->
@@ -136,7 +136,7 @@ internal fun FlowNavigationBar(
         remember(isShortsActive, isDarkSurface) {
             val sheen =
                 if (isShortsActive || isDarkSurface) {
-                    Color.White.copy(alpha = 0.08f)
+                    Color.White.copy(alpha = 0.12f)
                 } else {
                     Color.White.copy(alpha = 0.35f)
                 }
@@ -145,7 +145,7 @@ internal fun FlowNavigationBar(
 
     val topRimColor =
         when {
-            isShortsActive || isDarkSurface -> Color.White.copy(alpha = 0.20f)
+            isShortsActive || isDarkSurface -> Color.White.copy(alpha = 0.24f)
             else -> Color.Black.copy(alpha = 0.11f)
         }
     val selectedColor = if (isShortsActive) Color.White else MaterialTheme.colorScheme.onSurface

@@ -34,6 +34,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
@@ -185,10 +188,21 @@ internal fun ShortsReelPage(
         haptic.performHapticFeedback(toggleHapticType(nowOn = !isSubscribed))
     }
 
+    var showBufferingSpinner by remember(short.id) { mutableStateOf(false) }
+    LaunchedEffect(firstFrameShown, pageState.isBuffering) {
+        if (firstFrameShown && pageState.isBuffering) {
+            delay(400)
+            showBufferingSpinner = true
+        } else {
+            showBufferingSpinner = false
+        }
+    }
+
     Box(
         modifier =
             modifier
                 .fillMaxSize()
+                .clipToBounds()
                 .shortsSheetInset(sheetInsets)
                 .background(PlayerScrim),
     ) {
@@ -199,7 +213,7 @@ internal fun ShortsReelPage(
                         useController = false
                         layoutParams = FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
                         setShowBuffering(PlayerView.SHOW_BUFFERING_NEVER)
-                        resizeMode = androidx.media3.ui.AspectRatioFrameLayout.RESIZE_MODE_FIT
+                        resizeMode = androidx.media3.ui.AspectRatioFrameLayout.RESIZE_MODE_ZOOM
                         setKeepContentOnPlayerReset(true)
                         setShutterBackgroundColor(android.graphics.Color.TRANSPARENT)
                         setBackgroundColor(android.graphics.Color.TRANSPARENT)
@@ -226,7 +240,7 @@ internal fun ShortsReelPage(
         }
 
         ShortsReelPoster(
-            visible = !firstFrameShown,
+            visible = !firstFrameShown || attachedPlayer == null,
             videoId = short.id,
             thumbnailUrl = short.thumbnailUrl,
         )
@@ -311,7 +325,7 @@ internal fun ShortsReelPage(
         )
 
         MediaBufferingIndicator(
-            visible = firstFrameShown && pageState.isBuffering,
+            visible = showBufferingSpinner,
             modifier = Modifier.align(Alignment.Center),
         )
 
@@ -326,6 +340,26 @@ internal fun ShortsReelPage(
             onFinished = { pageState.showLikeAnimation = false },
             modifier = Modifier.align(Alignment.Center),
         )
+
+        if (controlsVisible) {
+            val bottomScrimBrush =
+                remember {
+                    Brush.verticalGradient(
+                        0.0f to Color.Transparent,
+                        0.45f to Color.Black.copy(alpha = 0.42f),
+                        1.0f to Color.Black.copy(alpha = 0.80f),
+                    )
+                }
+            Box(
+                modifier =
+                    Modifier
+                        .align(Alignment.BottomCenter)
+                        .fillMaxWidth()
+                        .height(270.dp)
+                        .graphicsLayer { alpha = chromeAlpha.value }
+                        .background(bottomScrimBrush),
+            )
+        }
 
         AnimatedVisibility(
             visible = controlsVisible,
@@ -391,7 +425,7 @@ internal fun ShortsReelPage(
                     },
                     shareLabel = if (style.showRailLabels) stringResource(R.string.action_share) else "",
                     onShareClick = actions.onShareClick,
-                    moreLabel = if (style.showRailLabels) stringResource(R.string.cd_more_options) else "",
+                    moreLabel = "",
                     onMoreClick = actions.onMoreClick,
                     channelAvatarUrl = short.channelThumbnailUrl,
                     channelName = short.channelName,
@@ -400,7 +434,7 @@ internal fun ShortsReelPage(
             }
         }
 
-        if (pageState.duration > 0 && !isInPip) {
+        if (isActive && pageState.duration > 0 && !isInPip) {
             MediaSeekBar(
                 value = {
                     if (pageState.isDragging) {

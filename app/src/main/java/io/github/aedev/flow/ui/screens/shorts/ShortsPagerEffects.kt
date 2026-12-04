@@ -73,7 +73,9 @@ internal fun ShortsPagerPlaybackEffects(
         val preferredLang = playerPreferences.preferredAudioLanguage.first()
 
         playerPool.activatePlayer(playPage, current.id)
-        prepareReel(playerPool, viewModel, playPage, current, height, preferredLang, shouldPlay = true)
+        if (playerPool.ownedPlayer(playPage, current.id) == null) {
+            prepareReel(playerPool, viewModel, playPage, current, height, preferredLang, shouldPlay = true)
+        }
         viewModel.loadShortDetails(current.id)
         launch {
             delay(SHOWN_DWELL_MS)
@@ -101,6 +103,15 @@ internal fun ShortsPagerPlaybackEffects(
         snapshotFlow { preparedShortId.value }.first { it == currentId }
         val preferredLang = playerPreferences.preferredAudioLanguage.first()
 
+        runCatching {
+            val loader = coil3.SingletonImageLoader.get(context)
+            listOfNotNull(shorts.getOrNull(settled + 1), shorts.getOrNull(settled + 2)).forEach { upcoming ->
+                val poster =
+                    upcoming.thumbnailUrl.takeIf(io.github.aedev.flow.utils.ThumbnailUrlResolver::isPortraitReelPoster)
+                        ?: io.github.aedev.flow.innertube.pages.reel.reelPosterUrl(upcoming.id)
+                loader.enqueue(coil3.request.ImageRequest.Builder(context).data(poster).build())
+            }
+        }
         shorts.getOrNull(settled + 1)?.let { next ->
             viewModel.loadShortDetails(next.id)
             launch { prepareReel(playerPool, viewModel, settled + 1, next, height, preferredLang, shouldPlay = false) }
