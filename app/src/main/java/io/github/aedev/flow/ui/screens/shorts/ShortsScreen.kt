@@ -5,6 +5,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.pager.VerticalPager
 import androidx.compose.foundation.pager.rememberPagerState
@@ -27,6 +28,8 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
@@ -144,12 +147,9 @@ val context = LocalContext.current
     // Release the pool on the way out — unless a later Shorts screen has claimed it in the meantime.
     // An external /shorts/ link arriving while the Shorts tab is open pushes a second destination,
     // and the outgoing screen's dispose runs after the incoming one has already prepared its players.
-    var transitionSettled by remember { mutableStateOf(false) }
     var preloadNeighbor by remember { mutableStateOf(false) }
     LaunchedEffect(Unit) {
-        kotlinx.coroutines.delay(260)
-        transitionSettled = true
-        kotlinx.coroutines.delay(220)
+        kotlinx.coroutines.delay(380)
         preloadNeighbor = true
     }
 
@@ -400,17 +400,17 @@ val context = LocalContext.current
             )
         }
 
-        androidx.compose.foundation.layout.Box(
+        Box(
             modifier =
                 Modifier
                     .align(Alignment.TopCenter)
                     .fillMaxWidth()
-                    .androidx.compose.foundation.layout.height(92.dp)
+                    .height(92.dp)
                     .background(
-                        androidx.compose.ui.graphics.Brush.verticalGradient(
+                        Brush.verticalGradient(
                             listOf(
-                                androidx.compose.ui.graphics.Color.Black.copy(alpha = 0.56f),
-                                androidx.compose.ui.graphics.Color.Transparent,
+                                Color.Black.copy(alpha = 0.56f),
+                                Color.Transparent,
                             ),
                         ),
                     ),
