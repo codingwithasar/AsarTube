@@ -1,33 +1,57 @@
 package io.github.aedev.flow.ui.components.layout.navigation
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.only
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.MoreHoriz
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationItemIconPosition
-import androidx.compose.material3.ShortNavigationBar
-import androidx.compose.material3.ShortNavigationBarArrangement
+import androidx.compose.material3.ShortNavigationBarDefaults
 import androidx.compose.material3.ShortNavigationBarItem
 import androidx.compose.material3.Text
+import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.layout.LayoutBoundsHolder
+import androidx.compose.ui.layout.layoutBounds
+import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import io.github.aedev.flow.R
 import io.github.aedev.flow.data.local.NavBarLabels
-import io.github.aedev.flow.ui.utils.LocalWindowSizeClass
-import io.github.aedev.flow.ui.utils.isMediumWidth
+import io.github.aedev.flow.ui.ShortsOpenOrigin
 
 internal const val MAX_BAR_TABS = 5
 
-/**
- * The bottom navigation bar. Material allows at most five destinations in a bar, so a sixth and
- * seventh enabled tab move behind a "More" item.
- */
 @Composable
 internal fun FlowNavigationBar(
     tabs: List<FlowTab>,
@@ -36,39 +60,142 @@ internal fun FlowNavigationBar(
     modifier: Modifier = Modifier,
     labels: NavBarLabels = NavBarLabels.ALWAYS,
 ) {
-    val horizontalItems = LocalWindowSizeClass.current.isMediumWidth
-    val iconPosition = if (horizontalItems) NavigationItemIconPosition.Start else NavigationItemIconPosition.Top
     val (barTabs, overflowTabs) = splitTabsForOverflow(tabs, MAX_BAR_TABS)
+    val haptics = LocalHapticFeedback.current
+    val hostView = LocalView.current
+    val isShortsActive = selectedTab == FlowTab.Shorts
 
-    ShortNavigationBar(
-        modifier = modifier,
-        containerColor = MaterialTheme.colorScheme.surface,
-        arrangement =
-            if (horizontalItems) ShortNavigationBarArrangement.Centered else ShortNavigationBarArrangement.EqualWeight,
-    ) {
-        barTabs.forEach { tab ->
-            val selected = tab == selectedTab
-            FlowTabBarItem(
-                tab = tab,
-                selected = selected,
-                onClick = { onTabSelected(tab) },
-                showsLabel = labels.shows(selected),
-                iconPosition = iconPosition,
-            )
+    val containerColor = if (isShortsActive) Color.Black else MaterialTheme.colorScheme.surface
+    val dividerColor =
+        if (isShortsActive) {
+            Color.White.copy(alpha = 0.12f)
+        } else {
+            MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.45f)
         }
-        if (overflowTabs.isNotEmpty()) {
-            FlowOverflowBarItem(
-                tabs = overflowTabs,
-                selectedTab = selectedTab,
-                onTabSelected = onTabSelected,
-                showsLabel = labels.shows(selectedTab in overflowTabs),
-                iconPosition = iconPosition,
+    val selectedColor = if (isShortsActive) Color.White else MaterialTheme.colorScheme.onSurface
+    val unselectedColor = if (isShortsActive) Color.White.copy(alpha = 0.72f) else MaterialTheme.colorScheme.onSurfaceVariant
+
+    Column(
+        modifier =
+            modifier
+                .fillMaxWidth()
+                .background(containerColor)
+                .windowInsetsPadding(
+                    ShortNavigationBarDefaults.windowInsets.only(WindowInsetsSides.Bottom + WindowInsetsSides.Horizontal),
+                ),
+    ) {
+        HorizontalDivider(thickness = 0.5.dp, color = dividerColor)
+        Row(
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .height(56.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            barTabs.forEach { tab ->
+                val selected = tab == selectedTab
+                val name = stringResource(tab.labelRes)
+                val tabBoundsHolder = remember(tab) { LayoutBoundsHolder() }
+                YouTubeNavBarItem(
+                    icon = tab.icon(selected),
+                    label = name,
+                    showLabel = labels.shows(selected),
+                    selected = selected,
+                    tint = if (selected) selectedColor else unselectedColor,
+                    onClick = {
+                        haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                        if (tab == FlowTab.Shorts) {
+                            tabBoundsHolder.bounds?.boundsInWindow?.let { b ->
+                                ShortsOpenOrigin.setTabBounds(b.left, b.top, b.right, b.bottom, hostView.width, hostView.height)
+                            }
+                        }
+                        onTabSelected(tab)
+                    },
+                    modifier =
+                        Modifier
+                            .weight(1f)
+                            .fillMaxHeight()
+                            .layoutBounds(tabBoundsHolder),
+                )
+            }
+
+            if (overflowTabs.isNotEmpty()) {
+                var expanded by remember { mutableStateOf(false) }
+                val selected = selectedTab in overflowTabs
+                val moreName = stringResource(R.string.nav_more)
+                Box(
+                    modifier = Modifier.weight(1f).fillMaxHeight(),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    YouTubeNavBarItem(
+                        icon = Icons.Filled.MoreHoriz,
+                        label = moreName,
+                        showLabel = labels.shows(selected),
+                        selected = selected,
+                        tint = if (selected) selectedColor else unselectedColor,
+                        onClick = {
+                            haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                            expanded = true
+                        },
+                        modifier = Modifier.fillMaxWidth().fillMaxHeight(),
+                    )
+                    FlowTabOverflowMenu(
+                        expanded = expanded,
+                        onDismissRequest = { expanded = false },
+                        tabs = overflowTabs,
+                        selectedTab = selectedTab,
+                        onTabSelected = onTabSelected,
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun YouTubeNavBarItem(
+    icon: ImageVector,
+    label: String,
+    showLabel: Boolean,
+    selected: Boolean,
+    tint: Color,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Column(
+        modifier =
+            modifier
+                .clickable(
+                    interactionSource = remember { MutableInteractionSource() },
+                    indication = ripple(bounded = false, radius = 34.dp),
+                    onClick = onClick,
+                ).padding(horizontal = 2.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center,
+    ) {
+        Icon(
+            imageVector = icon,
+            contentDescription = if (showLabel) null else label,
+            tint = tint,
+            modifier = Modifier.size(24.dp),
+        )
+        if (showLabel) {
+            Spacer(modifier = Modifier.height(2.dp))
+            Text(
+                text = label,
+                color = tint,
+                fontSize = 10.5.sp,
+                lineHeight = 12.sp,
+                fontWeight = if (selected) FontWeight.Medium else FontWeight.Normal,
+                textAlign = TextAlign.Center,
+                softWrap = false,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
             )
         }
     }
 }
 
-/** One tab in a bottom bar; without its label the icon carries the tab's name for TalkBack. */
 @Composable
 internal fun FlowTabBarItem(
     tab: FlowTab,
@@ -89,7 +216,6 @@ internal fun FlowTabBarItem(
     )
 }
 
-/** The "More" slot of a bottom bar, opening the tabs it had no room for. */
 @Composable
 internal fun FlowOverflowBarItem(
     tabs: List<FlowTab>,
@@ -101,8 +227,6 @@ internal fun FlowOverflowBarItem(
 ) {
     var expanded by remember { mutableStateOf(false) }
     val name = stringResource(R.string.nav_more)
-    // One Box per bar slot: the bar measures every direct child as an item, and the menu's
-    // popup anchor would otherwise count as one.
     Box(modifier = modifier, propagateMinConstraints = true) {
         ShortNavigationBarItem(
             selected = selectedTab in tabs,

@@ -72,7 +72,7 @@ object FlowNavigationDefaults {
      * The bar's height above the system navigation inset: Material's short navigation bar
      * container. The bar reports its real height, which grows past this at large font scales.
      */
-    val BarHeight: Dp = 64.dp
+    val BarHeight: Dp = 56.dp
 
     /** One tab of the floating bar; shrunk, the bar is this plus the toolbar's side padding. */
     val FloatingItemSize: Dp = FloatingNavItemHeight
@@ -122,7 +122,7 @@ fun FlowNavigationChrome(
 ) {
     val usesRail = flowUsesNavigationRail()
     val showRail = usesRail && railVisible
-    val shrinks = !usesRail && barLook.style == NavBarStyle.FLOATING && barLook.scroll == NavBarScroll.SHRINK
+    val shrinks = false
     SideEffect { barScrollState?.shrinks = shrinks }
     val shrinkOnScroll =
         if (barScrollState != null && barScrollState.shrinks) {
@@ -216,28 +216,12 @@ private fun BoxScope.NavigationBarSlot(
                 }.offset { IntOffset(0, scrollState?.offsetPx?.roundToInt() ?: 0) }
                 .graphicsLayer { translationY = coveredFraction().coerceIn(0f, 1f) * travelToBottom.floatValue }
                 .then(if (covered) Modifier.clearAndSetSemantics { } else Modifier)
-        when (look.style) {
-            NavBarStyle.STANDARD -> {
-                FlowNavigationBar(
-                    tabs = tabs,
-                    selectedTab = selectedTab,
-                    onTabSelected = onTabSelected,
-                    labels = look.labels,
-                    modifier = barModifier,
-                )
-            }
-
-            NavBarStyle.FLOATING -> {
-                FlowFloatingNavigationBar(
-                    tabs = tabs,
-                    selectedTab = selectedTab,
-                    onTabSelected = onTabSelected,
-                    look = look,
-                    collapsed = scrollState?.isCollapsed == true,
-                    onExpand = { scrollState?.expand() },
-                    modifier = barModifier,
-                )
-            }
-        }
+        FlowNavigationBar(
+            tabs = tabs,
+            selectedTab = selectedTab,
+            onTabSelected = onTabSelected,
+            labels = look.labels,
+            modifier = barModifier,
+        )
     }
 }
