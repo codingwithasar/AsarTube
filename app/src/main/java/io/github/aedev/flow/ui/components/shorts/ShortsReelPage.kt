@@ -88,6 +88,7 @@ internal fun ShortsReelPage(
     short: ShortVideo,
     isActive: Boolean,
     attachSurface: Boolean,
+    mountPlayer: Boolean = true,
     pageIndex: Int,
     viewModel: ShortsViewModel,
     settings: ShortsReelSettings,
@@ -136,42 +137,9 @@ internal fun ShortsReelPage(
     // Captions rest on the title and channel rows, whose size changes from reel to reel, clear of the action rail.
     var metadataSize by remember { mutableStateOf(IntSize.Zero) }
 
-    val playerView =
-        remember {
-            (android.view.LayoutInflater.from(context).inflate(R.layout.video_player_view, null) as PlayerView).apply {
-                useController = false
-                layoutParams = FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
-                setShowBuffering(PlayerView.SHOW_BUFFERING_NEVER)
-                    resizeMode = androidx.media3.ui.AspectRatioFrameLayout.RESIZE_MODE_FIT
-                    setKeepContentOnPlayerReset(true)
-                setShutterBackgroundColor(android.graphics.Color.TRANSPARENT)
-                setBackgroundColor(android.graphics.Color.TRANSPARENT)
-                // Captions are drawn by Media3SubtitleOverlay, in the video player's caption style.
-                subtitleView?.visibility = View.GONE
-            }
-        }
     val ambientActive = false
     var attachedPlayer by remember { mutableStateOf<Player?>(null) }
-    val ambientPlaying = remember(attachedPlayer) { attachedPlayer?.isPlayingFlow() ?: flowOf(false) }
-    val ambientFrames = rememberAmbientFrame(playerView, ambientActive && attachedPlayer != null, ambientPlaying)
     var ambientVideoAspect by remember { mutableStateOf<Float?>(null) }
-
-    ShortsReelPlaybackEffects(
-        playerPool = playerPool,
-        playerView = playerView,
-        short = short,
-        pageIndex = pageIndex,
-        isActive = isActive,
-        attachSurface = attachSurface,
-        settings = settings,
-        pageState = pageState,
-        sessionState = sessionState,
-        autoAdvanceState = autoAdvanceState,
-        sheetOpen = sheetOpen,
-        viewModel = viewModel,
-        onVideoEnded = actions.onVideoEnded,
-        onAttachedPlayerChange = { attachedPlayer = it },
-    )
 
     DisposableEffect(attachedPlayer, ambientActive) {
         val player = attachedPlayer
@@ -224,15 +192,38 @@ internal fun ShortsReelPage(
                 .shortsSheetInset(sheetInsets)
                 .background(PlayerScrim),
     ) {
-        if (ambientActive) {
-            VideoAmbientBackground(
-                frames = ambientFrames,
-                videoAspect = ambientVideoAspect,
-                modifier = Modifier.fillMaxSize(),
+        if (mountPlayer) {
+            val playerView =
+                remember {
+                    (android.view.LayoutInflater.from(context).inflate(R.layout.video_player_view, null) as PlayerView).apply {
+                        useController = false
+                        layoutParams = FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
+                        setShowBuffering(PlayerView.SHOW_BUFFERING_NEVER)
+                        resizeMode = androidx.media3.ui.AspectRatioFrameLayout.RESIZE_MODE_FIT
+                        setKeepContentOnPlayerReset(true)
+                        setShutterBackgroundColor(android.graphics.Color.TRANSPARENT)
+                        setBackgroundColor(android.graphics.Color.TRANSPARENT)
+                        subtitleView?.visibility = View.GONE
+                    }
+                }
+            ShortsReelPlaybackEffects(
+                playerPool = playerPool,
+                playerView = playerView,
+                short = short,
+                pageIndex = pageIndex,
+                isActive = isActive,
+                attachSurface = attachSurface,
+                settings = settings,
+                pageState = pageState,
+                sessionState = sessionState,
+                autoAdvanceState = autoAdvanceState,
+                sheetOpen = sheetOpen,
+                viewModel = viewModel,
+                onVideoEnded = actions.onVideoEnded,
+                onAttachedPlayerChange = { attachedPlayer = it },
             )
+            AndroidView(factory = { playerView }, modifier = Modifier.fillMaxSize())
         }
-
-        AndroidView(factory = { playerView }, modifier = Modifier.fillMaxSize())
 
         ShortsReelPoster(
             visible = !firstFrameShown,

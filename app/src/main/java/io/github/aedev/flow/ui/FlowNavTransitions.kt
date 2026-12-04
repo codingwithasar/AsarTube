@@ -6,7 +6,6 @@ import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.LinearEasing
-import androidx.compose.animation.core.LinearOutSlowInEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -84,28 +83,30 @@ internal class FlowNavTransitions(
         when {
             targetState.isShortsCard() ->
                 scaleIn(
-                    animationSpec = tween(SHORTS_OPEN_MS, easing = AndroidAppOpenEasing),
-                    initialScale = SHORTS_CARD_MIN_SCALE,
+                    animationSpec = tween(CARD_OPEN_MS, easing = ButteryOpenEasing),
+                    initialScale = CARD_MIN_SCALE,
                     transformOrigin = ShortsOpenOrigin.cardOrigin,
-                ) + fadeIn(tween(SHORTS_OPEN_FADE_MS, easing = LinearOutSlowInEasing))
+                ) + fadeIn(tween(145, easing = ButteryOpenEasing))
 
             toTab == FlowTab.Shorts && fromTab != FlowTab.Shorts ->
                 scaleIn(
-                    animationSpec = tween(SHORTS_OPEN_MS, easing = AndroidAppOpenEasing),
-                    initialScale = SHORTS_TAB_MIN_SCALE,
+                    animationSpec = tween(TAB_SHORTS_OPEN_MS, easing = ButteryOpenEasing),
+                    initialScale = TAB_SHORTS_MIN_SCALE,
                     transformOrigin = ShortsOpenOrigin.tabOrigin,
-                ) + fadeIn(tween(SHORTS_OPEN_FADE_MS, easing = LinearOutSlowInEasing))
+                ) + fadeIn(tween(140, easing = ButteryOpenEasing))
 
             fromTab == FlowTab.Shorts && toTab != FlowTab.Shorts && toTab != null ->
                 scaleIn(
-                    animationSpec = tween(SHORTS_TAB_RESTORE_MS, delayMillis = SHORTS_TAB_RESTORE_DELAY_MS, easing = AndroidAppOpenEasing),
-                    initialScale = UNDERLYING_MIN_SCALE,
-                ) + fadeIn(tween(130, delayMillis = SHORTS_TAB_RESTORE_DELAY_MS, easing = LinearOutSlowInEasing))
+                    animationSpec = tween(TAB_RESTORE_MS, delayMillis = 60, easing = ButteryOpenEasing),
+                    initialScale = UNDERLYING_SCALE,
+                ) + fadeIn(tween(140, delayMillis = 60, easing = ButteryOpenEasing))
 
             else ->
                 when (kind()) {
                     NavTransitionKind.NONE -> EnterTransition.None
-                    NavTransitionKind.TAB -> fadeIn(tween(110, delayMillis = 65))
+                    NavTransitionKind.TAB ->
+                        scaleIn(tween(175, delayMillis = 45, easing = ButteryOpenEasing), initialScale = 0.985f) +
+                            fadeIn(tween(135, delayMillis = 45, easing = ButteryOpenEasing))
                     NavTransitionKind.PAGE -> slideIntoContainer(SlideDirection.Start, pageSlide())
                 }
         }
@@ -117,27 +118,27 @@ internal class FlowNavTransitions(
         when {
             targetState.isShortsCard() ->
                 scaleOut(
-                    animationSpec = tween(SHORTS_OPEN_MS, easing = AndroidAppOpenEasing),
-                    targetScale = UNDERLYING_MIN_SCALE,
-                ) + fadeOut(tween(150, delayMillis = 90))
+                    animationSpec = tween(CARD_OPEN_MS, easing = ButteryOpenEasing),
+                    targetScale = UNDERLYING_SCALE,
+                ) + fadeOut(tween(160, delayMillis = 70))
 
             toTab == FlowTab.Shorts && fromTab != FlowTab.Shorts ->
                 scaleOut(
-                    animationSpec = tween(SHORTS_CLOSE_MS, easing = AndroidAppOpenEasing),
-                    targetScale = UNDERLYING_MIN_SCALE,
-                ) + fadeOut(tween(110))
+                    animationSpec = tween(200, easing = ButteryOpenEasing),
+                    targetScale = UNDERLYING_SCALE,
+                ) + fadeOut(tween(120))
 
             fromTab == FlowTab.Shorts && toTab != FlowTab.Shorts && toTab != null ->
                 scaleOut(
-                    animationSpec = tween(SHORTS_CLOSE_MS, easing = AndroidAppCloseEasing),
-                    targetScale = SHORTS_TAB_MIN_SCALE,
+                    animationSpec = tween(TAB_SHORTS_CLOSE_MS, easing = ButteryCloseEasing),
+                    targetScale = TAB_SHORTS_MIN_SCALE,
                     transformOrigin = ShortsOpenOrigin.tabOrigin,
-                ) + fadeOut(tween(140, delayMillis = 55))
+                ) + fadeOut(tween(140, delayMillis = 40))
 
             else ->
                 when (kind()) {
                     NavTransitionKind.NONE -> ExitTransition.None
-                    NavTransitionKind.TAB -> fadeOut(tween(65))
+                    NavTransitionKind.TAB -> fadeOut(tween(70))
                     NavTransitionKind.PAGE -> slideOutOfContainer(SlideDirection.Start, pageSlide()) { it / UNDERNEATH_SHARE }
                 }
         }
@@ -149,14 +150,16 @@ internal class FlowNavTransitions(
         when {
             initialState.isShortsCard() || (fromTab == FlowTab.Shorts && toTab != FlowTab.Shorts) ->
                 scaleIn(
-                    animationSpec = tween(SHORTS_CLOSE_MS, easing = AndroidAppOpenEasing),
-                    initialScale = UNDERLYING_MIN_SCALE,
-                ) + fadeIn(tween(140, easing = LinearOutSlowInEasing))
+                    animationSpec = tween(CARD_CLOSE_MS, easing = ButteryOpenEasing),
+                    initialScale = UNDERLYING_SCALE,
+                ) + fadeIn(tween(155, easing = ButteryOpenEasing))
 
             else ->
                 when (kind()) {
                     NavTransitionKind.NONE -> EnterTransition.None
-                    NavTransitionKind.TAB -> fadeIn(tween(110, delayMillis = 65))
+                    NavTransitionKind.TAB ->
+                        scaleIn(tween(175, delayMillis = 45, easing = ButteryOpenEasing), initialScale = 0.985f) +
+                            fadeIn(tween(135, delayMillis = 45, easing = ButteryOpenEasing))
                     NavTransitionKind.PAGE -> slideIntoContainer(SlideDirection.End, pageSlide()) { it / UNDERNEATH_SHARE }
                 }
         }
@@ -168,22 +171,22 @@ internal class FlowNavTransitions(
         when {
             initialState.isShortsCard() ->
                 scaleOut(
-                    animationSpec = tween(SHORTS_CLOSE_MS, easing = AndroidAppCloseEasing),
-                    targetScale = SHORTS_CARD_MIN_SCALE,
+                    animationSpec = tween(CARD_CLOSE_MS, easing = ButteryCloseEasing),
+                    targetScale = CARD_MIN_SCALE,
                     transformOrigin = ShortsOpenOrigin.cardOrigin,
-                ) + fadeOut(tween(130, delayMillis = 65))
+                ) + fadeOut(tween(145, delayMillis = 65))
 
             fromTab == FlowTab.Shorts && toTab != FlowTab.Shorts ->
                 scaleOut(
-                    animationSpec = tween(SHORTS_CLOSE_MS, easing = AndroidAppCloseEasing),
-                    targetScale = SHORTS_TAB_MIN_SCALE,
+                    animationSpec = tween(TAB_SHORTS_CLOSE_MS, easing = ButteryCloseEasing),
+                    targetScale = TAB_SHORTS_MIN_SCALE,
                     transformOrigin = ShortsOpenOrigin.tabOrigin,
-                ) + fadeOut(tween(130, delayMillis = 65))
+                ) + fadeOut(tween(140, delayMillis = 45))
 
             else ->
                 when (kind()) {
                     NavTransitionKind.NONE -> ExitTransition.None
-                    NavTransitionKind.TAB -> fadeOut(tween(65))
+                    NavTransitionKind.TAB -> fadeOut(tween(70))
                     NavTransitionKind.PAGE -> slideOutOfContainer(SlideDirection.End, pageSlide())
                 }
         }
@@ -196,7 +199,7 @@ internal class FlowNavTransitions(
             initialState.isShortsCard() || (fromTab == FlowTab.Shorts && toTab != FlowTab.Shorts) ->
                 scaleIn(
                     animationSpec = tween(PREDICTIVE_BACK_DURATION_MS, easing = LinearEasing),
-                    initialScale = UNDERLYING_MIN_SCALE,
+                    initialScale = UNDERLYING_SCALE,
                 ) + fadeIn(tween(PREDICTIVE_BACK_DURATION_MS, easing = LinearEasing))
 
             else ->
@@ -215,14 +218,14 @@ internal class FlowNavTransitions(
             initialState.isShortsCard() ->
                 scaleOut(
                     animationSpec = tween(PREDICTIVE_BACK_DURATION_MS, easing = LinearEasing),
-                    targetScale = SHORTS_CARD_MIN_SCALE,
+                    targetScale = CARD_MIN_SCALE,
                     transformOrigin = ShortsOpenOrigin.cardOrigin,
                 ) + fadeOut(tween(PREDICTIVE_BACK_DURATION_MS, easing = LinearEasing))
 
             fromTab == FlowTab.Shorts && toTab != FlowTab.Shorts ->
                 scaleOut(
                     animationSpec = tween(PREDICTIVE_BACK_DURATION_MS, easing = LinearEasing),
-                    targetScale = SHORTS_TAB_MIN_SCALE,
+                    targetScale = TAB_SHORTS_MIN_SCALE,
                     transformOrigin = ShortsOpenOrigin.tabOrigin,
                 ) + fadeOut(tween(PREDICTIVE_BACK_DURATION_MS, easing = LinearEasing))
 
@@ -238,15 +241,15 @@ internal class FlowNavTransitions(
     private fun <T> predictiveBackSpec() = tween<T>(PREDICTIVE_BACK_DURATION_MS, easing = LinearEasing)
 }
 
-private val AndroidAppOpenEasing = CubicBezierEasing(0.05f, 0.7f, 0.1f, 1.0f)
-private val AndroidAppCloseEasing = CubicBezierEasing(0.2f, 0.0f, 0.0f, 1.0f)
-private const val SHORTS_OPEN_MS = 260
-private const val SHORTS_OPEN_FADE_MS = 115
-private const val SHORTS_CLOSE_MS = 215
-private const val SHORTS_TAB_RESTORE_MS = 200
-private const val SHORTS_TAB_RESTORE_DELAY_MS = 75
-private const val SHORTS_CARD_MIN_SCALE = 0.24f
-private const val SHORTS_TAB_MIN_SCALE = 0.22f
-private const val UNDERLYING_MIN_SCALE = 0.94f
+private val ButteryOpenEasing = CubicBezierEasing(0.20f, 0.90f, 0.25f, 1.0f)
+private val ButteryCloseEasing = CubicBezierEasing(0.32f, 0.0f, 0.15f, 1.0f)
+private const val CARD_OPEN_MS = 275
+private const val CARD_CLOSE_MS = 230
+private const val TAB_SHORTS_OPEN_MS = 250
+private const val TAB_SHORTS_CLOSE_MS = 215
+private const val TAB_RESTORE_MS = 190
+private const val CARD_MIN_SCALE = 0.62f
+private const val TAB_SHORTS_MIN_SCALE = 0.86f
+private const val UNDERLYING_SCALE = 0.96f
 private const val PREDICTIVE_BACK_DURATION_MS = 300
 private const val UNDERNEATH_SHARE = 4

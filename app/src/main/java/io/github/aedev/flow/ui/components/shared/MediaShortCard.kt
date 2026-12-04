@@ -97,6 +97,7 @@ fun MediaShortCard(
                         cardBoundsHolder.bounds?.boundsInWindow?.let { b ->
                             ShortsOpenOrigin.setCardBounds(b.left, b.top, b.right, b.bottom, hostView.width, hostView.height)
                         }
+                        ShortsOpenOrigin.setLastTappedShort(video.id, video.thumbnailUrl)
                         onClick()
                     },
                 ),

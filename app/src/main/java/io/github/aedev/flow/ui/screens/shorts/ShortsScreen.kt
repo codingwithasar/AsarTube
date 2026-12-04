@@ -140,6 +140,24 @@ val context = LocalContext.current
     // Release the pool on the way out — unless a later Shorts screen has claimed it in the meantime.
     // An external /shorts/ link arriving while the Shorts tab is open pushes a second destination,
     // and the outgoing screen's dispose runs after the incoming one has already prepared its players.
+    var transitionSettled by remember { mutableStateOf(false) }
+    LaunchedEffect(Unit) {
+        kotlinx.coroutines.delay(220)
+        transitionSettled = true
+    }
+
+    val lifecycleOwner = androidx.lifecycle.compose.LocalLifecycleOwner.current
+    DisposableEffect(lifecycleOwner) {
+        val observer =
+            androidx.lifecycle.LifecycleEventObserver { _, event ->
+                if (event == androidx.lifecycle.Lifecycle.Event.ON_PAUSE && !GlobalPlayerState.isInPipMode.value) {
+                    ShortsPlayerPool.getInstance().pauseAll()
+                }
+            }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
+    }
+
     DisposableEffect(Unit) {
         val playerPool = ShortsPlayerPool.getInstance()
         val hostToken = playerPool.acquireHost()
@@ -170,7 +188,17 @@ val context = LocalContext.current
 
         when {
             uiState.isLoading && uiState.shorts.isEmpty() -> {
-                FlowLoadingIndicator()
+                val previewId = if (source != ShortsQueueSource.Feed) io.github.aedev.flow.ui.ShortsOpenOrigin.lastTappedShortId else null
+                val previewThumb = if (source != ShortsQueueSource.Feed) io.github.aedev.flow.ui.ShortsOpenOrigin.lastTappedThumbnailUrl else null
+                if (previewId != null) {
+                    io.github.aedev.flow.ui.components.shorts.ShortsReelPoster(
+                        visible = true,
+                        videoId = previewId,
+                        thumbnailUrl = previewThumb.orEmpty(),
+                    )
+                } else {
+                    FlowLoadingIndicator()
+                }
             }
 
             uiState.error != null && uiState.shorts.isEmpty() -> {
@@ -191,14 +219,16 @@ val context = LocalContext.current
                 }
 
                 val playPage by rememberShortsPlayPage(pagerState)
-                ShortsPagerPlaybackEffects(
-                    playPage = playPage,
-                    shorts = uiState.shorts,
-                    targetHeight = shortsTargetHeight,
-                    isWifi = isWifi,
-                    playerPreferences = playerPreferences,
-                    viewModel = viewModel,
-                )
+                if (transitionSettled) {
+                    ShortsPagerPlaybackEffects(
+                        playPage = playPage,
+                        shorts = uiState.shorts,
+                        targetHeight = shortsTargetHeight,
+                        isWifi = isWifi,
+                        playerPreferences = playerPreferences,
+                        viewModel = viewModel,
+                    )
+                }
 
                 VerticalPager(
                     state = pagerState,
@@ -219,7 +249,7 @@ val context = LocalContext.current
                                     stiffness = androidx.compose.animation.core.Spring.StiffnessMedium,
                                 ),
                         ),
-                    beyondViewportPageCount = 1,
+                    beyondViewportPageCount = if (transitionSettled) 1 else 0,
                     key = { uiState.shorts[it].id },
                 ) { page ->
                     val short = uiState.shorts[page]
@@ -227,6 +257,7 @@ val context = LocalContext.current
                         short = short,
                         isActive = page == playPage,
                         attachSurface = abs(page - playPage) <= 1,
+                        mountPlayer = transitionSettled,
                         pageIndex = page,
                         viewModel = viewModel,
                         settings = reelSettings,
