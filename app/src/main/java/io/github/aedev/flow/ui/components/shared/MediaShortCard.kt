@@ -24,6 +24,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.layout.LayoutBoundsHolder
+import androidx.compose.ui.layout.layoutBounds
+import androidx.compose.ui.platform.LocalView
+import io.github.aedev.flow.ui.ShortsOpenOrigin
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -78,15 +82,23 @@ fun MediaShortCard(
     val deArrowTitle = rememberDeArrowResult(video, preferences.deArrowEnabled, useRandomFrame = false)?.title
     val originalTitle = rememberOriginalTitle(video.id, preferences.originalTitlesEnabled && deArrowTitle == null)
     val title = deArrowTitle ?: originalTitle ?: video.title
+    val hostView = LocalView.current
+    val cardBoundsHolder = remember { LayoutBoundsHolder() }
     Column(
         modifier =
             modifier
+                .layoutBounds(cardBoundsHolder)
                 .pressScale(interactionSource)
                 .combinedClickable(
                     interactionSource = interactionSource,
                     indication = ripple(),
                     onLongClick = { showQuickActions = true },
-                    onClick = onClick,
+                    onClick = {
+                        cardBoundsHolder.bounds?.boundsInWindow?.let { b ->
+                            ShortsOpenOrigin.setCardBounds(b.left, b.top, b.right, b.bottom, hostView.width, hostView.height)
+                        }
+                        onClick()
+                    },
                 ),
     ) {
         Box(

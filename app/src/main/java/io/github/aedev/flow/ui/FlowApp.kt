@@ -474,6 +474,7 @@ fun FlowApp(
                             if (allowShortsPrewarm.value) {
                                 val shortsPrewarmViewModel: io.github.aedev.flow.ui.screens.shorts.ShortsViewModel = hiltViewModel(activity!!)
                                 LaunchedEffect(shortsPrewarmViewModel) {
+                                    io.github.aedev.flow.player.shorts.ShortsPlayerPool.getInstance().initialize(context.applicationContext)
                                     shortsPrewarmViewModel.load(io.github.aedev.flow.data.shorts.queue.ShortsQueueSource.Feed)
                                 }
                                 val subsPrewarmViewModel = io.github.aedev.flow.ui.screens.subscriptions.sharedSubscriptionsViewModel()

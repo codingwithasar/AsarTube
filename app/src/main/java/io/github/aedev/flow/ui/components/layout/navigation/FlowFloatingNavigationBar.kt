@@ -53,7 +53,11 @@ import androidx.compose.ui.graphics.layer.drawLayer
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInRoot
+import androidx.compose.ui.layout.LayoutBoundsHolder
+import androidx.compose.ui.layout.layoutBounds
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.platform.LocalView
+import io.github.aedev.flow.ui.ShortsOpenOrigin
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -95,6 +99,7 @@ internal fun FlowFloatingNavigationBar(
         }.coerceIn(0, (slots.size - 1).coerceAtLeast(0))
 
     val haptics = LocalHapticFeedback.current
+    val hostView = LocalView.current
     var menuOpen by remember { mutableStateOf(false) }
     val backdrop = LocalNavBarBackdrop.current
     val pillPos = remember { object { var offset = Offset.Zero } }
@@ -210,16 +215,13 @@ internal fun FlowFloatingNavigationBar(
                                     animationSpec = spring(stiffness = Spring.StiffnessMedium),
                                     label = "claudeNavColor",
                                 )
-                                val itemScale by animateFloatAsState(
-                                    targetValue = if (isSelected) 1.05f else 0.96f,
-                                    animationSpec = spring(dampingRatio = 0.72f, stiffness = Spring.StiffnessMedium),
-                                    label = "claudeNavScale",
-                                )
+                                val tabBoundsHolder = remember(slot.tab) { LayoutBoundsHolder() }
                                 Box(
                                     modifier =
                                         Modifier
                                             .weight(1f)
                                             .fillMaxHeight()
+                                            .layoutBounds(tabBoundsHolder)
                                             .clip(CircleShape)
                                             .clickable(
                                                 interactionSource = remember { MutableInteractionSource() },
@@ -227,6 +229,11 @@ internal fun FlowFloatingNavigationBar(
                                                 onClick = {
                                                     haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                                                     val tab = slot.tab
+                                                    if (tab == FlowTab.Shorts) {
+                                                        tabBoundsHolder.bounds?.boundsInWindow?.let { b ->
+                                                            ShortsOpenOrigin.setTabBounds(b.left, b.top, b.right, b.bottom, hostView.width, hostView.height)
+                                                        }
+                                                    }
                                                     when {
                                                         collapsed -> onExpand()
                                                         tab != null -> onTabSelected(tab)
