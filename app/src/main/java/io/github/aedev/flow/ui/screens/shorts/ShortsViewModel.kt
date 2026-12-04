@@ -189,7 +189,17 @@ class ShortsViewModel
 
                         val items = controller.items.value
                         val at = controller.currentIndex.value
-                        val initialIds = listOfNotNull(items.getOrNull(at)?.id, items.getOrNull(at + 1)?.id)
+                        val initialShorts = listOfNotNull(items.getOrNull(at), items.getOrNull(at + 1))
+                        val initialIds = initialShorts.map { it.id }
+                        runCatching {
+                            val loader = coil3.SingletonImageLoader.get(context)
+                            initialShorts.forEach { s ->
+                                val posterUrl =
+                                    s.thumbnailUrl.takeIf(io.github.aedev.flow.utils.ThumbnailUrlResolver::isPortraitReelPoster)
+                                        ?: "https://i.ytimg.com/vi/${s.id}/oar2.jpg"
+                                loader.enqueue(coil3.request.ImageRequest.Builder(context).data(posterUrl).build())
+                            }
+                        }
                         prefetchPlaybackStreams(initialIds)
                         initialIds.forEach { loadShortDetails(it) }
                         onScreenVisible()

@@ -43,23 +43,16 @@ import io.github.aedev.flow.R
 internal fun FlowGlobalActionsRow(crowded: Boolean) {
     val actions = LocalFlowGlobalActions.current ?: return
     val unreadCount by actions.unreadNotifications.collectAsStateWithLifecycle()
-    val settings by actions.account.collectAsStateWithLifecycle()
 
     FlowNotificationsAction(
         unreadCount = unreadCount,
         onClick = actions.onOpenNotifications,
     )
-    val account = settings?.let { topBarAccount(it, crowded) } ?: return
-    if (account != TopBarAccount.PROFILE_WITH_SETTINGS) {
-        IconButton(onClick = actions.onOpenSettings) {
-            Icon(
-                imageVector = Icons.Outlined.Settings,
-                contentDescription = stringResource(R.string.settings),
-            )
-        }
-    }
-    if (account != TopBarAccount.SETTINGS_ONLY) {
-        actions.profileAction(account == TopBarAccount.PROFILE_WITH_SETTINGS)
+    IconButton(onClick = actions.onOpenSettings) {
+        Icon(
+            imageVector = Icons.Outlined.Settings,
+            contentDescription = stringResource(R.string.settings),
+        )
     }
 }
 

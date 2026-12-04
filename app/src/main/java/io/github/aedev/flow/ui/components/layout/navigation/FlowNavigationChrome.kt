@@ -227,8 +227,14 @@ private fun BoxScope.NavigationBarSlot(
     AnimatedVisibility(
         visible = visible,
         modifier = Modifier.align(Alignment.BottomCenter),
-        enter = slideInVertically(motion.defaultSpatialSpec()) { it } + fadeIn(motion.defaultEffectsSpec()),
-        exit = slideOutVertically(motion.fastSpatialSpec()) { it } + fadeOut(motion.fastEffectsSpec()),
+        enter =
+            slideInVertically(
+                androidx.compose.animation.core.tween(190, easing = androidx.compose.animation.core.FastOutSlowInEasing),
+            ) { it } + fadeIn(androidx.compose.animation.core.tween(140)),
+        exit =
+            slideOutVertically(
+                androidx.compose.animation.core.tween(160, easing = androidx.compose.animation.core.FastOutSlowInEasing),
+            ) { it } + fadeOut(androidx.compose.animation.core.tween(120)),
     ) {
         // While a video player is up the bar stays under it and rides its expand fraction down
         // off screen, measured from where the bar rests so the scroll-away offset is not counted.

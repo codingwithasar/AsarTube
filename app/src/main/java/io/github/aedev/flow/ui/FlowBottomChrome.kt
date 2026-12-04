@@ -58,7 +58,11 @@ internal fun rememberFlowBottomChrome(
         // The same springs as the bar's own slide, so whatever rides on it stays glued to it.
         barFraction.animateTo(
             targetValue = if (barPresent) 1f else 0f,
-            animationSpec = if (barPresent) motionScheme.defaultSpatialSpec() else motionScheme.fastSpatialSpec(),
+            animationSpec =
+                androidx.compose.animation.core.tween(
+                    durationMillis = if (barPresent) 190 else 160,
+                    easing = androidx.compose.animation.core.FastOutSlowInEasing,
+                ),
         )
     }
     val systemBottomState = rememberUpdatedState(with(density) { systemBottomPx.toDp() })

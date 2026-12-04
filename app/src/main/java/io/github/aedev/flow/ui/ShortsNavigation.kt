@@ -57,5 +57,6 @@ internal fun NavHostController.openVideoOrShorts(
     disableShortsPlayer: Boolean,
     playVideo: (Video) -> Unit,
 ) {
-    if (video.isShort && !disableShortsPlayer) openShorts(ShortsQueueSource.SeededFeed(video.id)) else playVideo(video)
+    val isTrueShort = video.isShort && !video.isLive && !video.isUpcoming && video.duration in 0..60
+    if (isTrueShort && !disableShortsPlayer) openShorts(ShortsQueueSource.SeededFeed(video.id)) else playVideo(video)
 }

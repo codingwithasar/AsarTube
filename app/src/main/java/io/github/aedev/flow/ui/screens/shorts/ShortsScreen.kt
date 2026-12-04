@@ -147,9 +147,9 @@ val context = LocalContext.current
     var transitionSettled by remember { mutableStateOf(false) }
     var preloadNeighbor by remember { mutableStateOf(false) }
     LaunchedEffect(Unit) {
-        kotlinx.coroutines.delay(255)
+        kotlinx.coroutines.delay(90)
         transitionSettled = true
-        kotlinx.coroutines.delay(205)
+        kotlinx.coroutines.delay(230)
         preloadNeighbor = true
     }
 
@@ -227,16 +227,14 @@ val context = LocalContext.current
                 }
 
                 val playPage by rememberShortsPlayPage(pagerState)
-                if (transitionSettled) {
-                    ShortsPagerPlaybackEffects(
-                        playPage = playPage,
-                        shorts = uiState.shorts,
-                        targetHeight = shortsTargetHeight,
-                        isWifi = isWifi,
-                        playerPreferences = playerPreferences,
-                        viewModel = viewModel,
-                    )
-                }
+                ShortsPagerPlaybackEffects(
+                    playPage = playPage,
+                    shorts = uiState.shorts,
+                    targetHeight = shortsTargetHeight,
+                    isWifi = isWifi,
+                    playerPreferences = playerPreferences,
+                    viewModel = viewModel,
+                )
 
                 VerticalPager(
                     state = pagerState,

@@ -71,19 +71,7 @@ fun SearchSuggestionsPanel(
         modifier = modifier.fillMaxSize(),
         contentPadding = PaddingValues(bottom = flowBottomContentPadding()),
     ) {
-        if (deepFlow.showOnSearch && query.isBlank()) {
-            item(key = "deepflow") {
-                FlowSwitchRow(
-                    title = stringResource(R.string.deep_flow_mode_title),
-                    supportingText = deepFlowStatus(deepFlow) ?: stringResource(R.string.deep_flow_mode_subtitle),
-                    checked = deepFlow.active,
-                    onCheckedChange = onDeepFlowChange,
-                    leadingIcon = Icons.Outlined.VisibilityOff,
-                    shape = MaterialTheme.shapes.large,
-                    modifier = Modifier.padding(horizontal = DeepFlowHorizontalPadding, vertical = DeepFlowVerticalPadding),
-                )
-            }
-        }
+
 
         searchHistoryItems(
             query = query,

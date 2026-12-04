@@ -98,9 +98,7 @@ fun NavGraphBuilder.flowAppGraph(
     page("home") {
         HomeScreen(
             onVideoClick = { video ->
-                navController.openVideoOrShorts(video, disableShortsPlayer) {
-                    playerViewModel.playVideo(it)
-                }
+                playerViewModel.playVideo(video)
             },
             onOpenPreview = { video, positionMs -> playerViewModel.playVideo(video, startPositionMs = positionMs) },
             onShortClick = { source ->
@@ -172,6 +170,7 @@ fun NavGraphBuilder.flowAppGraph(
             bottomNavOverlayPadding = if (isRootTab) LocalFlowBottomInsets.current.navigationBottom else LocalFlowBottomInsets.current.systemBottom,
             viewModel = shortsScreenViewModel,
             onBack = {
+                io.github.aedev.flow.player.shorts.ShortsPlayerPool.getInstance().pauseAll()
                 navController.popBackStack()
             },
             onChannelClick = { channelId ->

@@ -225,10 +225,8 @@ internal fun FlowNavigationBar(
                             tint = if (selected) selectedColor else unselectedColor,
                             onClick = {
                                 haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                                if (tab == FlowTab.Shorts) {
-                                    tabBoundsHolder.bounds?.boundsInWindow?.let { b ->
-                                        ShortsOpenOrigin.setTabBounds(b.left, b.top, b.right, b.bottom, hostView.width, hostView.height)
-                                    }
+                                tabBoundsHolder.bounds?.boundsInWindow?.let { b ->
+                                    ShortsOpenOrigin.setTabBounds(b.left, b.top, b.right, b.bottom, hostView.width, hostView.height)
                                 }
                                 onTabSelected(tab)
                             },
