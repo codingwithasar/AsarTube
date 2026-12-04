@@ -171,22 +171,21 @@ fun FlowNavigationChrome(
                     Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
             val backdropLayer = rememberGraphicsLayer()
             val backdropState = remember(backdropLayer) { NavBarBackdropState(backdropLayer) }
+            val captureBackdrop = androidx.compose.runtime.rememberUpdatedState(useLiveBlur)
             Box(
                 modifier =
                     Modifier
                         .fillMaxSize()
-                        .then(
-                            if (useLiveBlur) {
-                                Modifier.drawWithContent {
-                                    backdropLayer.record {
-                                        this@drawWithContent.drawContent()
-                                    }
-                                    drawLayer(backdropLayer)
+                        .drawWithContent {
+                            if (captureBackdrop.value) {
+                                backdropLayer.record {
+                                    this@drawWithContent.drawContent()
                                 }
+                                drawLayer(backdropLayer)
                             } else {
-                                Modifier
-                            },
-                        ),
+                                drawContent()
+                            }
+                        },
             ) {
                 content()
             }

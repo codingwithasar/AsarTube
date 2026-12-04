@@ -413,6 +413,9 @@ fun FlowApp(
                 if (action == TabTap.SCROLL_TO_TOP) {
                     TabScrollEventBus.emitScrollToTop(tab.route)
                 } else {
+                    if (currentTab == FlowTab.Shorts && tab != FlowTab.Shorts) {
+                        io.github.aedev.flow.player.shorts.ShortsPlayerPool.getInstance().pauseAll()
+                    }
                     currentRoute.value = tab.route
                     navController.tapTab(action, tab, selectedTab, defaultStartRoute)
                     if (action != TabTap.POP_TO_ROOT) navTransitions.markTabTap(navController.currentBackStackEntry?.id)
@@ -441,20 +444,7 @@ fun FlowApp(
                     // Pages run under the bottom chrome and clear it themselves through LocalFlowBottomInsets.
                     contentWindowInsets = WindowInsets.systemBars.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal),
                 ) { paddingValues ->
-                    val layoutDirection = LocalLayoutDirection.current
-                    val contentPadding =
-                        if (
-                            isShortsPlayerRoute
-                        ) {
-                            PaddingValues(
-                                start = paddingValues.calculateStartPadding(layoutDirection),
-                                top = 0.dp,
-                                end = paddingValues.calculateEndPadding(layoutDirection),
-                                bottom = bottomInsets.systemBottom,
-                            )
-                        } else {
-                            paddingValues
-                        }
+                    val contentPadding = paddingValues
                     Box(
                         modifier =
                             Modifier

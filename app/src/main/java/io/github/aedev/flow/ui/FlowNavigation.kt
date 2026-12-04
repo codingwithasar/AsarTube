@@ -169,7 +169,7 @@ fun NavGraphBuilder.flowAppGraph(
             }
         ShortsScreen(
             source = source,
-            bottomNavOverlayPadding = if (isRootTab) LocalFlowBottomInsets.current.barBottom else 0.dp,
+            bottomNavOverlayPadding = if (isRootTab) LocalFlowBottomInsets.current.navigationBottom else LocalFlowBottomInsets.current.systemBottom,
             viewModel = shortsScreenViewModel,
             onBack = {
                 navController.popBackStack()
