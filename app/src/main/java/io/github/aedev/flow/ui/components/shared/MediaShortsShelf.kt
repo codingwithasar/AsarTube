@@ -26,6 +26,7 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.vectorResource
@@ -63,6 +64,21 @@ fun MediaShortsShelf(
 ) {
     val uniqueShorts = remember(shorts) { shorts.distinctByNonBlankKey(Video::id) }
     if (uniqueShorts.isEmpty()) return
+    val shelfContext = LocalContext.current
+    LaunchedEffect(uniqueShorts) {
+        runCatching {
+            val loader = coil3.SingletonImageLoader.get(shelfContext)
+            uniqueShorts.take(6).forEach { s ->
+                val poster =
+                    s.thumbnailUrl.takeIf(io.github.aedev.flow.utils.ThumbnailUrlResolver::isPortraitReelPoster)
+                        ?: io.github.aedev.flow.innertube.pages.reel.reelPosterUrl(s.id)
+                loader.enqueue(coil3.request.ImageRequest.Builder(shelfContext).data(poster).build())
+                if (s.channelThumbnailUrl.isNotBlank()) {
+                    loader.enqueue(coil3.request.ImageRequest.Builder(shelfContext).data(s.channelThumbnailUrl).build())
+                }
+            }
+        }
+    }
     val rowState = rememberLazyListState()
     if (onShortsShown != null) {
         val currentOnShortsShown by rememberUpdatedState(onShortsShown)

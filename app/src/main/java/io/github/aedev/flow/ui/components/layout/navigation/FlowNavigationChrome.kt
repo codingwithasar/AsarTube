@@ -167,7 +167,6 @@ fun FlowNavigationChrome(
                 !usesRail &&
                     barVisible &&
                     !barCovered &&
-                    selectedTab != FlowTab.Shorts &&
                     Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
             val backdropLayer = rememberGraphicsLayer()
             val backdropState = remember(backdropLayer) { NavBarBackdropState(backdropLayer) }

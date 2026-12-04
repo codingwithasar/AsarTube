@@ -59,24 +59,6 @@ internal fun SettingsListScope.homeContent(
             modifier = state.selectedFocusModifier(destination),
         )
     group(key = "home.engine", header = R.string.settings_flow_engine_header) {
-        switch(
-            HomeIndex.deepFlowHistory,
-            checked = state.deepFlow.saveToHistory,
-            onCheckedChange = actions.onSaveHistoryChange,
-            icon = HomeRowIcons.DeepFlowHistory,
-        )
-        switch(
-            HomeIndex.deepFlowScrobble,
-            checked = state.deepFlow.scrobble,
-            onCheckedChange = actions.onScrobbleChange,
-            icon = HomeRowIcons.DeepFlowScrobble,
-        )
-        switch(
-            HomeIndex.deepFlowOnSearch,
-            checked = state.deepFlow.showOnSearch,
-            onCheckedChange = actions.onShowOnSearchChange,
-            icon = HomeRowIcons.DeepFlowOnSearch,
-        )
         page(SettingsDestination.TOPICS)
     }
     group(key = "home.look", header = R.string.settings_group_look) {

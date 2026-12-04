@@ -171,14 +171,20 @@ fun FlowApp(
         kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { DeepFlowManager.initialize(context) }
     }
     LaunchedEffect(Unit) {
+        kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+            PendingSlice.await()
+            LinkedCatchUp.await()
+        }
+    }
+    LaunchedEffect(Unit) {
         val bypass = activity?.intent?.getBooleanExtra(MainActivity.EXTRA_BENCHMARK_BYPASS_ONBOARDING, false) == true
         val onboardingRequired =
             kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
-                PendingSlice.await()
-                LinkedCatchUp.await()
                 when {
                     bypass || preferences.onboardingDone.first() -> false
                     else -> {
+                        PendingSlice.await()
+                        LinkedCatchUp.await()
                         FlowNeuroEngine.initialize(context)
                         FlowNeuroEngine.needsOnboarding().also { preferences.setOnboardingDone(!it) }
                     }

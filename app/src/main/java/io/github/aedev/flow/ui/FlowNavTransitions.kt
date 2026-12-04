@@ -5,13 +5,14 @@ import androidx.compose.animation.AnimatedContentTransitionScope.SlideDirection
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.core.FastOutLinearInEasing
-import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.navigation.NavBackStackEntry
 import io.github.aedev.flow.ui.components.layout.navigation.FlowTab
@@ -60,6 +61,12 @@ internal class FlowNavTransitions(
     private fun NavBackStackEntry.isShortsCard(): Boolean =
         destination.route == SHORTS_ROUTE_PATTERN && flowTab() == null
 
+    private fun AnimatedContentTransitionScope<NavBackStackEntry>.tabDirection(): Int {
+        val fromIdx = initialState.flowTab()?.ordinal ?: 0
+        val toIdx = targetState.flowTab()?.ordinal ?: 0
+        return if (toIdx >= fromIdx) 1 else -1
+    }
+
     private fun AnimatedContentTransitionScope<NavBackStackEntry>.kind(): NavTransitionKind {
         val tapTarget = tabTapTargetId
         if (tapTarget != targetState.id) tabTapTargetId = null
@@ -77,88 +84,96 @@ internal class FlowNavTransitions(
 
     val enter: AnimatedContentTransitionScope<NavBackStackEntry>.() -> EnterTransition = {
         when {
-            // Short card from Home/Search/Channel/Library: clean YouTube-style center scale expand
+            // Short card from Home/Search/Channel/Library: solid YouTube-style center scale expand
             targetState.isShortsCard() ->
                 scaleIn(
                     animationSpec = tween(CARD_OPEN_MS, easing = NavigationMotion.SilkOutEasing),
                     initialScale = CARD_CENTER_MIN_SCALE,
                     transformOrigin = TransformOrigin.Center,
-                ) + fadeIn(tween(130, easing = NavigationMotion.SilkOutEasing))
+                ) + fadeIn(tween(90, easing = NavigationMotion.SilkOutEasing))
 
             else ->
                 when (kind()) {
                     NavTransitionKind.NONE -> EnterTransition.None
-                    // True Material 3 Fade-Through: outgoing clears first -> incoming rises cleanly (zero double-exposure ghosting!)
-                    NavTransitionKind.TAB ->
-                        scaleIn(
-                            animationSpec = tween(TAB_ENTER_MS, delayMillis = TAB_ENTER_DELAY_MS, easing = NavigationMotion.SilkOutEasing),
-                            initialScale = TAB_ENTER_SCALE,
-                            transformOrigin = TransformOrigin.Center,
-                        ) + fadeIn(tween(TAB_FADE_IN_MS, delayMillis = TAB_ENTER_DELAY_MS, easing = NavigationMotion.SilkOutEasing))
+                    NavTransitionKind.TAB -> {
+                        val dir = tabDirection()
+                        slideInHorizontally(
+                            animationSpec = tween(TAB_SLIDE_MS, easing = NavigationMotion.SilkOutEasing),
+                            initialOffsetX = { (it * TAB_ENTER_SHIFT * dir).toInt() },
+                        ) + fadeIn(tween(TAB_FADE_IN_MS, easing = NavigationMotion.SilkOutEasing))
+                    }
                     NavTransitionKind.PAGE ->
-                        slideIntoContainer(SlideDirection.Start, pageSlide()) +
-                            fadeIn(tween(170, easing = NavigationMotion.SilkOutEasing))
+                        slideIntoContainer(SlideDirection.Start, pageSlide())
                 }
         }
     }
 
     val exit: AnimatedContentTransitionScope<NavBackStackEntry>.() -> ExitTransition = {
         when {
-            // Keep Home static underneath while Short card scales over it (zero heavy grid scaling -> locked 60/120fps)
+            // Underlying screen stays solid & static while Short card scales on top (zero ghosting, locked 60/120fps)
             targetState.isShortsCard() ->
-                fadeOut(tween(50, delayMillis = CARD_OPEN_MS - 45, easing = LinearEasing))
+                fadeOut(tween(40, delayMillis = CARD_OPEN_MS - 35, easing = LinearEasing))
 
             else ->
                 when (kind()) {
                     NavTransitionKind.NONE -> ExitTransition.None
-                    NavTransitionKind.TAB ->
-                        fadeOut(tween(TAB_EXIT_MS, easing = FastOutLinearInEasing))
+                    NavTransitionKind.TAB -> {
+                        val dir = tabDirection()
+                        slideOutHorizontally(
+                            animationSpec = tween(TAB_EXIT_SLIDE_MS, easing = NavigationMotion.SilkInOutEasing),
+                            targetOffsetX = { (-it * TAB_EXIT_SHIFT * dir).toInt() },
+                        ) + fadeOut(tween(TAB_FADE_OUT_MS, easing = FastOutLinearInEasing))
+                    }
                     NavTransitionKind.PAGE ->
-                        slideOutOfContainer(SlideDirection.Start, pageSlide()) { it / UNDERNEATH_SHARE } +
-                            fadeOut(tween(190, delayMillis = 40, easing = FastOutSlowInEasing))
+                        slideOutOfContainer(SlideDirection.Start, pageSlide()) { it / UNDERNEATH_SHARE }
                 }
         }
     }
 
     val popEnter: AnimatedContentTransitionScope<NavBackStackEntry>.() -> EnterTransition = {
         when {
-            // Home sits solid underneath while Short card cleanly shrinks to center on top
+            // Returning screen stays solid underneath while Short card cleanly shrinks to center
             initialState.isShortsCard() -> EnterTransition.None
 
             else ->
                 when (kind()) {
                     NavTransitionKind.NONE -> EnterTransition.None
-                    NavTransitionKind.TAB ->
-                        scaleIn(
-                            animationSpec = tween(TAB_ENTER_MS, delayMillis = TAB_ENTER_DELAY_MS, easing = NavigationMotion.SilkOutEasing),
-                            initialScale = TAB_ENTER_SCALE,
-                            transformOrigin = TransformOrigin.Center,
-                        ) + fadeIn(tween(TAB_FADE_IN_MS, delayMillis = TAB_ENTER_DELAY_MS, easing = NavigationMotion.SilkOutEasing))
+                    NavTransitionKind.TAB -> {
+                        val dir = tabDirection()
+                        slideInHorizontally(
+                            animationSpec = tween(TAB_SLIDE_MS, easing = NavigationMotion.SilkOutEasing),
+                            initialOffsetX = { (it * TAB_ENTER_SHIFT * dir).toInt() },
+                        ) + fadeIn(tween(TAB_FADE_IN_MS, easing = NavigationMotion.SilkOutEasing))
+                    }
                     NavTransitionKind.PAGE ->
-                        slideIntoContainer(SlideDirection.End, pageSlide()) { it / UNDERNEATH_SHARE } +
-                            fadeIn(tween(180, easing = NavigationMotion.SilkOutEasing))
+                        slideIntoContainer(SlideDirection.End, pageSlide()) { it / UNDERNEATH_SHARE }
                 }
         }
     }
 
     val popExit: AnimatedContentTransitionScope<NavBackStackEntry>.() -> ExitTransition = {
         when {
-            // Short card back: clean YouTube-style shrink into center & vanish
+            // Short card back: stays opaque while shrinking to center, fades only in final 75ms -> zero ghosting!
             initialState.isShortsCard() ->
                 scaleOut(
                     animationSpec = tween(CARD_CLOSE_MS, easing = NavigationMotion.SilkInOutEasing),
                     targetScale = CARD_CENTER_MIN_SCALE,
                     transformOrigin = TransformOrigin.Center,
-                ) + fadeOut(tween(130, delayMillis = 55, easing = FastOutLinearInEasing))
+                ) + fadeOut(tween(75, delayMillis = CARD_CLOSE_MS - 75, easing = FastOutLinearInEasing))
 
             else ->
                 when (kind()) {
                     NavTransitionKind.NONE -> ExitTransition.None
-                    NavTransitionKind.TAB ->
-                        fadeOut(tween(TAB_EXIT_MS, easing = FastOutLinearInEasing))
+                    NavTransitionKind.TAB -> {
+                        val dir = tabDirection()
+                        slideOutHorizontally(
+                            animationSpec = tween(TAB_EXIT_SLIDE_MS, easing = NavigationMotion.SilkInOutEasing),
+                            targetOffsetX = { (-it * TAB_EXIT_SHIFT * dir).toInt() },
+                        ) + fadeOut(tween(TAB_FADE_OUT_MS, easing = FastOutLinearInEasing))
+                    }
+                    // Settings / Channel / Detail back: clean solid slide-out off right edge (zero hard cut)
                     NavTransitionKind.PAGE ->
-                        slideOutOfContainer(SlideDirection.End, pageSlide()) +
-                            fadeOut(tween(165, delayMillis = 45, easing = FastOutSlowInEasing))
+                        slideOutOfContainer(SlideDirection.End, pageSlide())
                 }
         }
     }
@@ -173,8 +188,7 @@ internal class FlowNavTransitions(
                     NavTransitionKind.TAB ->
                         fadeIn(tween(PREDICTIVE_BACK_DURATION_MS, easing = LinearEasing))
                     NavTransitionKind.PAGE ->
-                        slideIntoContainer(SlideDirection.End, predictiveBackSpec()) { it / UNDERNEATH_SHARE } +
-                            fadeIn(tween(PREDICTIVE_BACK_DURATION_MS, easing = LinearEasing))
+                        slideIntoContainer(SlideDirection.End, predictiveBackSpec()) { it / UNDERNEATH_SHARE }
                 }
         }
     }
@@ -194,8 +208,7 @@ internal class FlowNavTransitions(
                     NavTransitionKind.TAB ->
                         fadeOut(tween(PREDICTIVE_BACK_DURATION_MS, easing = LinearEasing))
                     NavTransitionKind.PAGE ->
-                        slideOutOfContainer(SlideDirection.End, predictiveBackSpec()) +
-                            fadeOut(tween(PREDICTIVE_BACK_DURATION_MS, easing = LinearEasing))
+                        slideOutOfContainer(SlideDirection.End, predictiveBackSpec())
                 }
         }
     }
@@ -203,13 +216,14 @@ internal class FlowNavTransitions(
     private fun <T> predictiveBackSpec() = tween<T>(PREDICTIVE_BACK_DURATION_MS, easing = LinearEasing)
 }
 
-private const val TAB_EXIT_MS = 75
-private const val TAB_ENTER_DELAY_MS = 65
-private const val TAB_FADE_IN_MS = 180
-private const val TAB_ENTER_MS = 215
-private const val TAB_ENTER_SCALE = 0.972f
-private const val CARD_OPEN_MS = 225
-private const val CARD_CLOSE_MS = 195
-private const val CARD_CENTER_MIN_SCALE = 0.84f
+private const val TAB_SLIDE_MS = 290
+private const val TAB_EXIT_SLIDE_MS = 220
+private const val TAB_FADE_IN_MS = 210
+private const val TAB_FADE_OUT_MS = 110
+private const val TAB_ENTER_SHIFT = 0.14f
+private const val TAB_EXIT_SHIFT = 0.08f
+private const val CARD_OPEN_MS = 260
+private const val CARD_CLOSE_MS = 230
+private const val CARD_CENTER_MIN_SCALE = 0.82f
 private const val PREDICTIVE_BACK_DURATION_MS = 300
-private const val UNDERNEATH_SHARE = 5
+private const val UNDERNEATH_SHARE = 4

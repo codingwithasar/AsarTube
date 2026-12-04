@@ -24,7 +24,13 @@ data class YouTubeThumbnail(
         crop: Boolean,
     ): List<String> {
         val tier = ThumbnailTierPolicy.pick(widthPx, heightPx, ceiling, portrait) ?: return emptyList()
-        val names = if (frames) ThumbnailTierPolicy.frameNames(tier) else ThumbnailTierPolicy.thumbnailNames(tier)
+        val rawNames = if (frames) ThumbnailTierPolicy.frameNames(tier) else ThumbnailTierPolicy.thumbnailNames(tier)
+        val names =
+            if (!frames && rawNames.firstOrNull() == "maxresdefault" && "hq720" in rawNames) {
+                listOf("hq720") + rawNames.filterNot { it == "hq720" || it == "maxresdefault" }
+            } else {
+                rawNames
+            }
         return names.flatMap { name ->
             listOf("https://i.ytimg.com/vi/$videoId/$name.jpg")
         }

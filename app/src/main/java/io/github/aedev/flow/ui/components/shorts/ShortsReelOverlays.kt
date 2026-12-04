@@ -30,6 +30,8 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.stringResource
@@ -56,7 +58,7 @@ private const val ICON_SWAP_SCALE = 0.7f
 
 internal object ShortsOverlayDefaults {
     /** Text resting on video keeps a soft shadow so a bright frame cannot swallow it. */
-    val TextShadow = Shadow(color = PlayerScrim, blurRadius = 4f)
+    val TextShadow = Shadow(color = Color.Black.copy(alpha = 0.85f), offset = Offset(0f, 1.5f), blurRadius = 6f)
     val ControlsBottomOffset = 44.dp
     val SeekBarTouchHeight = 28.dp
     val SpeedBoostTopPadding = 80.dp

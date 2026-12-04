@@ -90,7 +90,7 @@ internal fun FlowNavigationBar(
     val backdrop = LocalNavBarBackdrop.current
     val isShortsActive = selectedTab == FlowTab.Shorts
     val isDarkSurface = MaterialTheme.colorScheme.surface.luminance() < 0.5f
-    val hasLiveBlur = backdrop != null && !isShortsActive && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
+    val hasLiveBlur = backdrop != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
 
     val blurRadiusPx = with(density) { 18.dp.toPx() }
     val iosGlassEffect =
@@ -107,7 +107,7 @@ internal fun FlowNavigationBar(
             when {
                 isShortsActive ->
                     Brush.verticalGradient(
-                        listOf(Color(0x941C1F28), Color(0xB80F1117)),
+                        listOf(Color(0x5C1B1E28), Color(0x780F1118)),
                     )
 
                 isDarkSurface && hasLiveBlur ->

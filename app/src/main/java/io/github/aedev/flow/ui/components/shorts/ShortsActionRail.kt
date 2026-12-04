@@ -128,6 +128,7 @@ private fun ShortsRailAction(
             contentDescription = contentDescription,
             buttonSize = RailButtonSize,
             iconSize = RailIconSize,
+            containerColor = Color.Black.copy(alpha = 0.44f),
             contentColor = contentColor,
             haptic = haptic,
         )

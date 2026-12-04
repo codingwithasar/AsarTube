@@ -189,18 +189,56 @@ class ShortsViewModel
 
                         val items = controller.items.value
                         val at = controller.currentIndex.value
-                        val initialShorts = listOfNotNull(items.getOrNull(at), items.getOrNull(at + 1))
-                        val initialIds = initialShorts.map { it.id }
+                        val initialShorts = listOfNotNull(items.getOrNull(at), items.getOrNull(at + 1), items.getOrNull(at + 2))
+                        val initialIds = initialShorts.take(2).map { it.id }
                         runCatching {
                             val loader = coil3.SingletonImageLoader.get(context)
                             initialShorts.forEach { s ->
                                 val posterUrl =
                                     s.thumbnailUrl.takeIf(io.github.aedev.flow.utils.ThumbnailUrlResolver::isPortraitReelPoster)
-                                        ?: "https://i.ytimg.com/vi/${s.id}/oar2.jpg"
+                                        ?: io.github.aedev.flow.innertube.pages.reel.reelPosterUrl(s.id)
                                 loader.enqueue(coil3.request.ImageRequest.Builder(context).data(posterUrl).build())
+                                if (s.channelThumbnailUrl.isNotBlank()) {
+                                    loader.enqueue(coil3.request.ImageRequest.Builder(context).data(s.channelThumbnailUrl).build())
+                                }
                             }
                         }
                         prefetchPlaybackStreams(initialIds)
+                        if (source == ShortsQueueSource.Feed) {
+                            val firstShort = items.getOrNull(at)
+                            if (firstShort != null) {
+                                viewModelScope.launch(PerformanceDispatcher.networkIO) {
+                                    runCatching {
+                                        val isWifi = isOnWifi(context)
+                                        val wifiQ = playerPreferences.shortsQualityWifi.first()
+                                        val cellQ = playerPreferences.shortsQualityCellular.first()
+                                        val targetH = shortsTargetHeight(isWifi, wifiQ, cellQ)
+                                        val lang = playerPreferences.preferredAudioLanguage.first()
+                                        val resolvedStreams = getPlaybackStreams(firstShort.id, targetH, lang)
+                                        if (resolvedStreams != null) {
+                                            kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Main) {
+                                                val pool = io.github.aedev.flow.player.shorts.ShortsPlayerPool.getInstance()
+                                                pool.initialize(context)
+                                                if (pool.ownedPlayer(at, firstShort.id) == null) {
+                                                    pool.prepare(
+                                                        index = at,
+                                                        videoId = firstShort.id,
+                                                        videoUrl = resolvedStreams.videoUrl,
+                                                        audioUrl = resolvedStreams.audioUrl,
+                                                        shouldPlay = false,
+                                                        videoDashManifest = resolvedStreams.videoDashManifest,
+                                                        audioDashManifest = resolvedStreams.audioDashManifest,
+                                                        loudnessGainDb = resolvedStreams.loudnessGainDb,
+                                                        videoAdaptiveManifest = resolvedStreams.videoAdaptiveManifest,
+                                                        captions = resolvedStreams.captions,
+                                                    )
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
                         initialIds.forEach { loadShortDetails(it) }
                         onScreenVisible()
                     } catch (e: CancellationException) {

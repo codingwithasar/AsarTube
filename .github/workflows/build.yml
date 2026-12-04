@@ -67,7 +67,7 @@ jobs:
       - name: Create Draft GitHub Release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v3.0.8.0
-          name: Fusion v3.0.8.0
+          tag_name: v3.0.8.1
+          name: Fusion v3.0.8.1
           draft: true
           files: dist/Fusion-signed-arm64.apk

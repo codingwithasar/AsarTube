@@ -82,12 +82,21 @@ internal class HomeFeedLoader(
             if (cached.isEmpty()) return@launch
             // Cards the viewer already had on screen are old news; only the rest come back (#1447), unless offline.
             val feedHistory = runCatching { FlowNeuroEngine.getBrainSnapshot().feedHistory }.getOrDefault(emptyMap())
-            val launchCards =
+            val unwatchedCached = cached.filterWatched(session.watchedVideoIds.value)
+            val freshLaunchCards =
                 cachedCardsAtLaunch(
-                    cached = cached.filterWatched(session.watchedVideoIds.value),
+                    cached = unwatchedCached,
                     isOnline = NetworkState.isOnline(appContext),
                 ) { (feedHistory[it]?.showCount ?: 0) > 0 }
+            val launchCards = freshLaunchCards.ifEmpty { unwatchedCached.ifEmpty { cached } }
             if (launchCards.isEmpty()) return@launch
+            runCatching {
+                val loader = coil3.SingletonImageLoader.get(appContext)
+                launchCards.take(8).forEach { v ->
+                    val thumb = "https://i.ytimg.com/vi/${v.id}/hq720.jpg"
+                    loader.enqueue(coil3.request.ImageRequest.Builder(appContext).data(thumb).build())
+                }
+            }
 
             // Shown before any network call: the collaboration avatars fill in after (#1301).
             var shownIds = emptyList<String>()
