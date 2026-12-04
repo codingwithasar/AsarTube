@@ -60,8 +60,8 @@ internal fun rememberFlowBottomChrome(
             targetValue = if (barPresent) 1f else 0f,
             animationSpec =
                 androidx.compose.animation.core.tween(
-                    durationMillis = if (barPresent) 190 else 160,
-                    easing = androidx.compose.animation.core.FastOutSlowInEasing,
+                    durationMillis = if (barPresent) 280 else 240,
+                    easing = io.github.aedev.flow.ui.theme.NavigationMotion.SilkOutEasing,
                 ),
         )
     }

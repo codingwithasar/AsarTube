@@ -47,7 +47,7 @@ fun Modifier.pressScale(
     val scale =
         animateFloatAsState(
             targetValue = if (isPressed) pressedScale else 1f,
-            animationSpec = MaterialTheme.motionScheme.fastSpatialSpec(),
+            animationSpec = spring(dampingRatio = 0.88f, stiffness = 520f),
             label = "pressScale",
         )
     return this.graphicsLayer {

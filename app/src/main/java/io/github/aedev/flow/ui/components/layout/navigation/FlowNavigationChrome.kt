@@ -190,7 +190,7 @@ fun FlowNavigationChrome(
                 content()
             }
             if (!usesRail) {
-                CompositionLocalProvider(LocalNavBarBackdrop provides if (useLiveBlur) backdropState else null) {
+                CompositionLocalProvider(LocalNavBarBackdrop provides if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) backdropState else null) {
                     NavigationBarSlot(
                         tabs = tabs,
                         selectedTab = selectedTab,
@@ -229,12 +229,12 @@ private fun BoxScope.NavigationBarSlot(
         modifier = Modifier.align(Alignment.BottomCenter),
         enter =
             slideInVertically(
-                androidx.compose.animation.core.tween(190, easing = androidx.compose.animation.core.FastOutSlowInEasing),
-            ) { it } + fadeIn(androidx.compose.animation.core.tween(140)),
+                androidx.compose.animation.core.tween(280, easing = io.github.aedev.flow.ui.theme.NavigationMotion.SilkOutEasing),
+            ) { it } + fadeIn(androidx.compose.animation.core.tween(210, easing = io.github.aedev.flow.ui.theme.NavigationMotion.SilkOutEasing)),
         exit =
             slideOutVertically(
-                androidx.compose.animation.core.tween(160, easing = androidx.compose.animation.core.FastOutSlowInEasing),
-            ) { it } + fadeOut(androidx.compose.animation.core.tween(120)),
+                androidx.compose.animation.core.tween(240, easing = io.github.aedev.flow.ui.theme.NavigationMotion.SilkInOutEasing),
+            ) { it } + fadeOut(androidx.compose.animation.core.tween(180)),
     ) {
         // While a video player is up the bar stays under it and rides its expand fraction down
         // off screen, measured from where the bar rests so the scroll-away offset is not counted.

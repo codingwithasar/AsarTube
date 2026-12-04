@@ -147,9 +147,9 @@ val context = LocalContext.current
     var transitionSettled by remember { mutableStateOf(false) }
     var preloadNeighbor by remember { mutableStateOf(false) }
     LaunchedEffect(Unit) {
-        kotlinx.coroutines.delay(90)
+        kotlinx.coroutines.delay(260)
         transitionSettled = true
-        kotlinx.coroutines.delay(230)
+        kotlinx.coroutines.delay(220)
         preloadNeighbor = true
     }
 

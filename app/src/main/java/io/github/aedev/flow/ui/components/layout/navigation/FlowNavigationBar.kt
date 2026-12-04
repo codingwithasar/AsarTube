@@ -70,7 +70,7 @@ internal const val MAX_BAR_TABS = 5
 @RequiresApi(Build.VERSION_CODES.S)
 private fun createIosGlassRenderEffect(radiusPx: Float): RenderEffect {
     val blur = AndroidRenderEffect.createBlurEffect(radiusPx, radiusPx, Shader.TileMode.CLAMP)
-    val vibrancyMatrix = ColorMatrix().apply { setSaturation(1.65f) }
+    val vibrancyMatrix = ColorMatrix().apply { setSaturation(1.45f) }
     val vibrancy = AndroidRenderEffect.createColorFilterEffect(ColorMatrixColorFilter(vibrancyMatrix))
     return AndroidRenderEffect.createChainEffect(blur, vibrancy).asComposeRenderEffect()
 }
@@ -92,7 +92,7 @@ internal fun FlowNavigationBar(
     val isDarkSurface = MaterialTheme.colorScheme.surface.luminance() < 0.5f
     val hasLiveBlur = backdrop != null && !isShortsActive && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
 
-    val blurRadiusPx = with(density) { 28.dp.toPx() }
+    val blurRadiusPx = with(density) { 18.dp.toPx() }
     val iosGlassEffect =
         remember(blurRadiusPx, hasLiveBlur) {
             if (hasLiveBlur && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
