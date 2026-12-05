@@ -203,7 +203,7 @@ class HomeViewModel
                 _uiState.update {
                     it.copy(
                         videos = HomeFeedCache.videos,
-                        shorts = emptyList(),
+                        shorts = HomeFeedCache.shorts,
                         isLoading = false,
                         isFlowFeed = true,
                         lastRefreshTime = HomeFeedCache.timestamp,
@@ -256,8 +256,8 @@ class HomeViewModel
                         }
                         state.copy(
                             videos = videos,
-                            shorts = emptyList(),
-                            continueWatchingVideos = continueWatching.filterNot { it.isShort },
+                            shorts = shorts,
+                            continueWatchingVideos = continueWatching,
                         )
                     }
                 }

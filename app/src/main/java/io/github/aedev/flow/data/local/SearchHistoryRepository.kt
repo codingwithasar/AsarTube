@@ -91,6 +91,7 @@ class SearchHistoryRepository
             scope: SearchHistoryScope = SearchHistoryScope.VIDEO,
             filters: SearchFilter? = null,
         ) {
+            if (io.github.aedev.flow.player.DeepFlowManager.isActive) return
             if (!isSearchHistoryEnabled()) return
             if (query.isBlank()) return
 

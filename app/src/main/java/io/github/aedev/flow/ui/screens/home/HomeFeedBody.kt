@@ -173,7 +173,7 @@ internal fun HomeFeedBody(
     onNavigateToHistory: () -> Unit,
     onOpenShortsFeed: () -> Unit,
     onOpenDownloads: (() -> Unit)? = null,
-    showShorts: Boolean = false,
+    showShorts: Boolean = true,
     topPadding: Dp = 0.dp,
     headerOffsetPx: () -> Float = { 0f },
 ) {

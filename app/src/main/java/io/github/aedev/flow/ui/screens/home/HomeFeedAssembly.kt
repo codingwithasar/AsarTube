@@ -16,16 +16,16 @@ internal const val CHANNEL_GAP = 10
 internal const val FIRST_PAGE_MIN_SIZE = 30
 
 // Fresh subs pinned to the very top; the rest interleave via the SUBS lane.
-private const val FRESH_SUBS_PIN_TOP = 2
+private const val FRESH_SUBS_PIN_TOP = 4
 
 // Seen fresh uploads follow this many ranked subs: on the first page, but not the first card again.
 private const val SHOWN_FRESH_AFTER_SUBS = 3
 
-private const val BEST_SUBS_LIMIT = 15
-private const val BEST_DISCOVERY_LIMIT = 15
+private const val BEST_SUBS_LIMIT = 24
+private const val BEST_DISCOVERY_LIMIT = 8
 private const val BEST_MEMORY_LIMIT = 6
 private const val BEST_NEIGHBOUR_LIMIT = 4
-private const val BEST_RELATED_LIMIT = 12
+private const val BEST_RELATED_LIMIT = 18
 
 internal fun List<Video>.enrichAvatars(subAvatarMap: Map<String, String>): List<Video> =
     if (subAvatarMap.isEmpty()) {
@@ -248,7 +248,23 @@ internal fun assembleHomeFeed(
     }
 
     val remaining = (targetSize - finalMix.size).coerceAtLeast(0)
-    val quotas = homeFeedQuotas(remaining, subCount, totalInteractions, hasNeighbours = lanes.bestNeighbours.isNotEmpty())
+    val baseQuotas = homeFeedQuotas(remaining, subCount, totalInteractions, hasNeighbours = lanes.bestNeighbours.isNotEmpty())
+    val quotas =
+        if (subCount > 0) {
+            val subsShare = (remaining * 0.55).toInt()
+            val relatedShare = (remaining * 0.30).toInt()
+            val discoveryShare = (remaining * 0.10).toInt()
+            val memoryShare = (remaining - subsShare - relatedShare - discoveryShare).coerceAtLeast(0)
+            mapOf(
+                FeedSource.SUBS to subsShare,
+                FeedSource.RELATED to relatedShare,
+                FeedSource.DISCOVERY to discoveryShare,
+                FeedSource.CHANNEL_MEMORY to memoryShare,
+                FeedSource.NEIGHBOURS to 0,
+            )
+        } else {
+            baseQuotas
+        }
     val sourceMix =
         blendFeedSources(
             lanes =

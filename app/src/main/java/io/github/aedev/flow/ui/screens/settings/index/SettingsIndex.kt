@@ -33,7 +33,6 @@ internal object SettingsIndex {
             LocalMediaIndex.all +
             ChannelAutoDownloadIndex.all +
             NotificationsIndex.all +
-            NetworkIndex.all +
             HistoryIndex.all +
             WellbeingIndex.all +
             SecurityIndex.all +

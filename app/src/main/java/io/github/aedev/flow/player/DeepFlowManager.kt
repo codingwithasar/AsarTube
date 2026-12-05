@@ -34,6 +34,10 @@ object DeepFlowManager {
 
     val messages: SharedFlow<String> = _messages.asSharedFlow()
 
+    @Volatile
+    var isActive: Boolean = false
+        private set
+
     private var observerJob: Job? = null
     private var observedContext: Context? = null
     private var lastKnownActive: Boolean? = null
@@ -61,6 +65,7 @@ object DeepFlowManager {
                     _messages.emit(appContext.deepFlowMessage(snapshot.active, pendingDisableReason))
                     pendingDisableReason = null
                 }
+                isActive = snapshot.active
                 lastKnownActive = snapshot.active
 
                 if (!snapshot.active || snapshot.activatedAt == 0L || snapshot.expireHours == DEEP_FLOW_NEVER_EXPIRES_HOURS) {
@@ -95,6 +100,7 @@ object DeepFlowManager {
         if (currentEnabled == enabled) return enabled
 
         pendingDisableReason = if (enabled) null else DisableReason.Manual
+        isActive = enabled
         preferences.setDeepFlowActive(enabled)
         return enabled
     }

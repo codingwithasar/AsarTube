@@ -147,6 +147,18 @@ internal fun FlowRoot(
                                     .semantics { testTagsAsResourceId = true },
                         ) {
                             // PiP shows only what is already playing, so the lock waits for the full app.
+                            val hostCtx = androidx.compose.ui.platform.LocalContext.current
+                            var isInstallVerified by remember { mutableStateOf(FusionVerificationStore.isVerified(hostCtx)) }
+                            if (!isInstallVerified) {
+                                SideEffect { splashController.contentReady = true }
+                                FusionVerificationGate(
+                                    onVerified = {
+                                        FusionVerificationStore.markVerified(hostCtx)
+                                        isInstallVerified = true
+                                    },
+                                )
+                                return@Box
+                            }
                             val showLock = locked && !isInPip
                             Box(Modifier.fillMaxSize().hiddenBehindLock(showLock)) {
                                 if (appUiRoot == AppUiRoot.MOBILE) PreAndroid9FocusHolder()

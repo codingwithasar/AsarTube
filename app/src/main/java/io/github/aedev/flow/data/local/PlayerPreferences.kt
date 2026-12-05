@@ -74,7 +74,7 @@ const val DEFAULT_BACKGROUND_PLAY_ENABLED = true
 /** On until turned off: a swipe from recents has kept playback going since #1321. */
 const val DEFAULT_KEEP_PLAYING_AFTER_SWIPE = true
 
-val DEFAULT_NAV_TAB_ORDER = listOf(0, 1, 3, 7, 4, 2, 5, 6, 8)
+val DEFAULT_NAV_TAB_ORDER = listOf(0, 3, 7, 4, 1, 2, 5, 6, 8)
 
 private const val MAX_UNPLAYABLE_VIDEO_IDS = 1_000
 
@@ -1728,7 +1728,7 @@ class PlayerPreferences(
     val shortsNavigationEnabled: Flow<Boolean> =
         context.playerPreferencesDataStore.data
             .map { preferences ->
-                preferences[Keys.SHORTS_NAVIGATION_ENABLED] ?: true
+                preferences[Keys.SHORTS_NAVIGATION_ENABLED] ?: false
             }
 
     val effectiveShortsNavigationEnabled: Flow<Boolean> =

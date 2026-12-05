@@ -120,6 +120,7 @@ class ViewHistory private constructor(
         // history, the engine's signals and sync under an id that names no YouTube video.
         isLocal: Boolean = LocalMediaIds.isLocal(videoId),
     ) {
+        if (io.github.aedev.flow.player.DeepFlowManager.isActive) return
         if (PlayerPreferences(context).isWatchHistorySavingBlocked()) return
 
         val thumbnail = if (isLocal) thumbnailUrl else ThumbnailUrlResolver.normalizeVideoThumbnail(videoId, thumbnailUrl)
@@ -149,6 +150,7 @@ class ViewHistory private constructor(
         videoId: String,
         durationMs: Long,
     ) {
+        if (io.github.aedev.flow.player.DeepFlowManager.isActive) return
         if (durationMs <= 0L) return
         if (PlayerPreferences(context).isWatchHistorySavingBlocked()) return
         dao.markCompleted(videoId, durationMs)
@@ -195,6 +197,7 @@ class ViewHistory private constructor(
         thumbnailUrl: String,
         channelName: String,
     ) {
+        if (io.github.aedev.flow.player.DeepFlowManager.isActive) return
         if (PlayerPreferences(context).isWatchHistorySavingBlocked()) return
         if (dao.updateProgress(videoId, position, duration) > 0) {
             announce(videoId)
@@ -217,6 +220,7 @@ class ViewHistory private constructor(
         duration: Long = 0L,
         isShort: Boolean = false,
     ) {
+        if (io.github.aedev.flow.player.DeepFlowManager.isActive) return
         if (PlayerPreferences(context).isWatchHistorySavingBlocked()) return
 
         val thumbnail = ThumbnailUrlResolver.normalizeVideoThumbnail(videoId, thumbnailUrl)

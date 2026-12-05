@@ -81,7 +81,6 @@ internal fun SettingsListScope.homeContent(
     }
     group(key = "home.system", header = R.string.settings_group_system) {
         page(SettingsDestination.NOTIFICATIONS)
-        page(SettingsDestination.NETWORK)
         page(SettingsDestination.WELLBEING)
         page(SettingsDestination.SECURITY)
     }

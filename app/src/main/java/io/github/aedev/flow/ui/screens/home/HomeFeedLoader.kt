@@ -248,7 +248,15 @@ internal class HomeFeedLoader(
                             .filterNot(exclusions::hidesFromRecommendations)
                     val freshShorts = baseShorts.filterRecentHomeSuggestion(now)
                     val feedShorts = if (freshShorts.size >= 4) freshShorts else baseShorts
-                    val rankedShorts: List<Video>? = emptyList()
+                    var rankedShorts: List<Video>? = null
+                    if (feedShorts.isNotEmpty() && playerPreferences.effectiveHomeShortsShelfEnabled.first()) {
+                        val ranked =
+                            FlowNeuroEngine
+                                .rank(feedShorts, userSubs)
+                                .recentlyShownLast { NeuroScoring.isRecentlySeen(brain.feedHistory[it], now) }
+                        rankedShorts = ranked
+                        if (session.cachedOnScreenIds == null) uiState.update { state -> if (state.videos.isEmpty() || state.shorts.isNotEmpty() || state.isRefreshing) state.copy(shorts = ranked.filter(io.github.aedev.flow.data.local.AdultContentFilter::isAllowed)) else state }
+                    }
 
                     val watched = session.watchedVideoIds.value
                     // Cached uploads only: the network refresh runs after first paint.
