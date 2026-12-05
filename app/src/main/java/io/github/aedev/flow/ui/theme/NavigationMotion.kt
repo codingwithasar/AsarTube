@@ -12,8 +12,8 @@ import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.unit.IntOffset
 
 object NavigationMotion {
-    val SilkOutEasing = CubicBezierEasing(0.22f, 1.0f, 0.36f, 1.0f)
-    val SilkInOutEasing = CubicBezierEasing(0.32f, 0.0f, 0.20f, 1.0f)
+    val SilkOutEasing = CubicBezierEasing(0.18f, 0.82f, 0.22f, 1.0f)
+    val SilkInOutEasing = CubicBezierEasing(0.32f, 0.0f, 0.18f, 1.0f)
 
     val PageSlide: FiniteAnimationSpec<IntOffset> =
         tween(durationMillis = PAGE_SLIDE_MS, easing = SilkOutEasing)

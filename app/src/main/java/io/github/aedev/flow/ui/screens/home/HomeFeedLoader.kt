@@ -233,12 +233,13 @@ internal class HomeFeedLoader(
                         } else {
                             runCatching { subscriptionFeedRepository.observeFeed().first() }.getOrDefault(emptyList())
                         }
-                    val feedShorts =
+                    val baseShorts =
                         (storedFeed.storedSubscriptionReels(now) + rawDiscovery.extractShorts())
                             .distinctBy { it.id }
                             .filterWatched(session.watchedShortIds.value)
-                            .filterRecentHomeSuggestion(now)
                             .filterNot(exclusions::hidesFromRecommendations)
+                    val freshShorts = baseShorts.filterRecentHomeSuggestion(now)
+                    val feedShorts = if (freshShorts.size >= 4) freshShorts else baseShorts
                     var rankedShorts: List<Video>? = null
                     if (feedShorts.isNotEmpty() && playerPreferences.effectiveHomeShortsShelfEnabled.first()) {
                         // A refresh replaces the shelf; appending kept the same reels at its front.

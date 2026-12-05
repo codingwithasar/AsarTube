@@ -153,7 +153,7 @@ val context = LocalContext.current
     var preloadNeighbor by remember { mutableStateOf(false) }
     LaunchedEffect(source) {
         if (source != ShortsQueueSource.Feed) {
-            kotlinx.coroutines.delay(260)
+            kotlinx.coroutines.delay(290)
             cardTransitionSettled = true
         }
     }
@@ -270,6 +270,13 @@ val context = LocalContext.current
                     key = { uiState.shorts[it].id },
                 ) { page ->
                     val short = uiState.shorts[page]
+                    val pageOverlayAlpha =
+                        remember(pagerState, page) {
+                            {
+                                val offset = (pagerState.currentPage - page) + pagerState.currentPageOffsetFraction
+                                if (offset > 0f) (1f - offset * 2.3f).coerceIn(0f, 1f) else 1f
+                            }
+                        }
                     ShortsReelPage(
                         short = short,
                         isActive = page == playPage,
@@ -281,6 +288,7 @@ val context = LocalContext.current
                         sheetInsets = sheetInsets,
                         screenSheetOpen = screenSheetOpen,
                         bottomNavOverlayPadding = bottomNavOverlayPadding,
+                        overlayAlpha = pageOverlayAlpha,
                         actions =
                             remember(short.id, short.channelId, short.title, page) {
                                 ShortsReelActions(
@@ -416,11 +424,11 @@ val context = LocalContext.current
                 Modifier
                     .align(Alignment.TopCenter)
                     .fillMaxWidth()
-                    .height(72.dp)
+                    .height(84.dp)
                     .background(
                         Brush.verticalGradient(
-                            0.0f to Color.Black.copy(alpha = 0.40f),
-                            0.55f to Color.Black.copy(alpha = 0.14f),
+                            0.0f to Color.Black.copy(alpha = 0.76f),
+                            0.42f to Color.Black.copy(alpha = 0.36f),
                             1.0f to Color.Transparent,
                         ),
                     ),

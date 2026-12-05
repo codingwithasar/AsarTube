@@ -100,6 +100,7 @@ internal fun ShortsReelPage(
     actions: ShortsReelActions,
     modifier: Modifier = Modifier,
     bottomNavOverlayPadding: Dp = 0.dp,
+    overlayAlpha: () -> Float = { 1f },
 ) {
     val context = LocalContext.current
     val style = settings.style
@@ -364,7 +365,7 @@ internal fun ShortsReelPage(
                         .align(Alignment.BottomCenter)
                         .fillMaxWidth()
                         .height(270.dp)
-                        .graphicsLayer { alpha = chromeAlpha.value }
+                        .graphicsLayer { alpha = chromeAlpha.value * overlayAlpha() }
                         .background(bottomScrimBrush),
             )
         }
@@ -384,7 +385,7 @@ internal fun ShortsReelPage(
                 modifier =
                     Modifier
                         .fillMaxWidth()
-                        .graphicsLayer { alpha = chromeAlpha.value }
+                        .graphicsLayer { alpha = chromeAlpha.value * overlayAlpha() }
                         .padding(bottom = controlsBottomPadding, start = ChromeStartPadding, end = ChromeEndPadding),
                 verticalAlignment = Alignment.Bottom,
             ) {
@@ -467,7 +468,7 @@ internal fun ShortsReelPage(
                     Modifier
                         .fillMaxWidth()
                         .align(Alignment.BottomCenter)
-                        .graphicsLayer { alpha = chromeAlpha.value }
+                        .graphicsLayer { alpha = chromeAlpha.value * overlayAlpha() }
                         .padding(bottom = seekBarBottomPadding)
                         .height(ShortsOverlayDefaults.SeekBarTouchHeight)
                         .zIndex(1f),

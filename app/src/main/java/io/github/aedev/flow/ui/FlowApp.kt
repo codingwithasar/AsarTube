@@ -470,7 +470,7 @@ fun FlowApp(
                             }
                             val allowShortsPrewarm = remember { mutableStateOf(false) }
                             LaunchedEffect(Unit) {
-                                kotlinx.coroutines.delay(250)
+                                kotlinx.coroutines.delay(100)
                                 allowShortsPrewarm.value = true
                             }
                             if (allowShortsPrewarm.value) {

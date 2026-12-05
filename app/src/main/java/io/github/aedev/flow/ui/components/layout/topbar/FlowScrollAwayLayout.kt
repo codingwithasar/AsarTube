@@ -126,7 +126,7 @@ fun FlowScrollAwayLayout(
                 .nestedScroll(behavior.nestedScrollConnection)
                 .drawWithContent {
                     drawContent()
-                    drawRect(scrim, size = Size(size.width, statusBarTopPx.toFloat()))
+                    drawRect(ground, size = Size(size.width, statusBarTopPx.toFloat()))
                 },
     ) {
         content(headerHeight)
