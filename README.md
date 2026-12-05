@@ -229,7 +229,7 @@ If you enjoy using **Fusion**, leaving a star on the repository helps support on
 
 **Fusion** is Free Software distributed under the **GNU General Public License v3 (GPLv3)**.
 
-- **Maintained & Customized by:** **Asar** ([@codingwithasar](https://github.com/codingwithasar))
+- **Maintained & Customized by:** **Tech Asar** ([@codingwithasar](https://github.com/codingwithasar))
 - **Upstream Base:** Flow — Copyright © 2025-2026 A-EDev
 
 > 🚨 **For Developers:**
@@ -253,9 +253,9 @@ If you enjoy using **Fusion**, leaving a star on the repository helps support on
   <a href="https://github.com/codingwithasar">
     <picture>
       <source media="(prefers-color-scheme: dark)" srcset="Assets/readme/pill-ecosystem-dark.svg">
-      <img alt="Built & Maintained by Asar · Fusion" src="Assets/readme/pill-ecosystem-light.svg" height="60">
+      <img alt="Part of Tech Asar" src="Assets/readme/pill-ecosystem-light.svg" height="60">
     </picture>
   </a>
   <br><br>
-  <sub>Made with ❤️ by <b>Asar</b> (<a href="https://github.com/codingwithasar">@codingwithasar</a>)</sub>
+  <sub>Made with ❤️ by <b>Tech Asar</b> (<a href="https://github.com/codingwithasar">@codingwithasar</a>)</sub>
 </div>
