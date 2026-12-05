@@ -89,28 +89,12 @@
 <div align="center">
   <table>
     <tr>
-      <td align="center"><img src="Assets/Home.jpeg" width="230"></td>
-      <td align="center"><img src="Assets/VideoPlayer.jpeg" width="230"></td>
-      <td align="center"><img src="Assets/Shorts.jpeg" width="230"></td>
+      <td align="center"><b>Home</b><br><img src="Assets/readme/shot-home.jpg" width="190"></td>
+      <td align="center"><b>Subscriptions</b><br><img src="Assets/readme/shot-subs.jpg" width="190"></td>
+      <td align="center"><b>Downloads</b><br><img src="Assets/readme/shot-downloads.jpg" width="190"></td>
+      <td align="center"><b>Library</b><br><img src="Assets/readme/shot-library.jpg" width="190"></td>
     </tr>
   </table>
-
-  <details>
-    <summary><b>More Screenshots</b></summary>
-    <br>
-    <table>
-      <tr>
-        <td align="center"><img src="Assets/Subscriptions.jpeg" width="230"></td>
-        <td align="center"><img src="Assets/Music.jpeg" width="230"></td>
-        <td align="center"><img src="Assets/Lyrics.jpeg" width="230"></td>
-      </tr>
-      <tr>
-        <td align="center"><img src="Assets/Channel.jpeg" width="230"></td>
-        <td align="center"><img src="Assets/MusicPlayer.jpeg" width="230"></td>
-        <td align="center"><img src="Assets/Library.jpeg" width="230"></td>
-      </tr>
-    </table>
-  </details>
 </div>
 
 ---
