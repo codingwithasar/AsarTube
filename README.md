@@ -1,10 +1,10 @@
 <div align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="Assets/readme/fusion-banner-dark.svg">
-    <img alt="Fusion. Privacy-first YouTube and YouTube Music for Android, with recommendations that stay on your phone." src="Assets/readme/fusion-banner-light.svg" width="100%">
+    <img alt="Fusion by Tech Asar — Privacy-first YouTube and YouTube Music for Android" src="Assets/readme/fusion-banner-light.svg" width="100%">
   </picture>
 
-  <h3>A privacy-respecting YouTube and YouTube Music client for Android with a local recommendation engine.</h3>
+  <h3>Privacy-first YouTube &amp; YouTube Music for Android — with on-device recommendations.</h3>
 
   <p>
     <a href="https://github.com/codingwithasar/AsarTube/releases/latest">
@@ -35,7 +35,7 @@
     <a href="https://github.com/codingwithasar/AsarTube/releases/latest">
       <picture>
         <source media="(prefers-color-scheme: dark)" srcset="Assets/readme/split-release-dark.svg">
-        <img alt="Latest release" src="Assets/readme/split-release-light.svg" height="32">
+        <img alt="Latest release v3.0.8.8" src="Assets/readme/split-release-light.svg" height="32">
       </picture>
     </a>
     <picture>
@@ -48,7 +48,7 @@
         <img alt="License: GPL-3.0" src="Assets/readme/split-license-light.svg" height="32">
       </picture>
     </a>
-    <a href="#requirements">
+    <a href="#download">
       <picture>
         <source media="(prefers-color-scheme: dark)" srcset="Assets/readme/split-signed-dark.svg">
         <img alt="Signed: SHA-256" src="Assets/readme/split-signed-light.svg" height="32">
@@ -57,72 +57,66 @@
   </p>
 
   <p>
-    <b>Fusion</b> is a fast, privacy-focused YouTube client built with Jetpack Compose and Material 3.<br>
-    It includes a local on-device recommendation engine — no Google account, no ads, no tracking, and no data leaves your phone.
-  </p>
-
-  <p>
-    <a href="https://github.com/codingwithasar/AsarTube/releases"><b>Download APK</b></a> ·
-    <a href="#features"><b>Features</b></a> ·
+    <a href="#highlights"><b>Highlights</b></a> ·
+    <a href="#comparison"><b>Why Fusion</b></a> ·
     <a href="#screenshots"><b>Screenshots</b></a> ·
-    <a href="#acknowledgments"><b>Acknowledgments</b></a> ·
-    <a href="https://github.com/codingwithasar"><b>Developer</b></a>
+    <a href="#features"><b>All Features</b></a> ·
+    <a href="#download"><b>Download</b></a> ·
+    <a href="#acknowledgments"><b>Credits</b></a>
   </p>
 </div>
 
----
-
-## Why Fusion?
-
-Most open-source YouTube clients give you playback but no way to discover new content. You either use the official app and get tracked, or you use an alternative and lose recommendations entirely.
-
-**Fusion** gives you both — with a subscription-focused Home feed, private Deep Fusion mode, and flagship-grade smoothness. The recommendation engine learns what you like locally on your device, never leaves your phone, and can be inspected or wiped at any time.
+> [!TIP]
+> **What's New in v3.0.8.8:**
+> **Deep Fusion Privacy Mode** (long-press the top logo to pause Search &amp; Watch History saving), **Subscription-First Home &amp; Shorts Feed**, streamlined **4-tab navigation** (`Home · Subscriptions · Downloads · Library`), zero-blink tab switching, and first-launch install verification.
 
 ---
 
-## Features
+<a id="highlights"></a>
+## ✨ Highlights
 
-### Video
-- High-quality playback via ExoPlayer (Media3) with resolution switching (1080p, 720p, 480p, 360p)
-- **Subscription-Focused Home Feed** — prioritizes your subscribed channels and related videos
-- **SponsorBlock** — automatically skips sponsors, intros, outros, and filler
-- **DeArrow** — replaces clickbait thumbnails and titles with community-sourced alternatives
-- **Return YouTube Dislike (RYD)**
-- Background playback & Picture-in-Picture (PiP)
-- Casting to smart TVs and streaming devices
-- Playback speed control (0.25x to 2x) & video chapters with seek jumping
-- Gesture controls for brightness, volume, and seeking
-- Subtitles with customizable font size, color, and background
-- Offline downloads with VP9, AV1, and standard format support
-
-### Shorts
-- Integrated Shorts shelf on Home tailored to your subscriptions and watch habits
-- Smooth exact-card open and center-shrink close transitions
-- Prewarmed instant playback with zero poster ghosting
-
-### Music
-- Dedicated music player with album art, audio visualizations, and synchronized lyrics
-- Queue management with add, remove, reorder, shuffle, and repeat (single/all)
-- Persistent mini player across the app
-- Fetches tracks from YouTube Music with playback speed control
-
-### Privacy & Deep Fusion Mode
-- **Deep Fusion Mode** (long-press the top logo) — automatically pauses Search & Watch History saving while active
-- No Google account required — no ads, analytics, or tracking
-- Built-in local content filter across Home, Chips, Search, and Shorts
-- Local watch history, favorites, custom playlists, and cached subscription feeds
-- Import subscriptions and history from NewPipe
-
-### Appearance & Smoothness
-- Built with Jetpack Compose and Material 3 Expressive design
-- Clean default navigation layout (**Home · Subscriptions · Downloads · Library**)
-- GPU-accelerated frosted glass bottom navigation bar with silky zero-blink tab switching
-- Instant cold start with pre-hydrated Home chips and prewarmed screens
-- Multiple built-in themes: Light, Dark, OLED Black, Ocean Blue, Forest Green, and more
+<table>
+  <tr>
+    <td width="50%" valign="top">
+      <h3>🔒 Deep Fusion &amp; True Privacy</h3>
+      No Google account, no ads, and no telemetry. Long-press the top logo anytime to toggle <b>Deep Fusion Mode</b> — automatically pausing both Search and Watch History saving while active.
+    </td>
+    <td width="50%" valign="top">
+      <h3>🧠 Local Recommendation Engine</h3>
+      Your Home feed and Shorts shelf prioritize your subscribed channels and watch habits using an on-device engine. Nothing ever leaves your phone, and you can reset it anytime.
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <h3>🎬 Flagship Playback &amp; Music</h3>
+      Powered by Media3 (ExoPlayer) with <b>SponsorBlock</b>, <b>DeArrow</b>, <b>Return YouTube Dislike</b>, background play, PiP, offline downloads (VP9/AV1), and a full YouTube Music player with synced lyrics.
+    </td>
+    <td width="50%" valign="top">
+      <h3>🎨 Material 3 Expressive UI</h3>
+      Built with Jetpack Compose for silky-smooth, zero-blink tab transitions, frosted-glass bottom navigation, instant cold starts, and custom themes including OLED Black.
+    </td>
+  </tr>
+</table>
 
 ---
 
-## Screenshots
+<a id="comparison"></a>
+## ⚡ Fusion vs Official YouTube
+
+| Feature | **Fusion** | Official App |
+| :--- | :---: | :---: |
+| Ad-free video &amp; music playback | ✅ | ❌ (Paid) |
+| Background play &amp; Picture-in-Picture | ✅ | ❌ (Paid) |
+| On-device recommendations (no account) | ✅ | ❌ |
+| Deep Fusion Mode (auto-pause history) | ✅ | ❌ |
+| SponsorBlock + DeArrow + RYD built-in | ✅ | ❌ |
+| Offline video &amp; audio downloads | ✅ | ⚠️ (Restricted) |
+| Zero tracking &amp; zero telemetry | ✅ | ❌ |
+
+---
+
+<a id="screenshots"></a>
+## 📱 Screenshots
 
 <div align="center">
   <table>
@@ -132,8 +126,10 @@ Most open-source YouTube clients give you playback but no way to discover new co
       <td align="center"><b>Shorts</b><br><img src="Assets/Shorts.jpeg" width="240"></td>
     </tr>
   </table>
+
   <details>
-    <summary><b>More screenshots</b></summary>
+    <summary><b>View more screenshots (Subscriptions, Music, Lyrics, Library)</b></summary>
+    <br>
     <table>
       <tr>
         <td align="center"><b>Subscriptions</b><br><img src="Assets/Subscriptions.jpeg" width="240"></td>
@@ -156,9 +152,45 @@ Most open-source YouTube clients give you playback but no way to discover new co
 
 ---
 
-## Download
+<a id="features"></a>
+## 🧩 Full Feature Breakdown
 
-### Signed Release
+<details open>
+  <summary><b>🎬 Video &amp; Shorts</b></summary>
+  <ul>
+    <li><b>ExoPlayer (Media3):</b> Resolution switching (1080p, 720p, 480p, 360p), 0.25x–2x speed, chapters, and swipe gestures for brightness, volume, and seeking.</li>
+    <li><b>Subscription-Focused Home:</b> Prioritizes fresh uploads from subscribed channels and relevant related videos.</li>
+    <li><b>Integrated Shorts:</b> Tailored Shorts shelf on Home with smooth card transitions and prewarmed playback.</li>
+    <li><b>Community Integrations:</b> SponsorBlock, DeArrow, and Return YouTube Dislike (RYD) built right in.</li>
+    <li><b>Offline Downloads:</b> Save videos and audio locally with VP9, AV1, and standard format support.</li>
+    <li><b>Casting &amp; Subtitles:</b> Cast to smart TVs and customize subtitle size, color, and background.</li>
+  </ul>
+</details>
+
+<details>
+  <summary><b>🎵 YouTube Music</b></summary>
+  <ul>
+    <li>Dedicated music player with album art, audio visualizations, and synchronized lyrics.</li>
+    <li>Full queue management with add, remove, reorder, shuffle, and repeat (single/all).</li>
+    <li>Persistent mini player across all tabs with playback speed control.</li>
+  </ul>
+</details>
+
+<details>
+  <summary><b>🛡️ Privacy &amp; Customization</b></summary>
+  <ul>
+    <li><b>Deep Fusion Mode:</b> Long-press the top logo to toggle; automatically disables Search &amp; Watch History saving while active.</li>
+    <li><b>Clean Navigation:</b> Default 4-tab layout (<code>Home · Subscriptions · Downloads · Library</code>) with frosted-glass bar.</li>
+    <li><b>Local Content Filtering:</b> Built-in filtering across Home, Chips, Search, Suggestions, and Shorts.</li>
+    <li><b>Backup &amp; Import:</b> Local watch history, favorites, playlists, and NewPipe subscription/history import.</li>
+    <li><b>Themes:</b> Light, Dark, OLED Black, Ocean Blue, Forest Green, and Material You accents.</li>
+  </ul>
+</details>
+
+---
+
+<a id="download"></a>
+## 📥 Download &amp; Install
 
 <div align="center">
   <a href="https://github.com/codingwithasar/AsarTube/releases/latest">
@@ -181,23 +213,18 @@ Most open-source YouTube clients give you playback but no way to discover new co
   </a>
 </div>
 
-#### Which APK should I download?
+| Device Architecture | Recommended APK | Minimum Android |
+| :--- | :--- | :---: |
+| Modern 64-bit phones &amp; tablets (`arm64-v8a`) | `Fusion-signed-arm64.apk` | **Android 8.0+ (API 26)** |
 
-| Your device | Release APK |
-| :--- | :--- |
-| Modern 64-bit phones & tablets (`arm64-v8a`) | `Fusion-signed-arm64.apk` |
-
-- **Signed Release:** Built and signed automatically via GitHub Actions for smooth in-place updates.
-
-<a id="requirements"></a>
-### Requirements
-- **Minimum Requirement:** Android 8.0+ (API 26)
+> [!NOTE]
+> Releases are automatically built and signed via GitHub Actions so you can install updates directly over previous versions without losing your local data.
 
 ---
 
 ## ⭐ Support Development
 
-If you enjoy using **Fusion**, leaving a star on the repository helps support ongoing polish and performance updates!
+If **Fusion** makes your daily watching better, drop a star on the repository — it helps support ongoing updates and polish!
 
 <div align="center">
   <a href="https://github.com/codingwithasar/AsarTube">
@@ -210,34 +237,33 @@ If you enjoy using **Fusion**, leaving a star on the repository helps support on
 
 ---
 
+<a id="acknowledgments"></a>
 ## 🙏 Acknowledgments
 
-**Fusion** stands on the shoulders of open-source giants. Special thanks to:
+**Fusion** is built on the shoulders of incredible open-source projects:
 
-* **[Flow (A-EDev)](https://github.com/Flow-Tube/Flow):** The original upstream project and on-device `FlowNeuroEngine` foundation on which Fusion is built.
-* **[NewPipeExtractor](https://github.com/TeamNewPipe/NewPipeExtractor):** For data extraction foundations and relative-date word lists.
-* **[NewPipe](https://github.com/TeamNewPipe/NewPipe):** For inspiration on privacy-first YouTube data handling.
-* **[PipePipe](https://codeberg.org/NullPointerException/PipePipe):** For SABR and InnerTube streaming pipeline guidance.
-* **[MetroList](https://github.com/MetrolistGroup/Metrolist):** Inspiration for hybrid music fetching and lyrics handling.
-* **[LibreTube](https://github.com/LibreTube/LibreTube):** Inspiration for SponsorBlock and DeArrow integration.
-* **[ExoPlayer / Media3](https://developer.android.com/media/media3):** The gold standard for Android media playback.
-* **[Jetpack Compose](https://developer.android.com/jetpack/compose)** & **[Material Design 3](https://m3.material.io/):** For the modern UI toolkit.
+* **[Flow (A-EDev)](https://github.com/Flow-Tube/Flow)** — Original upstream project and `FlowNeuroEngine` foundation.
+* **[NewPipeExtractor](https://github.com/TeamNewPipe/NewPipeExtractor)** &amp; **[NewPipe](https://github.com/TeamNewPipe/NewPipe)** — Privacy-first extraction foundations.
+* **[PipePipe](https://codeberg.org/NullPointerException/PipePipe)** — SABR and InnerTube streaming guidance.
+* **[MetroList](https://github.com/MetrolistGroup/Metrolist)** — Hybrid music and lyrics inspiration.
+* **[LibreTube](https://github.com/LibreTube/LibreTube)** — SponsorBlock and DeArrow integration inspiration.
+* **[ExoPlayer / Media3](https://developer.android.com/media/media3)**, **[Jetpack Compose](https://developer.android.com/jetpack/compose)** &amp; **[Material 3](https://m3.material.io/)** — Core playback and UI stack.
 
 ---
 
-## 📄 License & Copyright
+## 📄 License
 
 **Fusion** is Free Software distributed under the **GNU General Public License v3 (GPLv3)**.
 
-- **Maintained & Customized by:** **Tech Asar** ([@codingwithasar](https://github.com/codingwithasar))
-- **Upstream Base:** Flow — Copyright © 2025-2026 A-EDev
+- **Maintained &amp; Customized by:** **Tech Asar** ([@codingwithasar](https://github.com/codingwithasar))
+- **Upstream Base:** Flow — Copyright © 2025–2026 A-EDev
 
-> 🚨 **For Developers:**
-> This license requires that any project using this source code (including the `FlowNeuroEngine` algorithm) must also be **Open Source** under the GPLv3 license. You may not use this code in a proprietary or closed-source application.
+> [!IMPORTANT]
+> Any project using this source code (including the `FlowNeuroEngine` algorithm) must remain **Open Source** under GPLv3.
 
 ---
 
-## Star History
+## 📈 Star History
 
 <a href="https://star-history.com/#codingwithasar/AsarTube&Date">
   <picture>
