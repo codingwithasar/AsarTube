@@ -1,6 +1,7 @@
 package io.github.aedev.flow.ui.screens.home.chips
 
 import android.util.Log
+import io.github.aedev.flow.FlowApplication
 import androidx.lifecycle.SavedStateHandle
 import io.github.aedev.flow.data.local.HomeFeedCacheFilters
 import io.github.aedev.flow.data.local.HomeFeedCacheRepository
@@ -115,7 +116,7 @@ class HomeChipFeeds
         fun refreshChips() {
             scope.launch(io) {
                 try {
-                    runCatching { FlowNeuroEngine.initialize(io.github.aedev.flow.FlowApplication.appContext) }
+                    runCatching { FlowNeuroEngine.initialize(FlowApplication.appContext) }
                     coroutineScope {
                         val interestsDeferred = async { runCatching { FlowNeuroEngine.interestChips() }.getOrDefault(interests) }
                         val mixDeferred = async { runCatching { mixSeedCandidates().size >= HomeChipParams.MIXES_MIN }.getOrDefault(hasMixSeeds) }
