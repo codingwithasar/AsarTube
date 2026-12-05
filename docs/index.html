@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Fusion — Privacy-First YouTube & Music for Android | Tech Asar</title>
-  <meta name="description" content="Fusion by Tech Asar: Ad-free, privacy-first YouTube & YouTube Music client for Android with on-device recommendations and Deep Fusion mode." />
+  <title>Fusion — Privacy-First YouTube &amp; Music | Tech Asar</title>
+  <meta name="description" content="Fusion by Tech Asar: Ad-free, privacy-first YouTube & YouTube Music client with on-device recommendations, Deep Fusion mode, Android APK, Windows EXE & Source Code." />
   <style>
     :root {
       --bg: #140E0D;
@@ -14,8 +14,11 @@
       --text: #FFE7E2;
       --muted: #C9ABA4;
       --accent: #FF5642;
+      --accent-2: #FF7866;
       --accent-soft: rgba(255, 86, 66, 0.16);
       --pill-text: #1B0D0A;
+      --green: #22C55E;
+      --blue: #5B9BFF;
     }
     [data-theme="light"] {
       --bg: #FFF8F6;
@@ -25,6 +28,7 @@
       --text: #291410;
       --muted: #6C4B44;
       --accent: #E6422E;
+      --accent-2: #FF634F;
       --accent-soft: rgba(230, 66, 46, 0.12);
       --pill-text: #FFFFFF;
     }
@@ -38,26 +42,23 @@
       transition: background 0.25s, color 0.25s;
     }
     a { color: inherit; text-decoration: none; }
-    .container { max-width: 1080px; margin: 0 auto; padding: 0 20px; }
+    .container { max-width: 1100px; margin: 0 auto; padding: 0 20px; }
 
     /* Navbar */
     nav {
       position: sticky; top: 0; z-index: 50;
-      backdrop-filter: blur(16px);
-      background: color-mix(in srgb, var(--bg) 82%, transparent);
+      backdrop-filter: blur(18px);
+      background: color-mix(in srgb, var(--bg) 84%, transparent);
       border-bottom: 1px solid var(--border);
     }
-    .nav-inner {
-      display: flex; align-items: center; justify-content: space-between;
-      height: 68px;
-    }
-    .brand { display: flex; align-items: center; gap: 12px; font-weight: 800; font-size: 1.25rem; letter-spacing: -0.5px; }
+    .nav-inner { display: flex; align-items: center; justify-content: space-between; height: 68px; }
+    .brand { display: flex; align-items: center; gap: 11px; font-weight: 900; font-size: 1.25rem; letter-spacing: -0.5px; }
     .logo-badge {
       width: 36px; height: 36px; border-radius: 12px;
-      background: linear-gradient(135deg, #FF7866, #E03A28);
+      background: linear-gradient(135deg, var(--accent-2), var(--accent));
       display: grid; place-items: center; color: #fff; font-weight: 900; font-size: 1.1rem;
     }
-    .nav-links { display: flex; align-items: center; gap: 22px; font-size: 0.95rem; font-weight: 600; color: var(--muted); }
+    .nav-links { display: flex; align-items: center; gap: 22px; font-size: 0.94rem; font-weight: 600; color: var(--muted); }
     .nav-links a:hover { color: var(--text); }
     .theme-btn {
       background: var(--surface-2); border: 1px solid var(--border); color: var(--text);
@@ -67,88 +68,97 @@
 
     /* Hero */
     .hero {
-      padding: 72px 0 56px;
+      padding: 76px 0 58px;
       text-align: center;
       background: radial-gradient(circle at 50% 0%, var(--accent-soft), transparent 62%);
     }
     .version-chip {
       display: inline-flex; align-items: center; gap: 8px;
       background: var(--surface-2); border: 1px solid var(--border);
-      padding: 6px 14px; border-radius: 999px; font-size: 0.85rem; font-weight: 600;
-      color: var(--text); margin-bottom: 22px;
+      padding: 6px 15px; border-radius: 999px; font-size: 0.85rem; font-weight: 700;
+      margin-bottom: 22px;
     }
     .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); }
     .hero h1 {
-      font-size: clamp(2.4rem, 6vw, 4.1rem);
-      font-weight: 900; letter-spacing: -1.5px; line-height: 1.08;
+      font-size: clamp(2.4rem, 6vw, 4.2rem);
+      font-weight: 900; letter-spacing: -1.6px; line-height: 1.07;
       margin-bottom: 18px;
     }
     .hero h1 span { color: var(--accent); }
-    .hero p {
-      max-width: 640px; margin: 0 auto 32px;
-      font-size: 1.12rem; color: var(--muted);
-    }
+    .hero p { max-width: 650px; margin: 0 auto 32px; font-size: 1.1rem; color: var(--muted); }
     .cta-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px; }
     .btn {
-      display: inline-flex; align-items: center; gap: 10px;
-      padding: 14px 26px; border-radius: 999px; font-weight: 700; font-size: 1rem;
-      transition: transform 0.15s, opacity 0.15s;
+      display: inline-flex; align-items: center; justify-content: center; gap: 9px;
+      padding: 14px 26px; border-radius: 999px; font-weight: 700; font-size: 0.98rem;
+      transition: transform 0.15s, opacity 0.15s; cursor: pointer; border: none;
     }
     .btn:hover { transform: translateY(-2px); }
     .btn-primary { background: var(--accent); color: var(--pill-text); }
     .btn-secondary { background: var(--surface-2); border: 1px solid var(--border); color: var(--text); }
+    .btn-disabled { background: var(--surface-2); border: 1px dashed var(--border); color: var(--muted); cursor: default; }
+    .btn-disabled:hover { transform: none; }
     .meta-row {
-      margin-top: 22px; display: flex; flex-wrap: wrap; justify-content: center; gap: 18px;
+      margin-top: 22px; display: flex; flex-wrap: wrap; justify-content: center; gap: 14px;
       font-size: 0.88rem; color: var(--muted); font-weight: 600;
     }
 
     /* Sections */
     section { padding: 56px 0; }
-    .sec-title { text-align: center; font-size: 2rem; font-weight: 800; letter-spacing: -0.5px; margin-bottom: 10px; }
+    .sec-title { text-align: center; font-size: 2rem; font-weight: 800; letter-spacing: -0.6px; margin-bottom: 8px; }
     .sec-sub { text-align: center; color: var(--muted); margin-bottom: 36px; }
 
-    /* Feature Grid */
-    .grid {
-      display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-      gap: 18px;
+    /* Download Hub */
+    .dl-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 20px;
     }
-    .card {
+    .dl-card {
       background: var(--surface); border: 1px solid var(--border);
-      border-radius: 26px; padding: 26px;
+      border-radius: 28px; padding: 28px; display: flex; flex-direction: column; justify-content: space-between;
     }
-    .card-icon {
-      width: 48px; height: 48px; border-radius: 16px;
+    .dl-card.featured {
+      border-color: color-mix(in srgb, var(--accent) 60%, var(--border));
+      background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 8%, var(--surface)), var(--surface));
+    }
+    .dl-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+    .platform-icon {
+      width: 50px; height: 50px; border-radius: 16px;
       background: var(--accent-soft); color: var(--accent);
-      display: grid; place-items: center; font-weight: 900; font-size: 1.3rem;
-      margin-bottom: 16px;
+      display: grid; place-items: center; font-size: 1.4rem; font-weight: 900;
     }
-    .card h3 { font-size: 1.15rem; font-weight: 800; margin-bottom: 8px; }
-    .card p { color: var(--muted); font-size: 0.95rem; }
+    .badge {
+      font-size: 0.76rem; font-weight: 800; padding: 5px 11px; border-radius: 999px;
+      background: var(--surface-2); border: 1px solid var(--border); color: var(--text);
+    }
+    .badge.live { background: rgba(34, 197, 94, 0.16); border-color: rgba(34, 197, 94, 0.35); color: var(--green); }
+    .badge.soon { background: rgba(91, 155, 255, 0.15); border-color: rgba(91, 155, 255, 0.35); color: var(--blue); }
+    .dl-card h3 { font-size: 1.25rem; font-weight: 800; margin-bottom: 6px; }
+    .dl-card p { color: var(--muted); font-size: 0.93rem; margin-bottom: 18px; }
+    .dl-meta { font-size: 0.82rem; color: var(--muted); margin-bottom: 18px; font-weight: 600; }
+    .dl-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+    .dl-actions .btn { flex: 1; padding: 12px 16px; font-size: 0.92rem; }
+
+    /* Feature Grid */
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 18px; }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 26px; padding: 26px; }
+    .card-icon {
+      width: 46px; height: 46px; border-radius: 15px;
+      background: var(--accent-soft); color: var(--accent);
+      display: grid; place-items: center; font-weight: 900; font-size: 1.25rem; margin-bottom: 14px;
+    }
+    .card h3 { font-size: 1.12rem; font-weight: 800; margin-bottom: 6px; }
+    .card p { color: var(--muted); font-size: 0.94rem; }
 
     /* Screenshots */
-    .shots {
-      display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-      gap: 18px;
-    }
-    .shot-card {
-      background: var(--surface); border: 1px solid var(--border);
-      border-radius: 24px; padding: 12px; text-align: center;
-    }
-    .shot-card img {
-      width: 100%; border-radius: 16px; display: block;
-      aspect-ratio: 9 / 19.5; object-fit: cover;
-    }
+    .shots { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 18px; }
+    .shot-card { background: var(--surface); border: 1px solid var(--border); border-radius: 24px; padding: 12px; text-align: center; }
+    .shot-card img { width: 100%; border-radius: 16px; display: block; aspect-ratio: 9 / 19.5; object-fit: cover; }
     .shot-card span { display: block; margin-top: 10px; font-weight: 700; font-size: 0.92rem; color: var(--muted); }
 
     /* Footer */
-    footer {
-      border-top: 1px solid var(--border);
-      padding: 36px 0; text-align: center; color: var(--muted); font-size: 0.92rem;
-    }
+    footer { border-top: 1px solid var(--border); padding: 36px 0; text-align: center; color: var(--muted); font-size: 0.92rem; }
     footer strong { color: var(--text); }
-    @media (max-width: 640px) {
-      .nav-links a:not(.keep) { display: none; }
-    }
+    @media (max-width: 640px) { .nav-links a:not(.keep) { display: none; } }
   </style>
 </head>
 <body>
@@ -159,9 +169,10 @@
         <span>Fusion</span>
       </a>
       <div class="nav-links">
+        <a href="#downloads" class="keep">Downloads</a>
         <a href="#features">Features</a>
         <a href="#screenshots">Screenshots</a>
-        <a href="https://github.com/codingwithasar/AsarTube" class="keep">GitHub</a>
+        <a href="https://github.com/codingwithasar/AsarTube">GitHub</a>
         <button class="theme-btn" id="themeBtn" aria-label="Toggle theme">☀️</button>
       </div>
     </div>
@@ -175,28 +186,81 @@
       </div>
       <h1>YouTube &amp; Music,<br><span>without the tracking.</span></h1>
       <p>
-        <b>Fusion</b> by Tech Asar is a fast, Material 3 Android client with on-device recommendations,
+        <b>Fusion</b> by Tech Asar is a fast, Material 3 client with on-device recommendations,
         <b>Deep Fusion</b> privacy mode, SponsorBlock, and offline downloads.
       </p>
       <div class="cta-row">
-        <a id="dlBtn" href="https://github.com/codingwithasar/AsarTube/releases/latest" class="btn btn-primary">
-          Download Signed APK
-        </a>
-        <a href="https://apps.obtainium.imranr.dev/redirect?r=obtainium://add/https://github.com/codingwithasar/AsarTube/" class="btn btn-secondary">
-          Get on Obtainium
-        </a>
+        <a href="#downloads" class="btn btn-primary">Download Fusion</a>
+        <a href="https://github.com/codingwithasar/AsarTube" class="btn btn-secondary">View Source Code</a>
       </div>
       <div class="meta-row">
-        <span>Android 8.0+</span>
+        <span>Android APK</span>
         <span>•</span>
-        <span>arm64-v8a</span>
+        <span>Windows EXE (Soon)</span>
         <span>•</span>
-        <span>No Ads &amp; No Account</span>
-        <span>•</span>
-        <span>GPL-3.0</span>
+        <span>Open Source (GPL-3.0)</span>
       </div>
     </div>
   </header>
+
+  <section id="downloads">
+    <div class="container">
+      <h2 class="sec-title">Download Fusion</h2>
+      <p class="sec-sub">Direct signed builds &amp; source code straight from Tech Asar.</p>
+
+      <div class="dl-grid">
+        <!-- Android APK -->
+        <div class="dl-card featured">
+          <div>
+            <div class="dl-head">
+              <div class="platform-icon">📱</div>
+              <span class="badge live">Available</span>
+            </div>
+            <h3>Android (APK)</h3>
+            <p>Signed release build for modern 64-bit Android phones &amp; tablets with smooth in-place updates.</p>
+            <div class="dl-meta" id="apkMeta">Android 8.0+ · arm64-v8a · Signed SHA-256</div>
+          </div>
+          <div class="dl-actions">
+            <a id="apkBtn" href="https://github.com/codingwithasar/AsarTube/releases/latest" class="btn btn-primary">Download APK</a>
+            <a href="https://apps.obtainium.imranr.dev/redirect?r=obtainium://add/https://github.com/codingwithasar/AsarTube/" class="btn btn-secondary">Obtainium</a>
+          </div>
+        </div>
+
+        <!-- Windows EXE -->
+        <div class="dl-card">
+          <div>
+            <div class="dl-head">
+              <div class="platform-icon">💻</div>
+              <span class="badge soon" id="exeBadge">Coming Soon</span>
+            </div>
+            <h3>Windows (EXE)</h3>
+            <p>Native desktop client for Windows 10 &amp; 11 with ad-free playback, Deep Fusion privacy &amp; local feed.</p>
+            <div class="dl-meta" id="exeMeta">Windows 10 / 11 (x64) · In Development</div>
+          </div>
+          <div class="dl-actions">
+            <a id="exeBtn" href="javascript:void(0)" class="btn btn-disabled">Windows EXE Coming Soon</a>
+          </div>
+        </div>
+
+        <!-- Source Code -->
+        <div class="dl-card">
+          <div>
+            <div class="dl-head">
+              <div class="platform-icon">⟨/⟩</div>
+              <span class="badge">GPL-3.0</span>
+            </div>
+            <h3>Source Code</h3>
+            <p>Inspect, audit, or build Fusion yourself directly from the official GitHub repository.</p>
+            <div class="dl-meta" id="srcMeta">Kotlin · Jetpack Compose · Media3</div>
+          </div>
+          <div class="dl-actions">
+            <a id="zipBtn" href="https://github.com/codingwithasar/AsarTube/archive/refs/heads/main.zip" class="btn btn-secondary">Source (.zip)</a>
+            <a id="tarBtn" href="https://github.com/codingwithasar/AsarTube/archive/refs/heads/main.tar.gz" class="btn btn-secondary">.tar.gz</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
 
   <section id="features">
     <div class="container">
@@ -258,13 +322,32 @@
       localStorage.setItem('fusion-theme', next);
       syncIcon();
     };
+
+    const fmtSize = b => (b / (1024 * 1024)).toFixed(1) + ' MB';
     fetch('https://api.github.com/repos/codingwithasar/AsarTube/releases/latest')
       .then(r => r.ok ? r.json() : null)
       .then(d => {
         if (!d) return;
         if (d.tag_name) document.getElementById('verLabel').textContent = 'Latest Release · ' + d.tag_name;
-        const apk = (d.assets || []).find(a => a.name.endsWith('.apk'));
-        if (apk) document.getElementById('dlBtn').href = apk.browser_download_url;
+        const assets = d.assets || [];
+        const apk = assets.find(a => a.name.endsWith('.apk'));
+        if (apk) {
+          document.getElementById('apkBtn').href = apk.browser_download_url;
+          document.getElementById('apkMeta').textContent = `${d.tag_name} · ${fmtSize(apk.size)} · arm64-v8a`;
+        }
+        const exe = assets.find(a => a.name.endsWith('.exe') || a.name.endsWith('.msi'));
+        if (exe) {
+          const eb = document.getElementById('exeBtn');
+          eb.href = exe.browser_download_url;
+          eb.textContent = 'Download EXE';
+          eb.className = 'btn btn-primary';
+          const badge = document.getElementById('exeBadge');
+          badge.textContent = 'Available';
+          badge.className = 'badge live';
+          document.getElementById('exeMeta').textContent = `${d.tag_name} · ${fmtSize(exe.size)} · Windows x64`;
+        }
+        if (d.zipball_url) document.getElementById('zipBtn').href = d.zipball_url;
+        if (d.tarball_url) document.getElementById('tarBtn').href = d.tarball_url;
       }).catch(() => {});
   </script>
 </body>
