@@ -1,4 +1,6 @@
 package io.github.aedev.flow.ui
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.async
 
 import androidx.compose.material.icons.outlined.Settings
 import android.app.Activity
@@ -199,13 +201,13 @@ fun FlowApp(
         needsOnboarding = onboardingRequired
         if (!onboardingRequired) {
             kotlinx.coroutines.withTimeoutOrNull(450L) {
-                kotlinx.coroutines.coroutineScope {
+                coroutineScope {
                     val feedReady =
-                        kotlinx.coroutines.async {
+                        async {
                             homeViewModel.uiState.first { it.videos.isNotEmpty() || (!it.isLoading && it.error != null) }
                         }
                     val chipsReady =
-                        kotlinx.coroutines.async {
+                        async {
                             homeViewModel.chips.first { it.chips.size > 1 }
                         }
                     feedReady.await()

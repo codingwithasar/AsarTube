@@ -295,10 +295,11 @@ class ShortsFeedRepository
                     val recentWatched =
                         runCatching { viewHistory.getRecentShorts(SEED_HISTORY_MAX) }
                             .getOrDefault(emptyList())
+                    val pctThreshold = if (recentWatched.any { it.progressPercentage.toDouble() > 1.0 }) 45.0 else 0.45
                     val deeplyWatched =
                         recentWatched
-                            .filter { it.progressPercentage >= 0.45f || it.duration <= 0L }
-                            .sortedByDescending { it.progressPercentage }
+                            .filter { it.progressPercentage.toDouble() >= pctThreshold }
+                            .sortedByDescending { it.progressPercentage.toDouble() }
                     val watched =
                         (if (deeplyWatched.size >= 5) deeplyWatched else recentWatched)
                             .map {
