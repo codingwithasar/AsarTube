@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 28 28">
+  <defs>
+    <linearGradient id="s_chart" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#6CE0D6"/>
+      <stop offset="100%" stop-color="#169B92"/>
+    </linearGradient>
+  </defs>
+  <rect width="28" height="28" rx="9" fill="url(#s_chart)"/>
+  <g transform="translate(6, 6)" fill="#072B28" stroke="#072B28"><path stroke="none" d="M2 12.5h12V14H2v-1.5zm1-2.5l3.2-3.4 2.4 2L13 4v2.5l-4.2 4.2-2.4-2L4 11.2 3 10z"/></g>
+</svg>
