@@ -105,7 +105,7 @@ internal fun FusionVerificationGate(
                     color = MaterialTheme.colorScheme.primaryContainer,
                 ) {
                     Box(contentAlignment = Alignment.Center) {
-                        FlowLogo(width = 44.dp)
+                        FlowLogo(modifier = Modifier.size(44.dp))
                     }
                 }
 
