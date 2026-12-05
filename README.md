@@ -74,7 +74,7 @@
 
 ## Why Fusion?
 
-Most open-source YouTube clients give you playback but no way to discover new content. You either use the official app and get tracked, or you use an alternative and lose recommendations entirely.
+Most open-source YouTube clients give you playback without smart discovery. You either use the official app and get tracked, or switch to an alternative and lose personalized recommendations.
 
 **Fusion** gives you both — with a clean, distraction-free Home feed and flagship-grade smoothness. The recommendation engine learns what you like by analyzing your watch behavior locally on your device. It never leaves your phone, and you can inspect, adjust, or wipe it at any time.
 
@@ -89,7 +89,7 @@ Most open-source YouTube clients give you playback but no way to discover new co
 - **DeArrow** — replaces clickbait thumbnails and titles with community-sourced alternatives
 - **Return YouTube Dislike (RYD)**
 - Background playback — listen to audio with the screen off
-- Picture-in-Picture — keep watching while using other apps
+- Picture-in-Picture (PiP) — keep watching while using other apps
 - Casting to smart TVs and streaming devices
 - Playback speed control (0.25x to 2x) & video chapters with seek jumping
 - Gesture controls for brightness, volume, and seeking
@@ -120,7 +120,6 @@ Most open-source YouTube clients give you playback but no way to discover new co
 - Local watch history, favorites, custom playlists, and saved Shorts
 - Continue watching shelf and cached subscription feeds
 - Import subscriptions and history from NewPipe
-- Export or delete everything at any time
 
 ### Appearance & Smoothness
 - Built entirely with Jetpack Compose and Material 3
