@@ -2,6 +2,7 @@ package io.github.aedev.flow.data.paging
 
 import androidx.paging.PagingSource
 import androidx.paging.PagingState
+import io.github.aedev.flow.data.local.AdultContentFilter
 import io.github.aedev.flow.data.local.ContentType
 import io.github.aedev.flow.data.local.SearchFilter
 import io.github.aedev.flow.data.local.WatchState
@@ -87,9 +88,34 @@ class SearchPagingSource(
                 requests < MAX_REQUESTS_PER_LOAD
             )
             emptyLoadsInARow = if (results.isEmpty()) emptyLoadsInARow + 1 else 0
-            LoadResult.Page(data = results.filter { io.github.aedev.flow.data.local.AdultContentFilter.isAllowed(it.toString()) }, prevKey = null, nextKey = continuation.takeUnless { emptyLoadsInARow >= MAX_EMPTY_LOADS })
+            LoadResult.Page(data = results.filterAllowedContent(), prevKey = null, nextKey = continuation.takeUnless { emptyLoadsInARow >= MAX_EMPTY_LOADS })
         } catch (e: Exception) {
             LoadResult.Error(e)
+        }
+
+    private fun List<SearchResultItem>.filterAllowedContent(): List<SearchResultItem> =
+        mapNotNull { item ->
+            when (item) {
+                is SearchResultItem.VideoResult ->
+                    item.takeIf { AdultContentFilter.isAllowed(it.video) }
+
+                is SearchResultItem.ShelfResult -> {
+                    if (!AdultContentFilter.isAllowed(item.title)) {
+                        null
+                    } else {
+                        val allowedVideos = item.videos.filter(AdultContentFilter::isAllowed)
+                        val allowedPosts = item.posts.filter { AdultContentFilter.isAllowed(it.toString()) }
+                        if (allowedVideos.isNotEmpty() || allowedPosts.isNotEmpty()) {
+                            item.copy(videos = allowedVideos, posts = allowedPosts)
+                        } else {
+                            null
+                        }
+                    }
+                }
+
+                else ->
+                    item.takeIf { AdultContentFilter.isAllowed(it.toString()) }
+            }
         }
 
     private suspend fun List<SearchResultItem>.watchFiltered(): List<SearchResultItem> {

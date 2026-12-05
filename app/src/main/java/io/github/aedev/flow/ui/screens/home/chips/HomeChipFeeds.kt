@@ -3,6 +3,7 @@ package io.github.aedev.flow.ui.screens.home.chips
 import android.util.Log
 import io.github.aedev.flow.FlowApplication
 import androidx.lifecycle.SavedStateHandle
+import io.github.aedev.flow.data.local.AdultContentFilter
 import io.github.aedev.flow.data.local.HomeFeedCacheFilters
 import io.github.aedev.flow.data.local.HomeFeedCacheRepository
 import io.github.aedev.flow.data.local.LikedVideosRepository
@@ -231,6 +232,7 @@ class HomeChipFeeds
                 videos
                     .distinctBy { it.id }
                     .filterValid()
+                    .filter(AdultContentFilter::isAllowed)
                     .filter { !it.isShort }
                     .filterWatched(context.watched())
                     .filterNot(exclusions::hidesFromRecommendations)

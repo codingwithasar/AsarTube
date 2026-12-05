@@ -4,6 +4,7 @@ import android.content.Context
 import android.util.Log
 import dagger.hilt.android.qualifiers.ApplicationContext
 import io.github.aedev.flow.data.contentfilter.aislist.AiListRepository
+import io.github.aedev.flow.data.local.AdultContentFilter
 import io.github.aedev.flow.data.local.CachedHomeVideo
 import io.github.aedev.flow.data.local.HomeFeedCacheFilters
 import io.github.aedev.flow.data.local.HomeFeedCacheRepository
@@ -266,12 +267,15 @@ class ShortsFeedRepository
                 override suspend fun filters(): ShortsFeedFilters {
                     val brain = runCatching { FlowNeuroEngine.getBrainSnapshot() }.getOrNull()
                     val aiMatcher = aiList.currentMatcher()
+                    val userBlockedText = blockedTextMatcher()
                     return ShortsFeedFilters(
                         watchedIds = watchedReelIds(),
                         seenIds = runCatching { FlowNeuroEngine.getRecentlySeenShorts() }.getOrDefault(emptySet()),
                         suppressedIds = brain?.suppressedVideoIds?.keys.orEmpty(),
                         excludedChannelIds = excludedChannelIds(),
-                        isBlockedText = blockedTextMatcher(),
+                        isBlockedText = { title, channelName ->
+                            !AdultContentFilter.isAllowed(title, channelName) || userBlockedText(title, channelName)
+                        },
                         isAiBlocked = aiMatcher::blocksChannel,
                     )
                 }

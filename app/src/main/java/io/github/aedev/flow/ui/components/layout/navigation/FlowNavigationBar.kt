@@ -313,13 +313,13 @@ private fun YouTubeNavBarItem(
 ) {
     val animatedTint by animateColorAsState(
         targetValue = tint,
-        animationSpec = tween(durationMillis = 150),
+        animationSpec = tween(durationMillis = 180, easing = androidx.compose.animation.core.FastOutSlowInEasing),
         label = "navTint",
     )
     val iconScale =
         animateFloatAsState(
             targetValue = if (selected) 1.06f else 1f,
-            animationSpec = spring(dampingRatio = 0.82f, stiffness = 500f),
+            animationSpec = spring(dampingRatio = 0.78f, stiffness = 460f),
             label = "navIconScale",
         )
     Column(

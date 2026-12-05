@@ -208,11 +208,25 @@ fun NavGraphBuilder.flowAppGraph(
 
     page("library") {
         val musicPlayerViewModel = sharedMusicPlayerViewModel()
+        val libHostCtx = androidx.compose.ui.platform.LocalContext.current
+        val libActivity =
+            remember(libHostCtx) {
+                generateSequence(libHostCtx) { (it as? android.content.ContextWrapper)?.baseContext }
+                    .filterIsInstance<androidx.activity.ComponentActivity>()
+                    .firstOrNull()
+            }
+        val libraryScreenViewModel: io.github.aedev.flow.ui.screens.library.LibraryViewModel =
+            if (libActivity != null) {
+                androidx.hilt.navigation.compose.hiltViewModel(libActivity)
+            } else {
+                androidx.hilt.navigation.compose.hiltViewModel()
+            }
         val downloadsSourceName =
             androidx.compose.ui.res.stringResource(
                 io.github.aedev.flow.R.string.library_downloads_label,
             )
         LibraryScreen(
+            viewModel = libraryScreenViewModel,
             onOpenRecap = { period -> navController.navigate(period?.let { RecapRoutes.story(it) } ?: RecapRoutes.stats()) },
             onNavigateToHistory = {
                 navController.navigate("history")

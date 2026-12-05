@@ -69,6 +69,9 @@ internal class FlowNavTransitions(
         return if (toIdx >= fromIdx) 1 else -1
     }
 
+    private fun AnimatedContentTransitionScope<NavBackStackEntry>.involvesShortsTab(): Boolean =
+        initialState.flowTab() == FlowTab.Shorts || targetState.flowTab() == FlowTab.Shorts
+
     private fun AnimatedContentTransitionScope<NavBackStackEntry>.kind(): NavTransitionKind {
         val tapTarget = tabTapTargetId
         if (tapTarget != targetState.id) tabTapTargetId = null
@@ -98,7 +101,16 @@ internal class FlowNavTransitions(
                 when (kind()) {
                     NavTransitionKind.NONE -> EnterTransition.None
                     NavTransitionKind.TAB ->
-                        fadeIn(tween(TAB_FADE_IN_MS, delayMillis = TAB_ENTER_DELAY_MS, easing = TabFadeInEasing))
+                        if (involvesShortsTab()) {
+                            fadeIn(tween(SHORTS_TAB_FADE_IN_MS, delayMillis = SHORTS_TAB_ENTER_DELAY_MS, easing = TabSmoothEasing))
+                        } else {
+                            val dir = tabDirection()
+                            fadeIn(tween(TAB_FADE_IN_MS, easing = TabSmoothEasing)) +
+                                slideInHorizontally(
+                                    animationSpec = tween(TAB_GLIDE_MS, easing = TabSmoothEasing),
+                                    initialOffsetX = { (it * TAB_ENTER_GLIDE * dir).toInt() },
+                                )
+                        }
                     NavTransitionKind.PAGE ->
                         slideIntoContainer(SlideDirection.Start, pageSlide())
                 }
@@ -115,7 +127,16 @@ internal class FlowNavTransitions(
                 when (kind()) {
                     NavTransitionKind.NONE -> ExitTransition.None
                     NavTransitionKind.TAB ->
-                        fadeOut(tween(TAB_EXIT_MS, easing = FastOutLinearInEasing))
+                        if (involvesShortsTab()) {
+                            fadeOut(tween(SHORTS_TAB_EXIT_MS, easing = FastOutLinearInEasing))
+                        } else {
+                            val dir = tabDirection()
+                            fadeOut(tween(TAB_EXIT_MS, easing = FastOutLinearInEasing)) +
+                                slideOutHorizontally(
+                                    animationSpec = tween(TAB_EXIT_MS, easing = FastOutLinearInEasing),
+                                    targetOffsetX = { (-it * TAB_EXIT_GLIDE * dir).toInt() },
+                                )
+                        }
                     NavTransitionKind.PAGE ->
                         slideOutOfContainer(SlideDirection.Start, pageSlide()) { it / UNDERNEATH_SHARE }
                 }
@@ -131,7 +152,16 @@ internal class FlowNavTransitions(
                 when (kind()) {
                     NavTransitionKind.NONE -> EnterTransition.None
                     NavTransitionKind.TAB ->
-                        fadeIn(tween(TAB_FADE_IN_MS, delayMillis = TAB_ENTER_DELAY_MS, easing = TabFadeInEasing))
+                        if (involvesShortsTab()) {
+                            fadeIn(tween(SHORTS_TAB_FADE_IN_MS, delayMillis = SHORTS_TAB_ENTER_DELAY_MS, easing = TabSmoothEasing))
+                        } else {
+                            val dir = tabDirection()
+                            fadeIn(tween(TAB_FADE_IN_MS, easing = TabSmoothEasing)) +
+                                slideInHorizontally(
+                                    animationSpec = tween(TAB_GLIDE_MS, easing = TabSmoothEasing),
+                                    initialOffsetX = { (it * TAB_ENTER_GLIDE * dir).toInt() },
+                                )
+                        }
                     NavTransitionKind.PAGE ->
                         slideIntoContainer(SlideDirection.End, pageSlide()) { it / UNDERNEATH_SHARE }
                 }
@@ -152,7 +182,16 @@ internal class FlowNavTransitions(
                 when (kind()) {
                     NavTransitionKind.NONE -> ExitTransition.None
                     NavTransitionKind.TAB ->
-                        fadeOut(tween(TAB_EXIT_MS, easing = FastOutLinearInEasing))
+                        if (involvesShortsTab()) {
+                            fadeOut(tween(SHORTS_TAB_EXIT_MS, easing = FastOutLinearInEasing))
+                        } else {
+                            val dir = tabDirection()
+                            fadeOut(tween(TAB_EXIT_MS, easing = FastOutLinearInEasing)) +
+                                slideOutHorizontally(
+                                    animationSpec = tween(TAB_EXIT_MS, easing = FastOutLinearInEasing),
+                                    targetOffsetX = { (-it * TAB_EXIT_GLIDE * dir).toInt() },
+                                )
+                        }
                     NavTransitionKind.PAGE ->
                         slideOutOfContainer(SlideDirection.End, pageSlide())
                 }
@@ -199,13 +238,15 @@ internal class FlowNavTransitions(
 
 private val CardOpenEasing = CubicBezierEasing(0.20f, 0.80f, 0.20f, 1.0f)
 private val CardCloseEasing = CubicBezierEasing(0.32f, 0.0f, 0.18f, 1.0f)
-private val TabFadeInEasing = CubicBezierEasing(0.0f, 0.0f, 0.2f, 1.0f)
-private const val TAB_EXIT_MS = 75
-private const val TAB_ENTER_DELAY_MS = 35
-private const val TAB_SCALE_MS = 220
-private const val TAB_FADE_IN_MS = 190
-private const val TAB_ENTER_SHIFT = 0.12f
-private const val TAB_EXIT_SHIFT = 0.06f
+private val TabSmoothEasing = CubicBezierEasing(0.16f, 1.0f, 0.30f, 1.0f)
+private const val TAB_EXIT_MS = 145
+private const val TAB_FADE_IN_MS = 240
+private const val TAB_GLIDE_MS = 250
+private const val TAB_ENTER_GLIDE = 0.025f
+private const val TAB_EXIT_GLIDE = 0.015f
+private const val SHORTS_TAB_EXIT_MS = 80
+private const val SHORTS_TAB_ENTER_DELAY_MS = 20
+private const val SHORTS_TAB_FADE_IN_MS = 200
 private const val CARD_OPEN_MS = 320
 private const val CARD_CLOSE_MS = 285
 private const val CARD_OPEN_MIN_SCALE = 0.44f
