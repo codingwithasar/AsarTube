@@ -22,10 +22,10 @@ object ShortWatchClassifier {
     const val MIN_SHORT_WATCH_MS = 2_000L
 
     // Swiping away below this fraction (and before ABANDON_NEUTRAL_MS) reads as rejection.
-    const val ABANDON_SKIP_FRACTION = 0.30f
+    const val ABANDON_SKIP_FRACTION = 0.25f
 
     // Watching past this fraction before swiping away still counts as a watch.
-    const val ABANDON_WATCH_FRACTION = 0.60f
+    const val ABANDON_WATCH_FRACTION = 0.50f
 
     // Past this absolute position an early swipe is neutral, not a rejection.
     const val ABANDON_NEUTRAL_MS = 15_000L

@@ -115,9 +115,19 @@ class HomeChipFeeds
         fun refreshChips() {
             scope.launch(io) {
                 try {
-                    interests = runCatching { FlowNeuroEngine.interestChips() }.getOrDefault(interests)
-                    hasMixSeeds = mixSeedCandidates().size >= HomeChipParams.MIXES_MIN
-                    hasWatched = watchAgainVideos(HomeChipParams.WATCHED_MIN_VIDEOS).size >= HomeChipParams.WATCHED_MIN_VIDEOS
+                    runCatching { FlowNeuroEngine.initialize(io.github.aedev.flow.FlowApplication.appContext) }
+                    coroutineScope {
+                        val interestsDeferred = async { runCatching { FlowNeuroEngine.interestChips() }.getOrDefault(interests) }
+                        val mixDeferred = async { runCatching { mixSeedCandidates().size >= HomeChipParams.MIXES_MIN }.getOrDefault(hasMixSeeds) }
+                        val watchedDeferred =
+                            async {
+                                runCatching { watchAgainVideos(HomeChipParams.WATCHED_MIN_VIDEOS).size >= HomeChipParams.WATCHED_MIN_VIDEOS }
+                                    .getOrDefault(hasWatched)
+                            }
+                        interests = interestsDeferred.await()
+                        hasMixSeeds = mixDeferred.await()
+                        hasWatched = watchedDeferred.await()
+                    }
                     publishChips()
                     val selected = chipFor(chipsState.value.selected)
                     if (selected != null && selected != HomeChip.All && chipsState.value.feed == null) load(selected, force = false)

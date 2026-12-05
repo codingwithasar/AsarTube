@@ -203,7 +203,7 @@ class HomeViewModel
                 _uiState.update {
                     it.copy(
                         videos = HomeFeedCache.videos,
-                        shorts = HomeFeedCache.shorts,
+                        shorts = emptyList(),
                         isLoading = false,
                         isFlowFeed = true,
                         lastRefreshTime = HomeFeedCache.timestamp,
@@ -256,8 +256,8 @@ class HomeViewModel
                         }
                         state.copy(
                             videos = videos,
-                            shorts = shorts,
-                            continueWatchingVideos = continueWatching,
+                            shorts = emptyList(),
+                            continueWatchingVideos = continueWatching.filterNot { it.isShort },
                         )
                     }
                 }
@@ -265,6 +265,7 @@ class HomeViewModel
 
             viewModelScope.launch {
                 FlowNeuroEngine.initialize(context)
+                chipFeeds.refreshChips()
             }
 
             viewModelScope.launch {

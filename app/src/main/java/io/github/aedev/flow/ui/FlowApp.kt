@@ -198,8 +198,19 @@ fun FlowApp(
             }
         needsOnboarding = onboardingRequired
         if (!onboardingRequired) {
-            kotlinx.coroutines.withTimeoutOrNull(400L) {
-                homeViewModel.uiState.first { it.videos.isNotEmpty() || (!it.isLoading && it.error != null) }
+            kotlinx.coroutines.withTimeoutOrNull(450L) {
+                kotlinx.coroutines.coroutineScope {
+                    val feedReady =
+                        kotlinx.coroutines.async {
+                            homeViewModel.uiState.first { it.videos.isNotEmpty() || (!it.isLoading && it.error != null) }
+                        }
+                    val chipsReady =
+                        kotlinx.coroutines.async {
+                            homeViewModel.chips.first { it.chips.size > 1 }
+                        }
+                    feedReady.await()
+                    chipsReady.await()
+                }
             }
         }
         onStartDestinationKnown()
@@ -440,7 +451,6 @@ fun FlowApp(
                     if (currentTab == FlowTab.Shorts && tab != FlowTab.Shorts) {
                         io.github.aedev.flow.player.shorts.ShortsPlayerPool.getInstance().pauseAll()
                     }
-                    currentRoute.value = tab.route
                     navController.tapTab(action, tab, selectedTab, defaultStartRoute)
                     if (action != TabTap.POP_TO_ROOT) navTransitions.markTabTap(navController.currentBackStackEntry?.id)
                 }

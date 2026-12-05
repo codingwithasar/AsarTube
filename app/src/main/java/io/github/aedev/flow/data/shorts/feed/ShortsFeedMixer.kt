@@ -88,5 +88,5 @@ internal fun spaceShortsByChannel(
     return out
 }
 
-private val QUOTA_ORDER = listOf(ShortsFeedLane.RELATED, ShortsFeedLane.EXPLORE, ShortsFeedLane.DISCOVERY, ShortsFeedLane.SUBSCRIPTIONS)
+private val QUOTA_ORDER = listOf(ShortsFeedLane.RELATED, ShortsFeedLane.DISCOVERY, ShortsFeedLane.SUBSCRIPTIONS, ShortsFeedLane.EXPLORE)
 private val SCARCITY_ORDER = QUOTA_ORDER

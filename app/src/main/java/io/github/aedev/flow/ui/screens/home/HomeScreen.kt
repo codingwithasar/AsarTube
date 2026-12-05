@@ -217,6 +217,7 @@ val context = LocalContext.current
                             onNavigateToHistory = onNavigateToHistory,
                             onOpenShortsFeed = onOpenShortsFeed,
                             onOpenDownloads = onOpenDownloads,
+                            showShorts = false,
                             topPadding = topPadding,
                             headerOffsetPx = { headerState.headerOffsetPx },
                         )

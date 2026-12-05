@@ -174,7 +174,7 @@ internal class ShortsFeedPager(
     /** A reel the user dwelt on: a weak seed for later chains this session. */
     fun noteDwell(short: ShortVideo) {
         if (short.id.isBlank() || sessionSeeds.containsKey(short.id)) return
-        sessionSeeds[short.id] = ShortsSeedInput(short.id, short.channelId, ShortsSeedSource.FEED, nowMillis())
+        sessionSeeds[short.id] = ShortsSeedInput(short.id, short.channelId, ShortsSeedSource.WATCHED, nowMillis(), 1.0)
         while (sessionSeeds.size > SESSION_SEEDS_MAX) sessionSeeds.remove(sessionSeeds.keys.first())
     }
 
@@ -277,12 +277,17 @@ internal class ShortsFeedPager(
 
     private suspend fun refillRelated() {
         chains.removeAll { !it.hasMore }
-        if (chains.isEmpty()) {
+        if (chains.size < 2) {
             val seedInputs = context.seedInputs() + sessionSeeds.values
-            engine.selectSeeds(seedInputs, 1).forEach { chains.addLast(SeedChain(it)) }
+            val existingSeeds = chains.mapTo(HashSet()) { it.seedId }
+            engine
+                .selectSeeds(seedInputs, 2)
+                .filterNot { it in existingSeeds }
+                .forEach { chains.addLast(SeedChain(it)) }
         }
-        val chain = chains.firstOrNull() ?: return
+        val chain = chains.removeFirstOrNull() ?: return
         advance(chain)?.let { offer(ShortsFeedLane.RELATED, it, chain.seedId) }
+        if (chain.hasMore) chains.addLast(chain)
     }
 
     /** One page of [chain]; null when the request failed, in which case the chain is dropped. */
@@ -392,8 +397,8 @@ internal class ShortsFeedPager(
         const val BUFFER_PAGES = 2
         const val MIN_BUFFER = 4
         const val CHANNEL_GAP = 2
-        const val OPENING_SEEDS = 2
-        const val OPENING_QUERIES = 3
+        const val OPENING_SEEDS = 4
+        const val OPENING_QUERIES = 4
         const val OPENING_CHANNELS = 4
         const val OPENING_WAIT_MS = 2_500L
         const val QUERIES_PER_PAGE = 2

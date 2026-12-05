@@ -292,9 +292,15 @@ class ShortsFeedRepository
                         runCatching { playlistRepository.getSavedShortsFlow().first() }
                             .getOrDefault(emptyList())
                             .map { ShortsSeedInput(it.id, it.channelId, ShortsSeedSource.SAVED, it.timestamp) }
-                    val watched =
+                    val recentWatched =
                         runCatching { viewHistory.getRecentShorts(SEED_HISTORY_MAX) }
                             .getOrDefault(emptyList())
+                    val deeplyWatched =
+                        recentWatched
+                            .filter { it.progressPercentage >= 0.45f || it.duration <= 0L }
+                            .sortedByDescending { it.progressPercentage }
+                    val watched =
+                        (if (deeplyWatched.size >= 5) deeplyWatched else recentWatched)
                             .map {
                                 ShortsSeedInput(
                                     it.videoId,
@@ -312,8 +318,8 @@ class ShortsFeedRepository
             const val TAG = "ShortsFeedRepository"
             const val FEED_TTL_MS = 30L * 60L * 1000L
             const val RESERVE_MAX = 120
-            const val COLD_START_INTERACTIONS = 30
-            const val SEED_HISTORY_MAX = 40
+            const val COLD_START_INTERACTIONS = 8
+            const val SEED_HISTORY_MAX = 60
             const val SEED_SOURCE_MAX = 40
         }
     }

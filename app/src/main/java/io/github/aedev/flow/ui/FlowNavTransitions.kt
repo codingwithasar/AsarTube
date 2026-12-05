@@ -98,12 +98,7 @@ internal class FlowNavTransitions(
                 when (kind()) {
                     NavTransitionKind.NONE -> EnterTransition.None
                     NavTransitionKind.TAB ->
-                        fadeIn(tween(TAB_FADE_IN_MS, delayMillis = TAB_ENTER_DELAY_MS, easing = LinearOutSlowInEasing)) +
-                            scaleIn(
-                                animationSpec = tween(TAB_SCALE_MS, delayMillis = TAB_ENTER_DELAY_MS, easing = NavigationMotion.SilkOutEasing),
-                                initialScale = 0.988f,
-                                transformOrigin = TransformOrigin.Center,
-                            )
+                        fadeIn(tween(TAB_FADE_IN_MS, delayMillis = TAB_ENTER_DELAY_MS, easing = TabFadeInEasing))
                     NavTransitionKind.PAGE ->
                         slideIntoContainer(SlideDirection.Start, pageSlide())
                 }
@@ -136,12 +131,7 @@ internal class FlowNavTransitions(
                 when (kind()) {
                     NavTransitionKind.NONE -> EnterTransition.None
                     NavTransitionKind.TAB ->
-                        fadeIn(tween(TAB_FADE_IN_MS, delayMillis = TAB_ENTER_DELAY_MS, easing = LinearOutSlowInEasing)) +
-                            scaleIn(
-                                animationSpec = tween(TAB_SCALE_MS, delayMillis = TAB_ENTER_DELAY_MS, easing = NavigationMotion.SilkOutEasing),
-                                initialScale = 0.988f,
-                                transformOrigin = TransformOrigin.Center,
-                            )
+                        fadeIn(tween(TAB_FADE_IN_MS, delayMillis = TAB_ENTER_DELAY_MS, easing = TabFadeInEasing))
                     NavTransitionKind.PAGE ->
                         slideIntoContainer(SlideDirection.End, pageSlide()) { it / UNDERNEATH_SHARE }
                 }
@@ -209,10 +199,11 @@ internal class FlowNavTransitions(
 
 private val CardOpenEasing = CubicBezierEasing(0.20f, 0.80f, 0.20f, 1.0f)
 private val CardCloseEasing = CubicBezierEasing(0.32f, 0.0f, 0.18f, 1.0f)
-private const val TAB_EXIT_MS = 90
-private const val TAB_ENTER_DELAY_MS = 0
+private val TabFadeInEasing = CubicBezierEasing(0.0f, 0.0f, 0.2f, 1.0f)
+private const val TAB_EXIT_MS = 75
+private const val TAB_ENTER_DELAY_MS = 35
 private const val TAB_SCALE_MS = 220
-private const val TAB_FADE_IN_MS = 200
+private const val TAB_FADE_IN_MS = 190
 private const val TAB_ENTER_SHIFT = 0.12f
 private const val TAB_EXIT_SHIFT = 0.06f
 private const val CARD_OPEN_MS = 320

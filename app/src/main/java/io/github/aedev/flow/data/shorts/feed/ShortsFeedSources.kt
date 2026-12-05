@@ -140,7 +140,7 @@ class InnerTubeShortsFeedSources
         }
 
         private companion object {
-            const val MAX_CONCURRENT_REQUESTS = 3
+            const val MAX_CONCURRENT_REQUESTS = 6
             const val SEQUENCE_TIMEOUT_MS = 8_000L
             const val SEARCH_TIMEOUT_MS = 4_000L
             const val TAB_CACHE_MAX = 60

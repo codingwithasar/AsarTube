@@ -110,7 +110,7 @@ internal class HomeFeedLoader(
             var shownIds = emptyList<String>()
             uiState.update { state ->
                 if (state.videos.isNotEmpty()) return@update state
-                val videos = launchCards.filter(io.github.aedev.flow.data.local.AdultContentFilter::isAllowed)
+                val videos = launchCards.filter { io.github.aedev.flow.data.local.AdultContentFilter.isAllowed(it) && !it.isShort }
                 shownIds = videos.map { it.id }
                 session.cachedOnScreenIds = shownIds.toSet()
                 HomeFeedCache.update(videos, state.shorts)
@@ -248,17 +248,7 @@ internal class HomeFeedLoader(
                             .filterNot(exclusions::hidesFromRecommendations)
                     val freshShorts = baseShorts.filterRecentHomeSuggestion(now)
                     val feedShorts = if (freshShorts.size >= 4) freshShorts else baseShorts
-                    var rankedShorts: List<Video>? = null
-                    if (feedShorts.isNotEmpty() && playerPreferences.effectiveHomeShortsShelfEnabled.first()) {
-                        // A refresh replaces the shelf; appending kept the same reels at its front.
-                        val ranked =
-                            FlowNeuroEngine
-                                .rank(feedShorts, userSubs)
-                                .recentlyShownLast { NeuroScoring.isRecentlySeen(brain.feedHistory[it], now) }
-                        rankedShorts = ranked
-                        // Held with the feed it belongs to, so a held feed moves the grid once.
-                        if (session.cachedOnScreenIds == null) uiState.update { state -> if (state.videos.isEmpty() || state.shorts.isNotEmpty() || state.isRefreshing) state.copy(shorts = ranked.filter(io.github.aedev.flow.data.local.AdultContentFilter::isAllowed)) else state }
-                    }
+                    val rankedShorts: List<Video>? = emptyList()
 
                     val watched = session.watchedVideoIds.value
                     // Cached uploads only: the network refresh runs after first paint.

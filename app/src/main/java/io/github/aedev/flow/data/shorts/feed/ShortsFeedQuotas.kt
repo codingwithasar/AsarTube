@@ -15,23 +15,23 @@ internal fun shortsFeedQuotas(
         when {
             profile.isColdStart && profile.hasSubscriptions -> {
                 Shares(
-                    related = 0.10,
-                    explore = 0.40,
-                    discovery = 0.20,
+                    related = 0.25,
+                    explore = 0.15,
+                    discovery = 0.30,
                     subscriptions = 0.30,
                 )
             }
 
             profile.isColdStart -> {
-                Shares(related = 0.15, explore = 0.55, discovery = 0.30, subscriptions = 0.0)
+                Shares(related = 0.30, explore = 0.25, discovery = 0.45, subscriptions = 0.0)
             }
 
             profile.hasSubscriptions -> {
-                Shares(related = 0.35, explore = 0.30, discovery = 0.20, subscriptions = 0.15)
+                Shares(related = 0.45, explore = 0.08, discovery = 0.30, subscriptions = 0.17)
             }
 
             else -> {
-                Shares(related = 0.40, explore = 0.35, discovery = 0.25, subscriptions = 0.0)
+                Shares(related = 0.50, explore = 0.12, discovery = 0.38, subscriptions = 0.0)
             }
         }
     val related = (total * shares.related).toInt()
