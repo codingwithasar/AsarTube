@@ -6,6 +6,10 @@ import android.graphics.RenderEffect as AndroidRenderEffect
 import android.graphics.Shader
 import android.os.Build
 import androidx.annotation.RequiresApi
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -41,6 +45,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.TransformOrigin
+import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.RenderEffect
 import androidx.compose.ui.graphics.asComposeRenderEffect
@@ -94,7 +101,7 @@ internal fun FlowNavigationBar(
     val isDarkSurface = MaterialTheme.colorScheme.surface.luminance() < 0.5f
     val hasLiveBlur = backdrop != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
 
-    val blurRadiusPx = with(density) { 26.dp.toPx() }
+    val blurRadiusPx = with(density) { 13.dp.toPx() }
     val blurOverscanPx = with(density) { 30.dp.toPx().roundToInt() }
     val iosGlassEffect =
         remember(blurRadiusPx, hasLiveBlur) {
@@ -166,20 +173,31 @@ internal fun FlowNavigationBar(
                     Modifier
                         .matchParentSize()
                         .layout { measurable, constraints ->
-                            val extra = blurOverscanPx
-                            val h = constraints.maxHeight + extra
-                            val placeable = measurable.measure(constraints.copy(minHeight = h, maxHeight = h))
+                            val rawTotalH = constraints.maxHeight + blurOverscanPx
+                            val extra = blurOverscanPx + (rawTotalH and 1)
+                            val fullH = constraints.maxHeight + extra
+                            val halfW = ((constraints.maxWidth + 1) / 2).coerceAtLeast(1)
+                            val halfH = (fullH / 2).coerceAtLeast(1)
+                            val placeable =
+                                measurable.measure(
+                                    androidx.compose.ui.unit.Constraints.fixed(halfW, halfH),
+                                )
                             layout(constraints.maxWidth, constraints.maxHeight) {
                                 placeable.place(0, -extra)
                             }
                         }.graphicsLayer {
                             renderEffect = iosGlassEffect
+                            scaleX = 2f
+                            scaleY = 2f
+                            transformOrigin = TransformOrigin(0f, 0f)
                             clip = true
                         }.drawBehind {
                             val layerH = backdrop.layer.size.height
                             if (backdrop.layer.size.width > 0 && layerH > 0) {
-                                translate(left = 0f, top = size.height - layerH.toFloat()) {
-                                    drawLayer(backdrop.layer)
+                                scale(scaleX = 0.5f, scaleY = 0.5f, pivot = Offset.Zero) {
+                                    translate(left = 0f, top = size.height * 2f - layerH.toFloat()) {
+                                        drawLayer(backdrop.layer)
+                                    }
                                 }
                             }
                         },
@@ -293,6 +311,17 @@ private fun YouTubeNavBarItem(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val animatedTint by animateColorAsState(
+        targetValue = tint,
+        animationSpec = tween(durationMillis = 150),
+        label = "navTint",
+    )
+    val iconScale =
+        animateFloatAsState(
+            targetValue = if (selected) 1.06f else 1f,
+            animationSpec = spring(dampingRatio = 0.82f, stiffness = 500f),
+            label = "navIconScale",
+        )
     Column(
         modifier =
             modifier
@@ -307,14 +336,20 @@ private fun YouTubeNavBarItem(
         Icon(
             imageVector = icon,
             contentDescription = if (showLabel) null else label,
-            tint = tint,
-            modifier = Modifier.size(24.dp),
+            tint = animatedTint,
+            modifier =
+                Modifier
+                    .size(24.dp)
+                    .graphicsLayer {
+                        scaleX = iconScale.value
+                        scaleY = iconScale.value
+                    },
         )
         if (showLabel) {
             Spacer(modifier = Modifier.height(2.dp))
             Text(
                 text = label,
-                color = tint,
+                color = animatedTint,
                 fontSize = 10.5.sp,
                 lineHeight = 12.sp,
                 fontWeight = if (selected) FontWeight.Medium else FontWeight.Normal,

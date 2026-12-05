@@ -40,11 +40,11 @@ object NetworkModule {
     private const val CALL_TIMEOUT = 60L
 
     // Dispatcher configuration
-    private const val MAX_REQUESTS_TOTAL = 32 // Max concurrent requests
-    private const val MAX_REQUESTS_PER_HOST = 5 // Max per host
+    private const val MAX_REQUESTS_TOTAL = 48 // Max concurrent requests
+    private const val MAX_REQUESTS_PER_HOST = 12 // Max per host
 
-    private const val IMAGE_MAX_REQUESTS = 32
-    private const val IMAGE_MAX_REQUESTS_PER_HOST = 16
+    private const val IMAGE_MAX_REQUESTS = 48
+    private const val IMAGE_MAX_REQUESTS_PER_HOST = 24
 
     @Provides
     @Singleton

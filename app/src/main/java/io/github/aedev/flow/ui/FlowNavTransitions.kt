@@ -101,7 +101,7 @@ internal class FlowNavTransitions(
                         fadeIn(tween(TAB_FADE_IN_MS, delayMillis = TAB_ENTER_DELAY_MS, easing = LinearOutSlowInEasing)) +
                             scaleIn(
                                 animationSpec = tween(TAB_SCALE_MS, delayMillis = TAB_ENTER_DELAY_MS, easing = NavigationMotion.SilkOutEasing),
-                                initialScale = 0.985f,
+                                initialScale = 0.988f,
                                 transformOrigin = TransformOrigin.Center,
                             )
                     NavTransitionKind.PAGE ->
@@ -139,7 +139,7 @@ internal class FlowNavTransitions(
                         fadeIn(tween(TAB_FADE_IN_MS, delayMillis = TAB_ENTER_DELAY_MS, easing = LinearOutSlowInEasing)) +
                             scaleIn(
                                 animationSpec = tween(TAB_SCALE_MS, delayMillis = TAB_ENTER_DELAY_MS, easing = NavigationMotion.SilkOutEasing),
-                                initialScale = 0.985f,
+                                initialScale = 0.988f,
                                 transformOrigin = TransformOrigin.Center,
                             )
                     NavTransitionKind.PAGE ->
@@ -209,10 +209,10 @@ internal class FlowNavTransitions(
 
 private val CardOpenEasing = CubicBezierEasing(0.20f, 0.80f, 0.20f, 1.0f)
 private val CardCloseEasing = CubicBezierEasing(0.32f, 0.0f, 0.18f, 1.0f)
-private const val TAB_EXIT_MS = 65
-private const val TAB_ENTER_DELAY_MS = 35
-private const val TAB_SCALE_MS = 210
-private const val TAB_FADE_IN_MS = 185
+private const val TAB_EXIT_MS = 90
+private const val TAB_ENTER_DELAY_MS = 0
+private const val TAB_SCALE_MS = 220
+private const val TAB_FADE_IN_MS = 200
 private const val TAB_ENTER_SHIFT = 0.12f
 private const val TAB_EXIT_SHIFT = 0.06f
 private const val CARD_OPEN_MS = 320

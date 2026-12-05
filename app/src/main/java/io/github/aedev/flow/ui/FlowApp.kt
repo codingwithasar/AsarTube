@@ -475,10 +475,21 @@ fun FlowApp(
                                 .padding(if (isInPipMode) PaddingValues(0.dp) else contentPadding)
                     ) {
                         if (needsOnboarding != null) {
+                            val allowLightPrewarm = remember { mutableStateOf(false) }
                             val allowShortsPrewarm = remember { mutableStateOf(false) }
                             LaunchedEffect(Unit) {
-                                kotlinx.coroutines.delay(100)
+                                kotlinx.coroutines.delay(550)
+                                allowLightPrewarm.value = true
+                                kotlinx.coroutines.delay(500)
                                 allowShortsPrewarm.value = true
+                            }
+                            if (allowLightPrewarm.value) {
+                                val subsPrewarmViewModel = io.github.aedev.flow.ui.screens.subscriptions.sharedSubscriptionsViewModel()
+                                LaunchedEffect(subsPrewarmViewModel) {
+                                    subsPrewarmViewModel.ensureStarted()
+                                }
+                                val downloadsPrewarmViewModel: io.github.aedev.flow.ui.screens.library.DownloadsViewModel = hiltViewModel(activity!!)
+                                LaunchedEffect(downloadsPrewarmViewModel) { }
                             }
                             if (allowShortsPrewarm.value) {
                                 val shortsPrewarmViewModel: io.github.aedev.flow.ui.screens.shorts.ShortsViewModel = hiltViewModel(activity!!)
@@ -486,12 +497,6 @@ fun FlowApp(
                                     io.github.aedev.flow.player.shorts.ShortsPlayerPool.getInstance().initialize(context.applicationContext)
                                     shortsPrewarmViewModel.load(io.github.aedev.flow.data.shorts.queue.ShortsQueueSource.Feed)
                                 }
-                                val subsPrewarmViewModel = io.github.aedev.flow.ui.screens.subscriptions.sharedSubscriptionsViewModel()
-                                LaunchedEffect(subsPrewarmViewModel) {
-                                    subsPrewarmViewModel.ensureStarted()
-                                }
-                                val downloadsPrewarmViewModel: io.github.aedev.flow.ui.screens.library.DownloadsViewModel = hiltViewModel(activity!!)
-                                LaunchedEffect(downloadsPrewarmViewModel) { }
                             }
 
                             ProvideFlowGlobalActions(

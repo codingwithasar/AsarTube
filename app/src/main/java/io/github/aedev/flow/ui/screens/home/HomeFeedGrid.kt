@@ -99,7 +99,7 @@ internal fun HomeFeedGrid(
         ) { index, row ->
             when (row) {
                 is HomeFeedRow.VideoCard -> {
-                    if (onEnrichChannelMetadata != null) {
+                    if (onEnrichChannelMetadata != null && (row.video.channelThumbnailUrl.isBlank() || row.video.channelName.isBlank())) {
                         LaunchedEffect(row.video.id, row.video.channelId, row.video.channelThumbnailUrl) {
                             onEnrichChannelMetadata(row.video)
                         }
@@ -115,13 +115,17 @@ internal fun HomeFeedGrid(
                 }
 
                 HomeFeedRow.ContinueWatching -> {
+                    val onContinueVideoClick: (String) -> Unit =
+                        remember(uiState.continueWatchingVideos, onContinueWatchingClick) {
+                            { videoId ->
+                                uiState.continueWatchingVideos
+                                    .find { it.videoId == videoId }
+                                    ?.let(onContinueWatchingClick)
+                            }
+                        }
                     ContinueWatchingShelf(
                         entries = uiState.continueWatchingVideos,
-                        onVideoClick = { videoId ->
-                            uiState.continueWatchingVideos
-                                .find { it.videoId == videoId }
-                                ?.let(onContinueWatchingClick)
-                        },
+                        onVideoClick = onContinueVideoClick,
                         onRemove = onContinueWatchingRemove,
                         onSeeAllClick = onSeeAllHistory,
                         cardWidth = stripCardWidth,

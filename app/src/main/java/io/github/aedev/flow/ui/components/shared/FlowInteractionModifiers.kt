@@ -130,4 +130,4 @@ fun LazyGridItemScope.animateMediaGridItem(): Modifier =
 
 private const val ITEM_FADE_IN_MILLIS = 300
 private const val ITEM_FADE_OUT_MILLIS = 200
-private const val ITEM_PLACEMENT_DAMPING = 0.8f
+private const val ITEM_PLACEMENT_DAMPING = 0.86f
