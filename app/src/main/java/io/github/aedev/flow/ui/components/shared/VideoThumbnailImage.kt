@@ -1,6 +1,9 @@
 package io.github.aedev.flow.ui.components.shared
 
 import androidx.compose.foundation.Image
+import androidx.compose.animation.core.LinearOutSlowInEasing
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.material3.MaterialTheme
@@ -13,12 +16,15 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import coil3.compose.AsyncImage
 import coil3.compose.LocalPlatformContext
 import coil3.memory.MemoryCache
 import coil3.request.ImageRequest
+import coil3.decode.DataSource
+import coil3.request.crossfade
 import coil3.video.preferVideoFrameEmbeddedThumbnailKey
 import coil3.video.videoFramePercent
 import io.github.aedev.flow.data.images.YouTubeThumbnail
@@ -88,6 +94,7 @@ fun VideoThumbnailImage(
         modifier = modifier,
         contentScale = contentScale,
         placeholderKey = effectivePlaceholderKey,
+        smoothFadeIn = !portrait,
         onImageKey = handleImageKey,
         onModelLoaded = onModelLoaded,
     )
@@ -108,6 +115,7 @@ private fun SafeAsyncImage(
     modifier: Modifier = Modifier,
     contentScale: ContentScale = ContentScale.Fit,
     placeholderKey: MemoryCache.Key? = null,
+    smoothFadeIn: Boolean = true,
     onImageKey: ((MemoryCache.Key?) -> Unit)? = null,
     onModelLoaded: ((Any) -> Unit)? = null,
 ) {
@@ -127,38 +135,45 @@ private fun SafeAsyncImage(
 
         (currentModel is String && currentModel.isNotEmpty()) || currentModel is Int || currentModel is YouTubeThumbnail -> {
             val context = LocalPlatformContext.current
+            var animateFade by remember(currentModel) { mutableStateOf(false) }
+            var revealed by remember(currentModel) { mutableStateOf(!smoothFadeIn || placeholderKey != null) }
+            val imageAlpha by animateFloatAsState(
+                targetValue = if (revealed) 1f else 0f,
+                animationSpec =
+                    tween(
+                        durationMillis = if (animateFade) 260 else 0,
+                        easing = LinearOutSlowInEasing,
+                    ),
+                label = "thumbnailFade",
+            )
             val request =
-                remember(currentModel, placeholderKey) {
+                remember(currentModel, placeholderKey, smoothFadeIn) {
                     val localFrame = (currentModel as? String)?.let(::localVideoFrameFor)
-                    if (placeholderKey == null && localFrame == null) {
-                        currentModel
-                    } else {
-                        ImageRequest
-                            .Builder(context)
-                            .data(currentModel)
-                            .apply {
-                                placeholderKey?.let { placeholderMemoryCacheKey(it) }
-                                localFrame?.let {
-                                    preferVideoFrameEmbeddedThumbnailKey(it.preferEmbeddedThumbnail)
-                                    videoFramePercent(it.framePercent)
-                                }
-                            }.build()
-                    }
+                    ImageRequest
+                        .Builder(context)
+                        .data(currentModel)
+                        .crossfade(false)
+                        .apply {
+                            placeholderKey?.let { placeholderMemoryCacheKey(it) }
+                            localFrame?.let {
+                                preferVideoFrameEmbeddedThumbnailKey(it.preferEmbeddedThumbnail)
+                                videoFramePercent(it.framePercent)
+                            }
+                        }.build()
                 }
             AsyncImage(
                 model = request,
                 contentDescription = contentDescription,
-                modifier = modifier,
+                modifier = if (smoothFadeIn) modifier.graphicsLayer { alpha = imageAlpha } else modifier,
                 contentScale = contentScale,
-                onSuccess =
-                    if (onImageKey == null && onModelLoaded == null) {
-                        null
-                    } else {
-                        { state ->
-                            onImageKey?.invoke(state.result.memoryCacheKey)
-                            onModelLoaded?.invoke(currentModel)
-                        }
-                    },
+                onSuccess = { state ->
+                    if (smoothFadeIn && !revealed) {
+                        animateFade = state.result.dataSource != DataSource.MEMORY_CACHE
+                        revealed = true
+                    }
+                    onImageKey?.invoke(state.result.memoryCacheKey)
+                    onModelLoaded?.invoke(currentModel)
+                },
                 onError = {
                     index = if (index < models.lastIndex) index + 1 else models.size
                 },

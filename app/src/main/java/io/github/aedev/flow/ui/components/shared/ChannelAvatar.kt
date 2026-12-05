@@ -2,6 +2,9 @@ package io.github.aedev.flow.ui.components.shared
 
 import android.util.Log
 import androidx.compose.foundation.Image
+import androidx.compose.animation.core.LinearOutSlowInEasing
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
@@ -20,11 +23,16 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
+import coil3.compose.LocalPlatformContext
+import coil3.decode.DataSource
+import coil3.request.ImageRequest
+import coil3.request.crossfade
 import io.github.aedev.flow.utils.ThumbnailUrlResolver
 
 private const val AVATAR_TAG = "ChannelAvatarImage"
@@ -42,7 +50,11 @@ fun ChannelAvatarImage(
     modifier: Modifier = Modifier,
 ) {
     var currentModel by remember(url) {
-        val highQualityUrl = ThumbnailUrlResolver.resolveChannelAvatar(url)
+        val highQualityUrl =
+            ThumbnailUrlResolver.resolveChannelAvatar(url).replace(Regex("=s(\\d+)")) { m ->
+                val px = m.groupValues[1].toIntOrNull() ?: 176
+                if (px > 176) "=s176" else m.value
+            }
         val initial = highQualityUrl.takeIf { it.isNotEmpty() } ?: Icons.Default.AccountCircle
         if (initial is ImageVector) {
             Log.d(AVATAR_TAG, "null/empty url for '$contentDescription', using icon")
@@ -68,11 +80,37 @@ fun ChannelAvatarImage(
         }
 
         else -> {
+            val platformContext = LocalPlatformContext.current
+            var animateFade by remember(model) { mutableStateOf(false) }
+            var revealed by remember(model) { mutableStateOf(false) }
+            val avatarAlpha by animateFloatAsState(
+                targetValue = if (revealed) 1f else 0f,
+                animationSpec =
+                    tween(
+                        durationMillis = if (animateFade) 200 else 0,
+                        easing = LinearOutSlowInEasing,
+                    ),
+                label = "avatarFade",
+            )
+            val request =
+                remember(model) {
+                    ImageRequest
+                        .Builder(platformContext)
+                        .data(model)
+                        .crossfade(false)
+                        .build()
+                }
             AsyncImage(
-                model = model,
+                model = request,
                 contentDescription = contentDescription,
-                modifier = modifier,
+                modifier = modifier.graphicsLayer { alpha = avatarAlpha },
                 contentScale = ContentScale.Crop,
+                onSuccess = { state ->
+                    if (!revealed) {
+                        animateFade = state.result.dataSource != DataSource.MEMORY_CACHE
+                        revealed = true
+                    }
+                },
                 onError = { errorResult ->
                     val errMsg = errorResult.result.throwable?.message ?: "unknown error"
                     if (!didRetry) {

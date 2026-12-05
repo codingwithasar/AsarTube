@@ -52,6 +52,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.layout.LayoutBoundsHolder
 import androidx.compose.ui.layout.layoutBounds
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalView
@@ -61,6 +62,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import kotlin.math.roundToInt
 import io.github.aedev.flow.R
 import io.github.aedev.flow.data.local.NavBarLabels
 import io.github.aedev.flow.ui.ShortsOpenOrigin
@@ -70,7 +72,7 @@ internal const val MAX_BAR_TABS = 5
 @RequiresApi(Build.VERSION_CODES.S)
 private fun createIosGlassRenderEffect(radiusPx: Float): RenderEffect {
     val blur = AndroidRenderEffect.createBlurEffect(radiusPx, radiusPx, Shader.TileMode.CLAMP)
-    val vibrancyMatrix = ColorMatrix().apply { setSaturation(1.45f) }
+    val vibrancyMatrix = ColorMatrix().apply { setSaturation(1.15f) }
     val vibrancy = AndroidRenderEffect.createColorFilterEffect(ColorMatrixColorFilter(vibrancyMatrix))
     return AndroidRenderEffect.createChainEffect(blur, vibrancy).asComposeRenderEffect()
 }
@@ -92,7 +94,8 @@ internal fun FlowNavigationBar(
     val isDarkSurface = MaterialTheme.colorScheme.surface.luminance() < 0.5f
     val hasLiveBlur = backdrop != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
 
-    val blurRadiusPx = with(density) { 18.dp.toPx() }
+    val blurRadiusPx = with(density) { 26.dp.toPx() }
+    val blurOverscanPx = with(density) { 30.dp.toPx().roundToInt() }
     val iosGlassEffect =
         remember(blurRadiusPx, hasLiveBlur) {
             if (hasLiveBlur && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
@@ -107,12 +110,12 @@ internal fun FlowNavigationBar(
             when {
                 isShortsActive ->
                     Brush.verticalGradient(
-                        listOf(Color(0x5C1B1E28), Color(0x780F1118)),
+                        listOf(Color(0x681A1D26), Color(0x820F1118)),
                     )
 
                 isDarkSurface && hasLiveBlur ->
                     Brush.verticalGradient(
-                        listOf(Color(0x6220242E), Color(0x7E12141B)),
+                        listOf(Color(0x6E1B1E27), Color(0x88101219)),
                     )
 
                 isDarkSurface ->
@@ -122,7 +125,7 @@ internal fun FlowNavigationBar(
 
                 hasLiveBlur ->
                     Brush.verticalGradient(
-                        listOf(Color(0x8CFFFFFF), Color(0xA8F6F7FA)),
+                        listOf(Color(0x98FFFFFF), Color(0xB4F6F7FA)),
                     )
 
                 else ->
@@ -162,7 +165,14 @@ internal fun FlowNavigationBar(
                 modifier =
                     Modifier
                         .matchParentSize()
-                        .graphicsLayer {
+                        .layout { measurable, constraints ->
+                            val extra = blurOverscanPx
+                            val h = constraints.maxHeight + extra
+                            val placeable = measurable.measure(constraints.copy(minHeight = h, maxHeight = h))
+                            layout(constraints.maxWidth, constraints.maxHeight) {
+                                placeable.place(0, -extra)
+                            }
+                        }.graphicsLayer {
                             renderEffect = iosGlassEffect
                             clip = true
                         }.drawBehind {

@@ -50,14 +50,17 @@ internal class HomeChannelEnricher(
             .collect { videos ->
                 val asked = channelsToEnrich(videos, channelsAskedAbout)
                 if (asked.isEmpty()) return@collect
-                val enriched =
-                    enrichedByChannel(asked, repository.enrichMissingChannelMetadata(asked, limit = asked.size))
-                if (enriched.isEmpty()) return@collect
-                uiState.update { state ->
-                    val updated = state.videos.withEnrichedChannels(enriched)
-                    if (updated == state.videos) return@update state
-                    HomeFeedCache.update(updated, state.shorts)
-                    state.copy(videos = updated)
+                for (batch in listOf(asked.take(6), asked.drop(6))) {
+                    if (batch.isEmpty()) continue
+                    val enriched =
+                        enrichedByChannel(batch, repository.enrichMissingChannelMetadata(batch, limit = batch.size))
+                    if (enriched.isEmpty()) continue
+                    uiState.update { state ->
+                        val updated = state.videos.withEnrichedChannels(enriched)
+                        if (updated == state.videos) return@update state
+                        HomeFeedCache.update(updated, state.shorts)
+                        state.copy(videos = updated)
+                    }
                 }
             }
     }

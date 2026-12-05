@@ -164,6 +164,12 @@ fun FlowApp(
         }
     }
 
+    // Hydrate Home feed in parallel with startup so Frame 1 after splash is already populated
+    val homeViewModel: HomeViewModel = if (activity != null) hiltViewModel(activity) else hiltViewModel()
+    LaunchedEffect(homeViewModel) {
+        homeViewModel.initialize(context.applicationContext)
+    }
+
     // Onboarding check
     var needsOnboarding by remember { mutableStateOf<Boolean?>(null) }
 
@@ -191,6 +197,11 @@ fun FlowApp(
                 }
             }
         needsOnboarding = onboardingRequired
+        if (!onboardingRequired) {
+            kotlinx.coroutines.withTimeoutOrNull(400L) {
+                homeViewModel.uiState.first { it.videos.isNotEmpty() || (!it.isLoading && it.error != null) }
+            }
+        }
         onStartDestinationKnown()
     }
 
@@ -464,10 +475,6 @@ fun FlowApp(
                                 .padding(if (isInPipMode) PaddingValues(0.dp) else contentPadding)
                     ) {
                         if (needsOnboarding != null) {
-                            val homeViewModel: HomeViewModel = hiltViewModel(activity!!)
-                            LaunchedEffect(homeViewModel) {
-                                homeViewModel.initialize(context.applicationContext)
-                            }
                             val allowShortsPrewarm = remember { mutableStateOf(false) }
                             LaunchedEffect(Unit) {
                                 kotlinx.coroutines.delay(100)

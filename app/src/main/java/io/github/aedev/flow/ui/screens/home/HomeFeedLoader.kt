@@ -74,7 +74,7 @@ internal class HomeFeedLoader(
     val isLoadRunning: Boolean get() = feedJob?.isActive == true
 
     fun hydratePersistentHomeFeed() {
-        scope.launch(PerformanceDispatcher.networkIO) {
+        scope.launch(kotlinx.coroutines.Dispatchers.IO) {
             val cached =
                 runCatching {
                     persistentHomeFeedCache.loadLastFeed(session.cacheFilters())
@@ -95,6 +95,14 @@ internal class HomeFeedLoader(
                 launchCards.take(8).forEach { v ->
                     val thumb = "https://i.ytimg.com/vi/${v.id}/hq720.jpg"
                     loader.enqueue(coil3.request.ImageRequest.Builder(appContext).data(thumb).build())
+                    val avatar = ThumbnailUrlResolver.resolveChannelAvatar(v.channelThumbnailUrl)
+                        .replace(Regex("=s(\\d+)")) { m ->
+                            val px = m.groupValues[1].toIntOrNull() ?: 176
+                            if (px > 176) "=s176" else m.value
+                        }
+                    if (avatar.isNotEmpty()) {
+                        loader.enqueue(coil3.request.ImageRequest.Builder(appContext).data(avatar).build())
+                    }
                 }
             }
 
