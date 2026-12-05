@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Fusion — Privacy-First YouTube & Music for Android | Tech Asar</title>
+  <meta name="description" content="Fusion by Tech Asar: Ad-free, privacy-first YouTube & YouTube Music client for Android with on-device recommendations and Deep Fusion mode." />
+  <style>
+    :root {
+      --bg: #140E0D;
+      --surface: #1F1614;
+      --surface-2: #2B1E1B;
+      --border: #3E2B26;
+      --text: #FFE7E2;
+      --muted: #C9ABA4;
+      --accent: #FF5642;
+      --accent-soft: rgba(255, 86, 66, 0.16);
+      --pill-text: #1B0D0A;
+    }
+    [data-theme="light"] {
+      --bg: #FFF8F6;
+      --surface: #FFF0EC;
+      --surface-2: #F9E2DC;
+      --border: #ECCBC2;
+      --text: #291410;
+      --muted: #6C4B44;
+      --accent: #E6422E;
+      --accent-soft: rgba(230, 66, 46, 0.12);
+      --pill-text: #FFFFFF;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      transition: background 0.25s, color 0.25s;
+    }
+    a { color: inherit; text-decoration: none; }
+    .container { max-width: 1080px; margin: 0 auto; padding: 0 20px; }
+
+    /* Navbar */
+    nav {
+      position: sticky; top: 0; z-index: 50;
+      backdrop-filter: blur(16px);
+      background: color-mix(in srgb, var(--bg) 82%, transparent);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-inner {
+      display: flex; align-items: center; justify-content: space-between;
+      height: 68px;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; font-weight: 800; font-size: 1.25rem; letter-spacing: -0.5px; }
+    .logo-badge {
+      width: 36px; height: 36px; border-radius: 12px;
+      background: linear-gradient(135deg, #FF7866, #E03A28);
+      display: grid; place-items: center; color: #fff; font-weight: 900; font-size: 1.1rem;
+    }
+    .nav-links { display: flex; align-items: center; gap: 22px; font-size: 0.95rem; font-weight: 600; color: var(--muted); }
+    .nav-links a:hover { color: var(--text); }
+    .theme-btn {
+      background: var(--surface-2); border: 1px solid var(--border); color: var(--text);
+      width: 38px; height: 38px; border-radius: 50%; cursor: pointer; font-size: 1rem;
+      display: grid; place-items: center;
+    }
+
+    /* Hero */
+    .hero {
+      padding: 72px 0 56px;
+      text-align: center;
+      background: radial-gradient(circle at 50% 0%, var(--accent-soft), transparent 62%);
+    }
+    .version-chip {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: var(--surface-2); border: 1px solid var(--border);
+      padding: 6px 14px; border-radius: 999px; font-size: 0.85rem; font-weight: 600;
+      color: var(--text); margin-bottom: 22px;
+    }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); }
+    .hero h1 {
+      font-size: clamp(2.4rem, 6vw, 4.1rem);
+      font-weight: 900; letter-spacing: -1.5px; line-height: 1.08;
+      margin-bottom: 18px;
+    }
+    .hero h1 span { color: var(--accent); }
+    .hero p {
+      max-width: 640px; margin: 0 auto 32px;
+      font-size: 1.12rem; color: var(--muted);
+    }
+    .cta-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px; }
+    .btn {
+      display: inline-flex; align-items: center; gap: 10px;
+      padding: 14px 26px; border-radius: 999px; font-weight: 700; font-size: 1rem;
+      transition: transform 0.15s, opacity 0.15s;
+    }
+    .btn:hover { transform: translateY(-2px); }
+    .btn-primary { background: var(--accent); color: var(--pill-text); }
+    .btn-secondary { background: var(--surface-2); border: 1px solid var(--border); color: var(--text); }
+    .meta-row {
+      margin-top: 22px; display: flex; flex-wrap: wrap; justify-content: center; gap: 18px;
+      font-size: 0.88rem; color: var(--muted); font-weight: 600;
+    }
+
+    /* Sections */
+    section { padding: 56px 0; }
+    .sec-title { text-align: center; font-size: 2rem; font-weight: 800; letter-spacing: -0.5px; margin-bottom: 10px; }
+    .sec-sub { text-align: center; color: var(--muted); margin-bottom: 36px; }
+
+    /* Feature Grid */
+    .grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 18px;
+    }
+    .card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 26px; padding: 26px;
+    }
+    .card-icon {
+      width: 48px; height: 48px; border-radius: 16px;
+      background: var(--accent-soft); color: var(--accent);
+      display: grid; place-items: center; font-weight: 900; font-size: 1.3rem;
+      margin-bottom: 16px;
+    }
+    .card h3 { font-size: 1.15rem; font-weight: 800; margin-bottom: 8px; }
+    .card p { color: var(--muted); font-size: 0.95rem; }
+
+    /* Screenshots */
+    .shots {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 18px;
+    }
+    .shot-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 24px; padding: 12px; text-align: center;
+    }
+    .shot-card img {
+      width: 100%; border-radius: 16px; display: block;
+      aspect-ratio: 9 / 19.5; object-fit: cover;
+    }
+    .shot-card span { display: block; margin-top: 10px; font-weight: 700; font-size: 0.92rem; color: var(--muted); }
+
+    /* Footer */
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 36px 0; text-align: center; color: var(--muted); font-size: 0.92rem;
+    }
+    footer strong { color: var(--text); }
+    @media (max-width: 640px) {
+      .nav-links a:not(.keep) { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <nav>
+    <div class="container nav-inner">
+      <a href="#" class="brand">
+        <div class="logo-badge">F</div>
+        <span>Fusion</span>
+      </a>
+      <div class="nav-links">
+        <a href="#features">Features</a>
+        <a href="#screenshots">Screenshots</a>
+        <a href="https://github.com/codingwithasar/AsarTube" class="keep">GitHub</a>
+        <button class="theme-btn" id="themeBtn" aria-label="Toggle theme">☀️</button>
+      </div>
+    </div>
+  </nav>
+
+  <header class="hero">
+    <div class="container">
+      <div class="version-chip">
+        <span class="dot"></span>
+        <span id="verLabel">Latest Release · v3.0.8.8</span>
+      </div>
+      <h1>YouTube &amp; Music,<br><span>without the tracking.</span></h1>
+      <p>
+        <b>Fusion</b> by Tech Asar is a fast, Material 3 Android client with on-device recommendations,
+        <b>Deep Fusion</b> privacy mode, SponsorBlock, and offline downloads.
+      </p>
+      <div class="cta-row">
+        <a id="dlBtn" href="https://github.com/codingwithasar/AsarTube/releases/latest" class="btn btn-primary">
+          Download Signed APK
+        </a>
+        <a href="https://apps.obtainium.imranr.dev/redirect?r=obtainium://add/https://github.com/codingwithasar/AsarTube/" class="btn btn-secondary">
+          Get on Obtainium
+        </a>
+      </div>
+      <div class="meta-row">
+        <span>Android 8.0+</span>
+        <span>•</span>
+        <span>arm64-v8a</span>
+        <span>•</span>
+        <span>No Ads &amp; No Account</span>
+        <span>•</span>
+        <span>GPL-3.0</span>
+      </div>
+    </div>
+  </header>
+
+  <section id="features">
+    <div class="container">
+      <h2 class="sec-title">Built for speed &amp; privacy</h2>
+      <p class="sec-sub">Everything you need for daily watching, nothing you don't.</p>
+      <div class="grid">
+        <div class="card">
+          <div class="card-icon">✦</div>
+          <h3>Deep Fusion Mode</h3>
+          <p>Long-press the top logo anytime to pause Search &amp; Watch History saving automatically.</p>
+        </div>
+        <div class="card">
+          <div class="card-icon">◎</div>
+          <h3>Local Smart Feed</h3>
+          <p>Subscription-first Home &amp; Shorts powered by an on-device engine. Zero data leaves your phone.</p>
+        </div>
+        <div class="card">
+          <div class="card-icon">▶</div>
+          <h3>Media3 + Music</h3>
+          <p>SponsorBlock, DeArrow, RYD, background play, PiP, VP9/AV1 downloads, and synced lyrics.</p>
+        </div>
+        <div class="card">
+          <div class="card-icon">◈</div>
+          <h3>Material 3 Expressive</h3>
+          <p>Clean 4-tab layout (Home · Subs · Downloads · Library), frosted glass bar, and OLED themes.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="screenshots">
+    <div class="container">
+      <h2 class="sec-title">Inside Fusion</h2>
+      <p class="sec-sub">Clean, distraction-free Material 3 interface.</p>
+      <div class="shots">
+        <div class="shot-card"><img src="assets/shot-home.jpg" alt="Fusion Home" loading="lazy"><span>Home</span></div>
+        <div class="shot-card"><img src="assets/shot-subs.jpg" alt="Fusion Subscriptions" loading="lazy"><span>Subscriptions</span></div>
+        <div class="shot-card"><img src="assets/shot-downloads.jpg" alt="Fusion Downloads" loading="lazy"><span>Downloads</span></div>
+        <div class="shot-card"><img src="assets/shot-library.jpg" alt="Fusion Library" loading="lazy"><span>Library</span></div>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="container">
+      <p>Built &amp; maintained by <strong>Tech Asar</strong> (<a href="https://github.com/codingwithasar">@codingwithasar</a>) · Based on Flow (GPLv3)</p>
+    </div>
+  </footer>
+
+  <script>
+    const btn = document.getElementById('themeBtn');
+    const saved = localStorage.getItem('fusion-theme');
+    if (saved) document.documentElement.setAttribute('data-theme', saved);
+    const syncIcon = () => btn.textContent = document.documentElement.getAttribute('data-theme') === 'light' ? '🌙' : '☀️';
+    syncIcon();
+    btn.onclick = () => {
+      const next = document.documentElement.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+      document.documentElement.setAttribute('data-theme', next);
+      localStorage.setItem('fusion-theme', next);
+      syncIcon();
+    };
+    fetch('https://api.github.com/repos/codingwithasar/AsarTube/releases/latest')
+      .then(r => r.ok ? r.json() : null)
+      .then(d => {
+        if (!d) return;
+        if (d.tag_name) document.getElementById('verLabel').textContent = 'Latest Release · ' + d.tag_name;
+        const apk = (d.assets || []).find(a => a.name.endsWith('.apk'));
+        if (apk) document.getElementById('dlBtn').href = apk.browser_download_url;
+      }).catch(() => {});
+  </script>
+</body>
+</html>
