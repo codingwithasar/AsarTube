@@ -57,7 +57,7 @@
   </p>
 
   <p>
-    <b>Fusion</b> is a YouTube client built with Jetpack Compose and Material 3.<br>
+    <b>Fusion</b> is a fast, privacy-focused YouTube client built with Jetpack Compose and Material 3.<br>
     It includes a local on-device recommendation engine — no Google account, no ads, no tracking, and no data leaves your phone.
   </p>
 
@@ -74,9 +74,9 @@
 
 ## Why Fusion?
 
-Most open-source YouTube clients give you playback without smart discovery. You either use the official app and get tracked, or switch to an alternative and lose personalized recommendations.
+Most open-source YouTube clients give you playback but no way to discover new content. You either use the official app and get tracked, or you use an alternative and lose recommendations entirely.
 
-**Fusion** gives you both — with a clean, distraction-free Home feed and flagship-grade smoothness. The recommendation engine learns what you like by analyzing your watch behavior locally on your device. It never leaves your phone, and you can inspect, adjust, or wipe it at any time.
+**Fusion** gives you both — with a subscription-focused Home feed, private Deep Fusion mode, and flagship-grade smoothness. The recommendation engine learns what you like locally on your device, never leaves your phone, and can be inspected or wiped at any time.
 
 ---
 
@@ -84,21 +84,19 @@ Most open-source YouTube clients give you playback without smart discovery. You 
 
 ### Video
 - High-quality playback via ExoPlayer (Media3) with resolution switching (1080p, 720p, 480p, 360p)
-- **Clean Home Feed** — long-form videos only, with Shorts clutter completely removed from Home
+- **Subscription-Focused Home Feed** — prioritizes your subscribed channels and related videos
 - **SponsorBlock** — automatically skips sponsors, intros, outros, and filler
 - **DeArrow** — replaces clickbait thumbnails and titles with community-sourced alternatives
 - **Return YouTube Dislike (RYD)**
-- Background playback — listen to audio with the screen off
-- Picture-in-Picture (PiP) — keep watching while using other apps
+- Background playback & Picture-in-Picture (PiP)
 - Casting to smart TVs and streaming devices
 - Playback speed control (0.25x to 2x) & video chapters with seek jumping
 - Gesture controls for brightness, volume, and seeking
 - Subtitles with customizable font size, color, and background
 - Offline downloads with VP9, AV1, and standard format support
-- Resume playback from where you left off
 
 ### Shorts
-- Watch-habit-driven personalized Shorts feed tuned to what you actually watch
+- Integrated Shorts shelf on Home tailored to your subscriptions and watch habits
 - Smooth exact-card open and center-shrink close transitions
 - Prewarmed instant playback with zero poster ghosting
 
@@ -108,23 +106,18 @@ Most open-source YouTube clients give you playback without smart discovery. You 
 - Persistent mini player across the app
 - Fetches tracks from YouTube Music with playback speed control
 
-### Recommendations (On-Device Engine)
-- Runs 100% on-device — no server, no telemetry, no account needed
-- Learns from what you watch, skip, like, dislike, search for, and how long you watch
-- Built-in local content filter across Home, Chips, Search, and Shorts
-- Prevents your feed from collapsing into the same 2–3 topics
-- Export/import your entire recommendation profile as a local file
-
-### Library & Privacy
+### Privacy & Deep Fusion Mode
+- **Deep Fusion Mode** (long-press the top logo) — automatically pauses Search & Watch History saving while active
 - No Google account required — no ads, analytics, or tracking
-- Local watch history, favorites, custom playlists, and saved Shorts
-- Continue watching shelf and cached subscription feeds
+- Built-in local content filter across Home, Chips, Search, and Shorts
+- Local watch history, favorites, custom playlists, and cached subscription feeds
 - Import subscriptions and history from NewPipe
 
 ### Appearance & Smoothness
-- Built entirely with Jetpack Compose and Material 3
-- GPU-accelerated frosted glass bottom navigation bar with buttery tab switching
-- Instant cold start with pre-hydrated Home chips and smooth thumbnail loading
+- Built with Jetpack Compose and Material 3 Expressive design
+- Clean default navigation layout (**Home · Subscriptions · Downloads · Library**)
+- GPU-accelerated frosted glass bottom navigation bar with silky zero-blink tab switching
+- Instant cold start with pre-hydrated Home chips and prewarmed screens
 - Multiple built-in themes: Light, Dark, OLED Black, Ocean Blue, Forest Green, and more
 
 ---
@@ -234,8 +227,7 @@ If you enjoy using **Fusion**, leaving a star on the repository helps support on
 
 ## 📄 License & Copyright
 
-**Fusion** is Free Software: You can use, study, share, and improve it at your will.
-It is distributed under the **GNU General Public License v3 (GPLv3)**.
+**Fusion** is Free Software distributed under the **GNU General Public License v3 (GPLv3)**.
 
 - **Maintained & Customized by:** **Asar** ([@codingwithasar](https://github.com/codingwithasar))
 - **Upstream Base:** Flow — Copyright © 2025-2026 A-EDev

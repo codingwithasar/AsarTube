@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="183" height="34" viewBox="0 0 183 34">
+  <path d="M17,0 L89,0 Q93,0 93,4 L93,30 Q93,34 89,34 L17,34 A17,17 0 0,1 17,0 Z" fill="#FF5642"/>
+  <path d="M101,0 L166,0 A17,17 0 0,1 166,34 L101,34 Q97,34 97,30 L97,4 Q97,0 101,0 Z" fill="#F6E1DC"/>
+  <g transform="translate(11, 9)" fill="#FFFFFF"><path d="M8 1.5l5.5 2.2v4.1c0 3.3-2.3 6-5.5 6.7-3.2-.7-5.5-3.4-5.5-6.7V3.7L8 1.5zm2.9 4.7a.7.7 0 0 0-1 0L7.3 8.8 6.1 7.6a.7.7 0 1 0-1 1l1.7 1.7a.7.7 0 0 0 1 0l3.1-3.1a.7.7 0 0 0 0-1z"/></g>
+  <text x="56.5" y="22" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="13.5" font-weight="700" fill="#FFFFFF">Signed</text>
+  <text x="140.0" y="22" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="13.5" font-weight="700" fill="#2E1915">SHA-256</text>
+</svg>
