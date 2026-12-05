@@ -1,47 +1,46 @@
 <div align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://assets.flow-tube.org/v1/banners/flow-android-dark.svg">
-    <img alt="Flow. Privacy-first YouTube and YouTube Music for Android, with recommendations that stay on your phone." src="https://assets.flow-tube.org/v1/banners/flow-android-light.svg" width="100%">
-  </picture>
-
-  <h3>A privacy-respecting YouTube and YouTube Music client for Android with a local recommendation engine.</h3>
+  <h1>⚡ Fusion</h1>
+  <h3>A fast, privacy-respecting YouTube and YouTube Music client for Android with a local recommendation engine.</h3>
 
   <p>
-  <a href="https://github.com/Flow-Tube/Flow/releases/latest"><picture><source media="(prefers-color-scheme: dark)" srcset="https://assets.flow-tube.org/v1/badges/pill/get-github-dark.svg"><img alt="Get it on GitHub" src="https://assets.flow-tube.org/v1/badges/pill/get-github-light.svg" height="60"></picture></a>
-  <a href="https://apt.izzysoft.de/packages/io.github.aedev.flow"><picture><source media="(prefers-color-scheme: dark)" srcset="https://assets.flow-tube.org/v1/badges/pill/get-izzyondroid-dark.svg"><img alt="Get it on IzzyOnDroid" src="https://assets.flow-tube.org/v1/badges/pill/get-izzyondroid-light.svg" height="60"></picture></a>
-  <a href="https://apps.obtainium.imranr.dev/redirect?r=obtainium://add/https://github.com/Flow-Tube/Flow/"><picture><source media="(prefers-color-scheme: dark)" srcset="https://assets.flow-tube.org/v1/badges/pill/get-obtainium-dark.svg"><img alt="Get it on Obtainium" src="https://assets.flow-tube.org/v1/badges/pill/get-obtainium-light.svg" height="60"></picture></a>
-  <a href="https://github.com/Flow-Tube/Flow/releases/tag/nightly"><picture><source media="(prefers-color-scheme: dark)" srcset="https://assets.flow-tube.org/v1/badges/pill/get-nightly-dark.svg"><img alt="Try the Nightly build" src="https://assets.flow-tube.org/v1/badges/pill/get-nightly-light.svg" height="60"></picture></a>
-  </p>
-  <p>
-  <picture><source media="(prefers-color-scheme: dark)" srcset="https://assets.flow-tube.org/v1/badges/split/android-dark.svg"><img alt="Android 8.0+" src="https://assets.flow-tube.org/v1/badges/split/android-light.svg" height="32"></picture>
-  <a href="https://github.com/Flow-Tube/Flow/releases/latest"><picture><source media="(prefers-color-scheme: dark)" srcset="https://assets.flow-tube.org/v1/badges/split/release-dark.svg"><img alt="Latest release" src="https://assets.flow-tube.org/v1/badges/split/release-light.svg" height="32"></picture></a>
-  <a href="https://github.com/Flow-Tube/Flow/releases"><picture><source media="(prefers-color-scheme: dark)" srcset="https://assets.flow-tube.org/v1/badges/split/downloads-dark.svg"><img alt="Downloads" src="https://assets.flow-tube.org/v1/badges/split/downloads-light.svg" height="32"></picture></a>
-  <a href="License"><picture><source media="(prefers-color-scheme: dark)" srcset="https://assets.flow-tube.org/v1/badges/split/license-dark.svg"><img alt="License: GPL-3.0" src="https://assets.flow-tube.org/v1/badges/split/license-light.svg" height="32"></picture></a>
-  <a href="#cert"><picture><source media="(prefers-color-scheme: dark)" srcset="https://assets.flow-tube.org/v1/badges/split/signed-dark.svg"><img alt="Signed: SHA-256 certificate" src="https://assets.flow-tube.org/v1/badges/split/signed-light.svg" height="32"></picture></a>
-  <a href="https://opencollective.com/flow-tube"><picture><source media="(prefers-color-scheme: dark)" srcset="https://assets.flow-tube.org/v1/badges/split/opencollective-dark.svg"><img alt="Open Collective backers" src="https://assets.flow-tube.org/v1/badges/split/opencollective-light.svg" height="32"></picture></a>
+    <a href="https://github.com/codingwithasar/AsarTube/releases/latest">
+      <img alt="Download Latest APK" src="https://img.shields.io/badge/Download-GitHub%20Releases-181717?style=for-the-badge&logo=github&logoColor=white">
+    </a>
   </p>
 
   <p>
-    Flow is a YouTube client built with Jetpack Compose and Material 3.<br>
-    It includes FlowNeuro, a recommendation engine that runs entirely on your device — no accounts, no tracking, no data leaves your phone.
+    <img alt="Android 8.0+" src="https://img.shields.io/badge/Android-8.0%2B-3DDC84?style=flat-square&logo=android&logoColor=white">
+    <a href="https://github.com/codingwithasar/AsarTube/releases/latest">
+      <img alt="Latest Release" src="https://img.shields.io/github/v/release/codingwithasar/AsarTube?style=flat-square&label=Release&color=blue">
+    </a>
+    <a href="https://github.com/codingwithasar/AsarTube/releases">
+      <img alt="Downloads" src="https://img.shields.io/github/downloads/codingwithasar/AsarTube/total?style=flat-square&label=Downloads&color=success">
+    </a>
+    <a href="LICENSE">
+      <img alt="License: GPL-3.0" src="https://img.shields.io/badge/License-GPL--3.0-orange?style=flat-square">
+    </a>
   </p>
-  
+
   <p>
-    <a href="https://github.com/Flow-Tube/Flow/releases"><b>Download APK</b></a> · 
-    <a href="https://github.com/Flow-Tube/Flow/wiki"><b>Documentation</b></a> · 
-    <a href="https://www.reddit.com/r/Flow_Official/"><b>Subreddit</b></a> · 
-    <a href="#support--donations"><b>Donate</b></a> .
-    <a href="#translate"><b>Translations</b></a>
+    <b>Fusion</b> is a lightweight, buttery-smooth YouTube client built with Jetpack Compose and Material 3.<br>
+    It runs a local on-device recommendation engine — no Google account, no ads, no tracking, and no data leaves your phone.
+  </p>
+
+  <p>
+    <a href="https://github.com/codingwithasar/AsarTube/releases"><b>Download APK</b></a> ·
+    <a href="#features"><b>Features</b></a> ·
+    <a href="#screenshots"><b>Screenshots</b></a> ·
+    <a href="#acknowledgments"><b>Acknowledgments</b></a>
   </p>
 </div>
 
 ---
 
-## Why Flow?
+## Why Fusion?
 
-Most open-source YouTube clients give you playback but no way to discover new content. You either use the official app and get tracked, or you use an alternative and lose recommendations entirely.
+Most open-source YouTube clients give you playback without smart discovery. You either use the official app and get tracked, or switch to an alternative and lose personalized recommendations.
 
-Flow gives you both. The recommendation engine learns what you like by analyzing your watch behavior locally. It never leaves your devices. You can inspect everything it knows about you, adjust it, or wipe it at any time.
+**Fusion** gives you both — with a refined, distraction-free UI and flagship-level smoothness. Its recommendation engine learns what you enjoy locally on your device, keeps your Home feed clean from Shorts clutter, and lets you inspect, adjust, or wipe your data anytime.
 
 ---
 
@@ -49,56 +48,47 @@ Flow gives you both. The recommendation engine learns what you like by analyzing
 
 ### Video
 - High-quality playback via ExoPlayer (Media3) with resolution switching (1080p, 720p, 480p, 360p)
-- SponsorBlock — automatically skips sponsors, intros, outros, and filler
-- DeArrow — replaces clickbait thumbnails and titles with community-sourced alternatives
-- Return Youtube Dislike (RYD)
+- **Clean Home Feed** — long-form videos only, with Shorts shelves completely removed from Home
+- **SponsorBlock** — automatically skips sponsors, intros, outros, and filler
+- **DeArrow** — replaces clickbait thumbnails and titles with community-sourced alternatives
+- **Return YouTube Dislike (RYD)** support
 - Background playback — listen to audio with the screen off
-- Picture-in-Picture — keep watching while using other apps
+- Picture-in-Picture (PiP) — keep watching while using other apps
 - Casting to smart TVs and streaming devices
-- Playback speed control (0.25x to 2x)
-- Video chapters with seek jumping
+- Playback speed control (0.25x to 2x) and video chapters with seek jumping
 - Gesture controls for brightness, volume, and seeking
-- Subtitles with customizable font size, color, and background
-- Downloads with VP9, AV1, and standard format support
+- Customizable subtitles and offline downloads (VP9, AV1, and standard formats)
 - Resume playback from where you left off
 
+### Shorts
+- Dedicated, watch-habit-driven Shorts feed tailored to what you actually finish watching
+- Smooth exact-card open and center-shrink close transitions
+- Instant prewarmed playback with zero poster ghosting
+
 ### Music
-- Dedicated music player with album art and audio visualizations
-- Queue management with add, remove, and reorder
-- Shuffle and repeat (single/all)
+- Dedicated music player with album art, audio visualizations, and synchronized lyrics
+- Queue management with add, remove, reorder, shuffle, and repeat (single/all)
 - Persistent mini player across the app
-- Synchronized lyrics display
-- Fetches tracks from YouTube Music
-- Playback speed control for music playback
+- Fetches tracks from YouTube Music with playback speed control
 
-### Recommendations (FlowNeuro Engine)
-- Runs 100% on-device — no server, no telemetry, no account needed
-- Learns from what you watch, skip, like, dislike, search for, and how long you watch
-- Distinguishes weekday and weekend patterns, morning and night preferences
-- Detects when you're getting bored of a topic and mixes in new content
-- Prevents your feed from collapsing into the same 2-3 topics
-- Surfaces related videos from your recent watches to create natural topic transitions
-- Uses engagement signals (like-to-view ratios) to filter out low-quality content
-- Full transparency dashboard — see what the algorithm knows and why it recommended something
-- Export/import your entire recommendation profile as a file
+### Recommendations (On-Device Engine)
+- Runs 100% on-device — no server, no telemetry, no Google login required
+- Learns locally from your watch time, likes, skips, and searches
+- Keeps feeds fresh by mixing related content with new discoveries
+- Built-in local content filter across Home, Search, and Shorts
+- Export or import your recommendation profile and data as a local file
 
-### Library
-- Local watch history
-- Favorites and custom playlists
-- Shorts feed with bookmarking
-- Continue watching shelf
-- Subscription management with cached feeds
-
-### Privacy
-- No Google account required
-- No ads, analytics, or tracking
-- All data stored locally on your device
+### Library & Privacy
+- Local watch history, favorites, custom playlists, and saved Shorts
+- Continue watching shelf and cached subscription feeds
+- Zero Google account required — no ads, analytics, or tracking
 - Import subscriptions and history from NewPipe
-- Export or delete everything at any time
 
-### Appearance
-- 11 themes: Light, Dark, OLED Black, Ocean Blue, Forest Green, Sunset Orange, Purple Nebula, Midnight Black, Rose Gold, Arctic Ice, Crimson Red
-- Built entirely with Jetpack Compose and Material 3
+### UI & Performance
+- Built with Jetpack Compose and Material 3
+- GPU-accelerated frosted glass bottom navigation bar with smooth tab transitions
+- Fast cold start with instant Home chips and smooth thumbnail loading
+- Multiple built-in themes including Light, Dark, and OLED Black
 
 ---
 
@@ -130,142 +120,68 @@ Flow gives you both. The recommendation engine learns what you like by analyzing
         <td align="center"><b>Album</b><br><img src="Assets/Album.jpeg" width="240"></td>
         <td align="center"><b>Your Library</b><br><img src="Assets/Library.jpeg" width="240"></td>
       </tr>
-      <tr>
-        <td align="center"><b>Your Taste</b><br><img src="Assets/YourTaste.jpeg" width="240"></td>
-        <td align="center"></td>
-        <td align="center"></td>
-      </tr>
     </table>
   </details>
 </div>
 
 ---
+
 ## Download
 
-### Stable Release
-
 <div align="center">
-  <a href="https://github.com/Flow-Tube/Flow/releases/latest"><picture><source media="(prefers-color-scheme: dark)" srcset="https://assets.flow-tube.org/v1/badges/pill/get-github-dark.svg"><img alt="Get it on GitHub" src="https://assets.flow-tube.org/v1/badges/pill/get-github-light.svg" height="60"></picture></a>
-  <a href="https://apt.izzysoft.de/packages/io.github.aedev.flow"><picture><source media="(prefers-color-scheme: dark)" srcset="https://assets.flow-tube.org/v1/badges/pill/get-izzyondroid-dark.svg"><img alt="Get it on IzzyOnDroid" src="https://assets.flow-tube.org/v1/badges/pill/get-izzyondroid-light.svg" height="60"></picture></a>
-  <a href="https://apps.obtainium.imranr.dev/redirect?r=obtainium://add/https://github.com/Flow-Tube/Flow/"><picture><source media="(prefers-color-scheme: dark)" srcset="https://assets.flow-tube.org/v1/badges/pill/get-obtainium-dark.svg"><img alt="Get it on Obtainium" src="https://assets.flow-tube.org/v1/badges/pill/get-obtainium-light.svg" height="60"></picture></a>
+  <a href="https://github.com/codingwithasar/AsarTube/releases/latest">
+    <img alt="Get Fusion on GitHub" src="https://img.shields.io/badge/Get%20Fusion-GitHub%20Releases-181717?style=for-the-badge&logo=github&logoColor=white">
+  </a>
 </div>
 
-#### Which APK should I download?
-
-Each release has six APKs: three device types, each in a GitHub build and a FOSS build.
-
-| Your device | GitHub build | FOSS build |
+| Build | Architecture | File |
 | :--- | :--- | :--- |
-| Most phones and tablets (64-bit, `arm64-v8a`) | `flow-arm64-v8a.apk` | `flow-foss-arm64-v8a.apk` |
-| Older 32-bit phones (`armeabi-v7a`) | `flow-armeabi-v7a.apk` | `flow-foss-armeabi-v7a.apk` |
-| Any device (universal, larger download) | `flow.apk` | `flow-foss.apk` |
+| **Signed Release** | 64-bit Android (`arm64-v8a`) | `Fusion-signed-arm64.apk` |
 
-- **Not sure?** `flow-arm64-v8a.apk` works on almost every phone. `flow.apk` works on all of them.
-- **GitHub build:** updates itself from inside the app and supports Discord Rich Presence.
-- **FOSS build:** the same app without the built-in updater and the Discord integration. This is the build on IzzyOnDroid; update it through IzzyOnDroid or Obtainium.
-- `checksums.txt` in each release lists the SHA-256 of every APK.
-
-### Nightly Build
-> ⚠️ Nightly builds are unstable and may contain bugs. Use at your own risk.
-
-Flow Nightly is built from every commit to `main`. It installs next to the stable app as a separate app called **Flow Nightly**, keeps its own data, and updates itself to each new nightly from inside the app.
-
-<div align="center">
-  <a href="https://github.com/Flow-Tube/Flow/releases/tag/nightly"><picture><source media="(prefers-color-scheme: dark)" srcset="https://assets.flow-tube.org/v1/badges/pill/get-nightly-dark.svg"><img alt="Try the Nightly build" src="https://assets.flow-tube.org/v1/badges/pill/get-nightly-light.svg" height="60"></picture></a>
-</div>
-
-### Requirements 
-**Minimum Requirement:** Android 8.0+
-<a id="cert"></a>
-### Verifying Authenticity
-To ensure the authenticity of the APK and verify it has not been tampered with, you can check the signing certificate fingerprint using tools like [AppVerifier](https://github.com/soupslurpr/AppVerifier).
-
-**Release Certificate SHA-256 Fingerprint:**
-`43:22:29:4E:D4:CA:A2:D4:29:41:40:09:58:18:08:0F:FE:8A:CC:1F:BE:3C:DC:76:10:7D:F4:5C:52:86:BE:40`
-
----
-
-<a id="support--donations"></a>
-## 💰 Support Development
-
-Flow is a free and open-source project. As an independent developer without traditional banking access, keeping this project alive relies entirely on community support. 
-
-**The easiest way to support Flow is [Open Collective](https://opencollective.com/flow-tube)**, where every contribution and expense is public. Patreon is also available for card, PayPal or Apple Pay, monthly or as a one-time tip.
-
-<a href="https://opencollective.com/flow-tube"><picture><source media="(prefers-color-scheme: dark)" srcset="https://assets.flow-tube.org/v1/badges/pill/support-opencollective-dark.svg"><img alt="Support Flow on Open Collective" src="https://assets.flow-tube.org/v1/badges/pill/support-opencollective-light.svg" height="60"></picture></a>
-<a href="https://patreon.com/A_EDev"><picture><source media="(prefers-color-scheme: dark)" srcset="https://assets.flow-tube.org/v1/badges/pill/support-patreon-tonal-dark.svg"><img alt="Support Flow on Patreon" src="https://assets.flow-tube.org/v1/badges/pill/support-patreon-tonal-light.svg" height="60"></picture></a>
-
-<br>
-
-**Prefer to send Crypto directly?**
-If you already use crypto, you can send it directly to my wallets below:
-
-| Coin | Network | Address |
-| :--- | :--- | :--- |
-| **USDT** | TRC20 (Tron) | `TRz7VDrTWwCLCfQmYBEJakqcZgbFNWfUMP` |
-| **Bitcoin** | BTC | `bc1qgmkkxxvzvsymtpfazqfl93jw6k4jgy0xmrtnv8` |
-| **Ethereum** | ERC-20 | `0xfbac6f464fec7fe458e318971a42ba45b305b70e` |
-| **Solana** | SOL | `7b3SLgiVPb8qQUvERSPGRWoFoiGEDvkFuY98M1GEngug` |
-| **Monero** | XMR | `8AgaxZnpEvT8VXJpczpL7BQejwSEw97saJmKYqq4zKErbe9bkYSwUhJ813msPPbdYhF11oz4N7tfEj4Zi6k27fKD83ca1if` |
-
-*Your support helps me maintain the project and add amazing new features!*
+### Requirements
+- **Minimum Requirement:** Android 8.0 (API 26) or higher
 
 ---
 
 ## 🙏 Acknowledgments
 
-Flow stands on the shoulders of giants. Special thanks to:
+**Fusion** is a customized fork built on top of open-source foundations. Special thanks to:
 
-*   **[NewPipeExtractor](https://github.com/TeamNewPipe/NewPipeExtractor):** Where Flow's data extraction began, and the source of the relative-date word lists Flow still ships.
-*   **[NewPipe](https://github.com/TeamNewPipe/NewPipe):** For inspiration from their solid foundation for YouTube data handling.
-*   **[PipePipe](https://codeberg.org/NullPointerException/PipePipe):** For their SABR and InnerTube playback implementation, which guided Flow's YouTube streaming pipeline.
-*   **[PipePipe Developer Docs](https://priveetee.github.io/Docs-PipePipe/):** For their reference documentation on SABR, BotGuard/PoToken attestation, and InnerTube extraction internals.
-*   **[MetroList](https://github.com/MetrolistGroup/Metrolist):** Inspiration for the Hybrid Music fetching approach, Lyrics handling and some icons design references.
-*   **[LibreTube](https://github.com/LibreTube/LibreTube):** Inspiration for SponsorBlock and DeArrow handling and some icons design references.
-*   **[ExoPlayer](https://github.com/google/ExoPlayer):** The gold standard for Android media playback.
-*   **[Jetpack Compose](https://developer.android.com/jetpack/compose):** For enabling the beautiful, modern UI.
-*   **[Material Design 3](https://m3.material.io/):** For the design system and guidelines.
-
----
-
-<div align="center">
-
-<a id="translate"></a>
-## Translations
-Help translate Flow into your language! 
-
-<a href="https://hosted.weblate.org/engage/flow/"><picture><source media="(prefers-color-scheme: dark)" srcset="https://assets.flow-tube.org/v1/badges/pill/translate-dark.svg"><img alt="Help translate on Weblate" src="https://assets.flow-tube.org/v1/badges/pill/translate-light.svg" height="60"></picture></a>
-
-[![Translation status](https://hosted.weblate.org/widget/flow/strings/horizontal-auto.svg)](https://hosted.weblate.org/engage/flow/)
-</div>
+- **[Flow (A-EDev)](https://github.com/Flow-Tube/Flow):** The original upstream project and on-device `FlowNeuroEngine` foundation that Fusion is based on.
+- **[NewPipeExtractor](https://github.com/TeamNewPipe/NewPipeExtractor):** For data extraction foundations and relative-date word lists.
+- **[NewPipe](https://github.com/TeamNewPipe/NewPipe):** For inspiration on privacy-first YouTube data handling.
+- **[PipePipe](https://codeberg.org/NullPointerException/PipePipe):** For SABR and InnerTube streaming pipeline guidance.
+- **[MetroList](https://github.com/MetrolistGroup/Metrolist):** For hybrid music fetching and lyrics design inspiration.
+- **[LibreTube](https://github.com/LibreTube/LibreTube):** For SponsorBlock and DeArrow integration ideas.
+- **[ExoPlayer / Media3](https://developer.android.com/media/media3):** For reliable Android media playback.
+- **[Jetpack Compose](https://developer.android.com/jetpack/compose)** & **[Material Design 3](https://m3.material.io/):** For the modern UI toolkit.
 
 ---
 
 ## 📄 License & Copyright
 
-**Flow** is Free Software: You can use, study, share, and improve it at your will.
-It is distributed under the **GNU General Public License v3 (GPLv3)**.
+**Fusion** is Free Software distributed under the **GNU General Public License v3 (GPLv3)**.
 
-**Copyright © 2025-2026 A-EDev**
+- **Modified & Maintained by:** **Asar** ([@codingwithasar](https://github.com/codingwithasar))
+- **Original Upstream Project:** Flow — Copyright © 2025-2026 A-EDev
 
-> 🚨 **For Developers:**
-> This license requires that any project using Flow's source code (including the `FlowNeuroEngine` algorithm) must also be **Open Source** under the GPLv3 license. You may not use this code in a proprietary or closed-source application.
+> 🚨 **License Notice:**
+> In compliance with GPLv3, any project built on or redistributing this source code must also remain **Open Source** under the GNU GPLv3 license.
 
 ---
 
 ## Star History
 
-<a href="https://github.com/Flow-Tube/Flow/stargazers">
+<a href="https://star-history.com/#codingwithasar/AsarTube&Date">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://assets.flow-tube.org/v1/stars/stars-flow-android-dark.svg">
-    <img alt="Star history of Flow for Android" src="https://assets.flow-tube.org/v1/stars/stars-flow-android-light.svg" width="100%">
+    <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=codingwithasar/AsarTube&type=Date&theme=dark" />
+    <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/svg?repos=codingwithasar/AsarTube&type=Date" />
+    <img alt="Star History Chart" src="https://api.star-history.com/svg?repos=codingwithasar/AsarTube&type=Date" width="100%" />
   </picture>
 </a>
 
 ---
 
 <div align="center">
-  <a href="https://github.com/Flow-Tube"><picture><source media="(prefers-color-scheme: dark)" srcset="https://assets.flow-tube.org/v1/badges/pill/part-of-flow-dark.svg"><img alt="Part of the Flow ecosystem" src="https://assets.flow-tube.org/v1/badges/pill/part-of-flow-light.svg" height="60"></picture></a>
-  <br><br>
-  <sub>Made with ❤️ by A-EDev</sub>
+  <sub>Made with ❤️ by <b>Asar</b> (<a href="https://github.com/codingwithasar">@codingwithasar</a>)</sub>
 </div>
