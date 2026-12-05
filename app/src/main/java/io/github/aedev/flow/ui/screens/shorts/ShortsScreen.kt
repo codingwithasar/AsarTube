@@ -29,6 +29,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
@@ -148,9 +149,16 @@ val context = LocalContext.current
     // Release the pool on the way out — unless a later Shorts screen has claimed it in the meantime.
     // An external /shorts/ link arriving while the Shorts tab is open pushes a second destination,
     // and the outgoing screen's dispose runs after the incoming one has already prepared its players.
+    var cardTransitionSettled by remember(source) { mutableStateOf(source == ShortsQueueSource.Feed) }
     var preloadNeighbor by remember { mutableStateOf(false) }
+    LaunchedEffect(source) {
+        if (source != ShortsQueueSource.Feed) {
+            kotlinx.coroutines.delay(260)
+            cardTransitionSettled = true
+        }
+    }
     LaunchedEffect(Unit) {
-        kotlinx.coroutines.delay(380)
+        kotlinx.coroutines.delay(340)
         preloadNeighbor = true
     }
 
@@ -184,6 +192,7 @@ val context = LocalContext.current
             modifier
                 .fillMaxSize()
                 .reachUnderStatusBar()
+                .clipToBounds()
                 .background(PlayerScrim),
     ) {
         val canShrinkReel = maxHeight > maxWidth
@@ -222,12 +231,13 @@ val context = LocalContext.current
                 val pagerState = rememberPagerState(initialPage = uiState.currentIndex, pageCount = { uiState.shorts.size })
                 ShortsPipActionEffect(pagerState = pagerState, isInPip = isInPip)
 
-                LaunchedEffect(pagerState.currentPage) { viewModel.updateCurrentIndex(pagerState.currentPage) }
+                LaunchedEffect(pagerState.settledPage) { viewModel.updateCurrentIndex(pagerState.settledPage) }
                 LaunchedEffect(pagerState.settledPage) {
                     if (settingsSheet.isOpen && settingsSheet.targetIndex != pagerState.settledPage) settingsSheet.close()
                 }
 
                 val playPage by rememberShortsPlayPage(pagerState)
+                val isScrollIdle by remember(pagerState) { derivedStateOf { !pagerState.isScrollInProgress } }
                 ShortsPagerPlaybackEffects(
                     playPage = playPage,
                     shorts = uiState.shorts,
@@ -240,7 +250,7 @@ val context = LocalContext.current
                 VerticalPager(
                     state = pagerState,
                     modifier =
-                        Modifier.fillMaxSize().shortsKeyboardShortcuts(
+                        Modifier.fillMaxSize().clipToBounds().shortsKeyboardShortcuts(
                             enabled = !screenSheetOpen && !isInPip,
                             pagerState = pagerState,
                             shortIdAt = { uiState.shorts.getOrNull(it)?.id },
@@ -249,11 +259,11 @@ val context = LocalContext.current
                     flingBehavior =
                         androidx.compose.foundation.pager.PagerDefaults.flingBehavior(
                             state = pagerState,
-                            snapPositionalThreshold = 0.22f,
+                            snapPositionalThreshold = 0.25f,
                             snapAnimationSpec =
                                 androidx.compose.animation.core.spring(
                                     dampingRatio = androidx.compose.animation.core.Spring.DampingRatioNoBouncy,
-                                    stiffness = androidx.compose.animation.core.Spring.StiffnessMedium,
+                                    stiffness = 520f,
                                 ),
                         ),
                     beyondViewportPageCount = if (preloadNeighbor) 1 else 0,
@@ -264,7 +274,7 @@ val context = LocalContext.current
                         short = short,
                         isActive = page == playPage,
                         attachSurface = abs(page - playPage) <= 1,
-                        mountPlayer = true,
+                        mountPlayer = cardTransitionSettled && (page == playPage || (isScrollIdle && abs(page - playPage) <= 1)),
                         pageIndex = page,
                         viewModel = viewModel,
                         settings = reelSettings,
@@ -406,13 +416,12 @@ val context = LocalContext.current
                 Modifier
                     .align(Alignment.TopCenter)
                     .fillMaxWidth()
-                    .height(92.dp)
+                    .height(72.dp)
                     .background(
                         Brush.verticalGradient(
-                            listOf(
-                                Color.Black.copy(alpha = 0.56f),
-                                Color.Transparent,
-                            ),
+                            0.0f to Color.Black.copy(alpha = 0.40f),
+                            0.55f to Color.Black.copy(alpha = 0.14f),
+                            1.0f to Color.Transparent,
                         ),
                     ),
         )

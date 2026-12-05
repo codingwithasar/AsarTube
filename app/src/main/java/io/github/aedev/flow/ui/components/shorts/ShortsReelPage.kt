@@ -206,7 +206,11 @@ internal fun ShortsReelPage(
                 .shortsSheetInset(sheetInsets)
                 .background(PlayerScrim),
     ) {
-        if (mountPlayer) {
+        var playerMounted by remember(short.id) { mutableStateOf(mountPlayer) }
+        LaunchedEffect(mountPlayer) {
+            if (mountPlayer) playerMounted = true
+        }
+        if (playerMounted) {
             val playerView =
                 remember {
                     (android.view.LayoutInflater.from(context).inflate(R.layout.video_player_view, null) as PlayerView).apply {
@@ -217,6 +221,10 @@ internal fun ShortsReelPage(
                         setKeepContentOnPlayerReset(true)
                         setShutterBackgroundColor(android.graphics.Color.TRANSPARENT)
                         setBackgroundColor(android.graphics.Color.TRANSPARENT)
+                        clipChildren = true
+                        clipToPadding = true
+                        outlineProvider = android.view.ViewOutlineProvider.BOUNDS
+                        clipToOutline = true
                         subtitleView?.visibility = View.GONE
                     }
                 }
